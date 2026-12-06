@@ -94,14 +94,35 @@ ul.tight{margin:0;padding-left:20px}ul.tight li{margin-bottom:6px}
 footer .legal{opacity:.8}
 .mref{font-weight:700;white-space:nowrap}
 .mapname{margin:0 0 8px;font-size:24px}
-.pgref{font-weight:600;color:var(--soft);font-size:.8em;margin-left:8px}
+.pgref{font-weight:600;color:var(--soft);font-size:.8em;margin-inline-start:8px}
 @media print{.mapname{font-size:15pt;margin:0 0 4px}.mref{color:inherit;text-decoration:none}}
 footer{background:#0c0c0c;color:#ddd;font-size:14px}
 footer .wrap{padding-block:26px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 footer a{color:#ff8091}
 @media(max-width:700px){.cols,.maps{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr)}.top::before{opacity:.5}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600;color:var(--soft)}.stack td:empty{display:none}}
-@page land{size:letter landscape;margin:0.35in 0.4in 0.55in}
+.mapidx{list-style:none;padding:0;margin:6px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px}
+.mapidx a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line);padding:5px 0}
+.mapidx i{font-style:normal;background:var(--red);color:#fff;font-family:"Barlow Condensed",sans-serif;font-weight:700;min-width:58px;text-align:center;padding:2px 6px;font-size:15px}
+.mapidx i::before{content:"Map "}
+.mapidx span{flex:1;font-weight:600}
+.mapidx em{font-style:normal;margin:0}
+.bighead{text-align:center;font-size:44px;letter-spacing:.04em;text-transform:uppercase;border-bottom:4px solid var(--red);padding-bottom:6px;margin-bottom:14px}
+.cheer{margin-top:14px;border:3px solid var(--red);padding:12px 18px;background:linear-gradient(135deg,var(--panel),light-dark(#ffe9ec,#2a1015))}
+.cheer h3{margin:0;font-size:24px;color:var(--redink);text-align:center}
+.cheersub{text-align:center;margin:2px 0 8px;font-weight:600}
+.cheerlist{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px}
+.cheerlist b{font-size:1.1em}
+.price{font-weight:700;color:var(--redink)}
+.menu{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;align-items:center}
+.menu h3,.menu .menunote{grid-column:1/-1;margin:0}
+.menurow{display:flex;align-items:center;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0}
+.menurow img{width:56px;height:56px;object-fit:contain}
+.menurow .emo{font-size:26px;width:56px;text-align:center}
+.canes{grid-row:span 1}
+@media(max-width:700px){.mapidx,.cheerlist,.menu{grid-template-columns:minmax(0,1fr)}}
+@page{size:letter;margin:0.4in 0.4in 0.55in}
+@page land{size:letter landscape;margin:0.3in 0.3in 0.3in 0.55in}
 @media print{footer{display:none}}
 @media print{nav.toc{display:none}.top::before{opacity:1}body{font-size:10.5pt}section{padding-block:16px}.lead{font-size:12pt}h2{font-size:24pt}h3{margin-top:14px}.card,.rule,tr,.path li,.cols>*{break-inside:avoid}h2,h3{break-after:avoid}.path li{padding-bottom:10px}.maps{display:block}.maps figure{page:land;break-before:page;margin:0}.maps figure img{width:100%;max-height:6.9in;object-fit:contain;border:0}.maps figcaption{display:none}.top .wrap{padding-block:20px}}
 @media print{
@@ -120,7 +141,11 @@ th{font-size:10.5pt;padding:4px 8px 4px 0}td{padding:4px 8px 4px 0}
 .path{margin-top:6px}.path li{padding-bottom:4px;grid-template-columns:28px minmax(0,1fr);gap:8px}.path .n{width:26px;height:26px;font-size:13px}.path li::before{left:12px;top:24px}.path b{font-size:12pt;margin-top:3px}
 table{break-inside:avoid}
 #where,#drivers,#checkin,#hospitality,#schedule{break-before:page}
-#spectators .cols>*{break-inside:auto}#spectators .nofood{display:none}#where td,#where th{padding-block:2px}#where table,#where .card{font-size:9pt}#where .card,#spectators .cols{margin-top:0}#spectators ul.tight li{margin-bottom:0}
+#maps>.wrap>h2,#maps>.wrap>.lead{display:none}.maps figure{height:7.6in;break-inside:avoid;overflow:hidden;display:flex;flex-direction:row-reverse;gap:0.12in;align-items:stretch}.maps .mapname{writing-mode:vertical-rl;margin:0;font-size:15pt;white-space:nowrap}.maps .rot{flex:1;display:flex;align-items:center;justify-content:center}.maps .rot img{max-height:7.6in!important;max-width:100%;width:auto!important;height:auto}
+.bighead{font-size:34pt;margin:0 0 8px}.cheer{padding:8px 14px;margin-top:8px}.cheer h3{font-size:16pt}.menu{margin-top:8px}.menurow img{width:44px;height:44px}.menurow .emo{font-size:20px;width:44px}.mapidx i{font-size:11pt}.mapidx a{padding:3px 0}
+.cheer,.menu{-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
+#mapindex{padding-top:2px}#mapindex .lead{margin-bottom:2px}.mapidx{gap:0 24px;margin-top:2px}.mapidx a{padding:1px 0}#arrive{padding-bottom:2px}#drivers .card{font-size:9pt;padding:6px 10px}#drivers .card h3{margin-bottom:1px}.bighead{font-size:28pt;padding-bottom:2px;margin-bottom:4px}#drivers .cols{gap:6px 18px}#props .rule{margin:5px 0}
+#where td,#where th{padding-block:2px}#where table,#where .card{font-size:9pt}#where .card,#spectators .cols{margin-top:0}#spectators ul.tight li{margin-bottom:0}
 .lead,h2{break-after:avoid}
 }
 </style>
@@ -167,7 +192,7 @@ table{break-inside:avoid}
 </div>
 
 <nav class="toc"><div class="wrap scroll">
- <a href="#arrive">Arriving</a><a href="#spectators">Spectators</a><a href="#drivers">Drivers</a><a href="#props">Props</a><a href="#checkin">Check-in</a><a href="#flow">Your day</a><a href="#hospitality">Hospitality</a><a href="#know">Good to know</a><a href="#contacts">Contacts</a><a href="#schedule">Schedule</a><a href="#maps">Maps</a>
+ <a href="#arrive">Arriving</a><a href="#mapindex">Map index</a><a href="#where">Where to go</a><a href="#spectators">Spectators</a><a href="#drivers">Drivers</a><a href="#props">Props</a><a href="#checkin">Check-in</a><a href="#flow">Your day</a><a href="#hospitality">Hospitality</a><a href="#know">Good to know</a><a href="#contacts">Contacts</a><a href="#schedule">Schedule</a><a href="#maps">Maps</a>
 </div></nav>
 
 <main>
@@ -186,8 +211,20 @@ table{break-inside:avoid}
  </div>
 </div></section>
 
+<section id="mapindex"><div class="wrap">
+ <h2>Maps</h2>
+ <p class="lead">Five numbered maps are at the back of this packet; every "see Map" points to one. Also online at <a href="https://edgewood-wg-comp.github.io/maps/">edgewood-wg-comp.github.io/maps</a>.</p>
+ <ol class="mapidx">
+  <li><a href="#map-1"><i>1</i><span>Getting to Edgewood High School</span><em class="pgref" data-map="1"></em></a></li>
+  <li><a href="#map-2"><i>2</i><span>Parking and traffic flow</span><em class="pgref" data-map="2"></em></a></li>
+  <li><a href="#map-3"><i>3</i><span>Inside the building: unit and prop flow</span><em class="pgref" data-map="3"></em></a></li>
+  <li><a href="#map-4"><i>4</i><span>Performance gym: timeline, entry and exit</span><em class="pgref" data-map="4"></em></a></li>
+  <li><a href="#map-5"><i>5</i><span>Lot E: bus parking</span><em class="pgref" data-map="5"></em></a></li>
+ </ol>
+</div></section>
+
 <section id="where"><div class="wrap">
- <h3>Where to go</h3>
+ <h2>Where to go</h2>
  <div class="scroll"><table class="stack">
   <thead><tr><th>Vehicle</th><th>Drop off or unload</th><th>Park in</th><th>Notes</th></tr></thead>
   <tbody>
@@ -199,10 +236,6 @@ table{break-inside:avoid}
   </tbody>
  </table></div>
  <p style="margin-top:12px">Lot H, south of the Practice Facility lot, is under construction and closed.</p>
- <div class="cols" style="margin-top:8px">
-  <div class="card"><h3>Driver wristbands</h3><p>One wristband per steering wheel, up to 2 per guard (bus and prop truck), in your director packet or handed out at the curb by the parking crew, before anyone enters the building.</p><p style="margin:0">Your bus may need to come back to Stop 1 to load uniforms and equipment after your guard clears its homeroom. Please plan that with your driver.</p></div>
-  <div class="card"><h3>Driver hospitality</h3><p style="margin:0">Bus and prop truck drivers are welcome in the hospitality room in the <b>library</b>, shared with directors. Please wear your driver wristband. <span class="tbd">Menu TBD</span></p></div>
- </div>
 </div></section>
 
 <section id="spectators"><div class="wrap">
@@ -221,20 +254,31 @@ table{break-inside:avoid}
   <div>
    <p>Doors open at <span class="tbd">time TBD</span>. Tickets at the door, <span class="tbd">cash or card TBD</span>, and online at <span class="tbd">ticket link TBD</span>.</p>
    <p>Accessible parking is lot <i class="lot">B</i>, second left, and accessible seating is <span class="tbd">location TBD</span>. Space is limited, so please save it for guests who can't use the bleachers.</p>
-   <p>Concessions are next to the gym; tickets and vendors are in the lobby. <span class="tbd">Menu, prices and card fee TBD</span></p>
-   <h3>Cheer on your guard</h3>
-   <ul class="tight">
-    <li><b>Carnations</b> for your favorite performer: $3 for 1, $8 for 3, $15 for 6. <span class="tbd">Location TBD</span></li>
-    <li><b>Spirit clips:</b> $3 for 1, $5 for 2.</li>
-    <li><b>Fan favorite voting jars:</b> vote for your favorite guard. <span class="tbd">How it works and cost TBD</span></li>
-    <li><b>Shout-outs:</b> send a shout-out to a performer, $2 per shout-out. <span class="tbd">When they're read TBD</span></li>
-   </ul>
-   <p class="nofood"><b>No outside food or drink through the main (spectator) entrance.</b> Units, directors and prop crews, who come in the back, may bring their own.</p>
+   <p>Concessions are next to the gym; tickets and vendors are in the lobby.</p>
   </div>
+ </div>
+ <div class="cheer">
+  <h3>💐 Cheer on your guard! 💐</h3>
+  <p class="cheersub">Every dollar goes straight to the Edgewood band, guard and percussion programs. Show your performers some love!</p>
+  <ul class="cheerlist">
+   <li><b>🌹 Carnations</b> for your favorite performer<br><span class="price">$3 for 1 · $8 for 3 · $15 for 6</span> <span class="tbd">Location TBD</span></li>
+   <li><b>📎 Spirit clips</b><br><span class="price">$3 for 1 · $5 for 2</span></li>
+   <li><b>🏆 Fan favorite voting jars</b><br>Vote for your favorite guard! <span class="tbd">How it works and cost TBD</span></li>
+   <li><b>📣 Shout-outs</b> to a performer<br><span class="price">$2 each</span> <span class="tbd">When they're read TBD</span></li>
+  </ul>
+ </div>
+ <div class="menu">
+  <h3>🍗 Concessions menu</h3>
+  <div class="menurow canes"><img src="img/raising-canes.png" alt="Raising Cane's Chicken Fingers"><div><b>Raising Cane's chicken fingers</b><br><span class="tbd">Items and prices TBD</span></div></div>
+  <div class="menurow"><span class="emo">🥤</span><div><b>Drinks</b><br><span class="tbd">TBD</span></div></div>
+  <div class="menurow"><span class="emo">🍿</span><div><b>Snacks</b><br><span class="tbd">TBD</span></div></div>
+  <div class="menurow"><span class="emo">🍪</span><div><b>Sweets</b><br><span class="tbd">TBD</span></div></div>
+  <p class="menunote"><b>No outside food or drink through the main (spectator) entrance.</b> Units, directors and prop crews, who come in the back, may bring their own. <span class="tbd">Cash or card TBD</span></p>
  </div>
 </div></section>
 
 <section id="drivers"><div class="wrap">
+ <h2 class="bighead">Transportation</h2>
  <h2>For bus and prop truck drivers</h2>
  <p class="lead">Please hand this page to your drivers with <a class="mref" href="#map-2" data-map="2">Map 2</a> (lots and truck routes) and <a class="mref" href="#map-5" data-map="5">Map 5</a> (bus parking).</p>
  <div class="cols">
@@ -251,7 +295,10 @@ table{break-inside:avoid}
    <li>After your guard performs, the loading crew calls you to <b>Stop 3</b>. Load, exit west below G, north past E, out the main entrance.</li>
   </ul></div>
  </div>
- <div class="rule">One driver wristband per steering wheel, up to 2 per guard, in your director packet or at the curb. Drivers are welcome in the hospitality room in the <b>library</b>; please wear your driver wristband.</div>
+ <div class="cols" style="margin-top:10px">
+  <div class="card"><h3>Driver wristbands</h3><p>One wristband per steering wheel, up to 2 per guard (bus and prop truck), in your director packet or handed out at the curb by the parking crew, before anyone enters the building.</p><p style="margin:0">Your bus may need to come back to Stop 1 to load uniforms and equipment after your guard clears its homeroom. Please plan that with your driver.</p></div>
+  <div class="card"><h3>Driver hospitality</h3><p style="margin:0">Bus and prop truck drivers are welcome in the hospitality room in the <b>library</b>, shared with directors. Please wear your driver wristband. <span class="tbd">Menu TBD</span></p></div>
+ </div>
 </div></section>
 
 <section id="props"><div class="wrap">
@@ -395,11 +442,11 @@ table{break-inside:avoid}
  <h2>Maps</h2>
  <p class="lead">Five maps, numbered 1 to 5 and referred to throughout this packet. Print them for your drivers and prop crew, or open them on your phone at <a href="https://edgewood-wg-comp.github.io/maps/">edgewood-wg-comp.github.io/maps</a>.</p>
  <div class="maps">
-  <figure id="map-1" class="wide"><h3 class="mapname">Map 1 · Getting to Edgewood High School<span class="pgref" data-map="1"></span></h3><img src="../maps/getting-here.jpg" alt="Map of how to reach Edgewood High School through Ellettsville on SR 46"></figure>
-  <figure id="map-2" class="wide"><h3 class="mapname">Map 2 · Parking and traffic flow<span class="pgref" data-map="2"></span></h3><img src="../maps/parking-traffic-flow.jpg" alt="Parking and traffic flow map: lots A to I, stops 1 to 6, bus and prop truck routes"></figure>
-  <figure id="map-3" class="wide"><h3 class="mapname">Map 3 · Inside the building: unit and prop flow<span class="pgref" data-map="3"></span></h3><img src="../maps/inside-the-building.jpg" alt="Building map showing guard and prop routes, warm-up, homerooms, gym and hospitality"></figure>
-  <figure id="map-4" class="wide"><h3 class="mapname">Map 4 · Performance gym: timeline, entry and exit<span class="pgref" data-map="4"></span></h3><img src="../maps/gym-timeline.jpg" alt="Performance gym map: vertical timeline, unit entry at the southwest corner, unit exit straight off the floor to the east"></figure>
-  <figure id="map-5" class="wide"><h3 class="mapname">Map 5 · Lot E: bus parking<span class="pgref" data-map="5"></span></h3><img src="../maps/lot-e-bus-parking.jpg" alt="Lot E bus parking plan, 21 numbered spaces backed in, center lane kept clear"></figure>
+  <figure id="map-1" class="wide"><h3 class="mapname">Map 1 · Getting to Edgewood High School<span class="pgref" data-map="1"></span></h3><div class="rot"><img src="../maps/getting-here.jpg" alt="Map of how to reach Edgewood High School through Ellettsville on SR 46"></div></figure>
+  <figure id="map-2" class="wide"><h3 class="mapname">Map 2 · Parking and traffic flow<span class="pgref" data-map="2"></span></h3><div class="rot"><img src="../maps/parking-traffic-flow.jpg" alt="Parking and traffic flow map: lots A to I, stops 1 to 6, bus and prop truck routes"></div></figure>
+  <figure id="map-3" class="wide"><h3 class="mapname">Map 3 · Inside the building: unit and prop flow<span class="pgref" data-map="3"></span></h3><div class="rot"><img src="../maps/inside-the-building.jpg" alt="Building map showing guard and prop routes, warm-up, homerooms, gym and hospitality"></div></figure>
+  <figure id="map-4" class="wide"><h3 class="mapname">Map 4 · Performance gym: timeline, entry and exit<span class="pgref" data-map="4"></span></h3><div class="rot"><img src="../maps/gym-timeline.jpg" alt="Performance gym map: vertical timeline, unit entry at the southwest corner, unit exit straight off the floor to the east"></div></figure>
+  <figure id="map-5" class="wide"><h3 class="mapname">Map 5 · Lot E: bus parking<span class="pgref" data-map="5"></span></h3><div class="rot"><img src="../maps/lot-e-bus-parking.jpg" alt="Lot E bus parking plan, 21 numbered spaces backed in, center lane kept clear"></div></figure>
  </div>
 </div></section>
 
