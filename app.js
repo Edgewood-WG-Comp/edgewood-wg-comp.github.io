@@ -35,7 +35,7 @@
   }
   function footer() {
     var c = ((S.fam || S.cfg || {}).contact) || C.CONTACT;
-    return '<footer><a href="help/">Help and how-to videos</a> · <a href="maps/">Maps</a> · Questions? <a href="mailto:' + esc(c) + '">' + esc(c) + '</a>' + (S.code ? ' · <button class="link" data-act="signout">Sign out</button>' : '') +
+    return '<footer><a class="mappill" href="maps/"><svg class="mapico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8a7.2 7.2 0 0 0-7.2 7.2c0 5.3 7.2 13.2 7.2 13.2s7.2-7.9 7.2-13.2A7.2 7.2 0 0 0 12 1.8zm0 10a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/></svg><span>Event maps</span></a><a href="help/">Help and how-to videos</a> · Questions? <a href="mailto:' + esc(c) + '">' + esc(c) + '</a>' + (S.code ? ' · <button class="link" data-act="signout">Sign out</button>' : '') +
       ' · <button class="link" data-theme-toggle>Theme: ' + (window.sosTheme ? sosTheme.label() : 'Auto') + '</button>' +
       '<span class="legal">© 2026 NE Prints &amp; Design, LLC. All rights reserved.</span></footer>';
   }
