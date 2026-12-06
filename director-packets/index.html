@@ -97,7 +97,9 @@ footer .wrap{padding-block:26px;display:flex;flex-wrap:wrap;justify-content:spac
 footer a{color:#ff8091}
 @media(max-width:700px){.cols,.maps{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr)}.top::before{opacity:.5}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600;color:var(--soft)}.stack td:empty{display:none}}
-@media print{nav.toc{display:none}.top::before{opacity:1}body{font-size:10.5pt}section{padding-block:16px}.lead{font-size:12pt}h2{font-size:24pt}h3{margin-top:14px}.card,.rule,tr,.path li,.cols>*{break-inside:avoid}h2,h3{break-after:avoid}.path li{padding-bottom:10px}.maps{grid-template-columns:1fr}.maps figure{break-before:page}.maps figure img{max-height:9.2in;object-fit:contain}.top .wrap{padding-block:20px}}
+@page land{size:letter landscape;margin:0.35in}
+@media print{footer{display:none}}
+@media print{nav.toc{display:none}.top::before{opacity:1}body{font-size:10.5pt}section{padding-block:16px}.lead{font-size:12pt}h2{font-size:24pt}h3{margin-top:14px}.card,.rule,tr,.path li,.cols>*{break-inside:avoid}h2,h3{break-after:avoid}.path li{padding-bottom:10px}.maps{display:block}.maps figure{page:land;break-before:page;margin:0}.maps figure img{width:100%;max-height:7.3in;object-fit:contain;border:0}.maps figcaption{display:none}.top .wrap{padding-block:20px}}
 </style>
 </head>
 <body>
