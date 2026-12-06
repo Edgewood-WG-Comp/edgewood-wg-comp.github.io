@@ -90,12 +90,12 @@ ul.tight{margin:0;padding-left:20px}ul.tight li{margin-bottom:6px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;border:2px solid var(--red)}
 .btn.alt{background:transparent;border-color:#fff;color:#fff}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
-@media print{.dl,.draft{display:none}#drivers{break-before:page}.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}.n,.lot,.tbd{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{.dl,.draft{display:none}.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}.n,.lot,.tbd{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 footer .legal{opacity:.8}
 .mref{font-weight:700;white-space:nowrap}
 .mapname{margin:0 0 8px;font-size:24px}
 .pgref{font-weight:600;color:var(--soft);font-size:.8em;margin-left:8px}
-@media print{#props,#spectators,#hospitality{break-before:page}.mapname{font-size:15pt;margin:0 0 4px}.mref{color:inherit;text-decoration:none}}
+@media print{.mapname{font-size:15pt;margin:0 0 4px}.mref{color:inherit;text-decoration:none}}
 footer{background:#0c0c0c;color:#ddd;font-size:14px}
 footer .wrap{padding-block:26px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 footer a{color:#ff8091}
@@ -119,14 +119,13 @@ ul.tight li{margin-bottom:2px}
 th{font-size:10.5pt;padding:4px 8px 4px 0}td{padding:4px 8px 4px 0}
 .path{margin-top:6px}.path li{padding-bottom:4px;grid-template-columns:28px minmax(0,1fr);gap:8px}.path .n{width:26px;height:26px;font-size:13px}.path li::before{left:12px;top:24px}.path b{font-size:12pt;margin-top:3px}
 table{break-inside:avoid}
-#schedule{break-before:page;break-after:page}
-#arrive{break-before:page}
-#checkin{break-before:page}
+#where,#drivers,#checkin,#hospitality,#schedule{break-before:page}
+#spectators .cols>*{break-inside:auto}#spectators .nofood{display:none}#where td,#where th{padding-block:2px}#where table,#where .card{font-size:9pt}#where .card,#spectators .cols{margin-top:0}#spectators ul.tight li{margin-bottom:0}
 .lead,h2{break-after:avoid}
 }
 </style>
 </head>
-<body data-map-pages="9,10,11,12,13">
+<body data-map-pages="7,8,9,10,11">
 
 <header class="top">
  <div class="wrap">
@@ -168,23 +167,10 @@ table{break-inside:avoid}
 </div>
 
 <nav class="toc"><div class="wrap scroll">
- <a href="#schedule">Schedule</a><a href="#arrive">Arriving</a><a href="#checkin">Check-in</a><a href="#flow">Your day</a><a href="#props">Props</a><a href="#drivers">Drivers</a><a href="#spectators">Spectators</a><a href="#know">Good to know</a><a href="#hospitality">Hospitality</a><a href="#contacts">Contacts</a><a href="#maps">Maps</a>
+ <a href="#arrive">Arriving</a><a href="#spectators">Spectators</a><a href="#drivers">Drivers</a><a href="#props">Props</a><a href="#checkin">Check-in</a><a href="#flow">Your day</a><a href="#hospitality">Hospitality</a><a href="#know">Good to know</a><a href="#contacts">Contacts</a><a href="#schedule">Schedule</a><a href="#maps">Maps</a>
 </div></nav>
 
 <main>
-<section id="schedule"><div class="wrap">
- <h2>Contest schedule</h2>
- <p class="lead">The full performance schedule goes here once IHSCGA releases it. <span class="tbd">Schedule TBD</span></p>
- <div class="scroll"><table class="stack">
-  <thead><tr><th>Order</th><th>Unit</th><th>Class</th><th>Inspection</th><th>Warm-up</th><th>Area</th><th>Holding</th><th>Perform</th></tr></thead>
-  <tbody>
-   <tr><td class="num"><span class="tbd">1</span></td><td><span class="tbd">Unit name</span></td><td><span class="tbd">Class</span></td><td class="num"><span class="tbd">Time</span></td><td class="num"><span class="tbd">Time</span></td><td><span class="tbd">A or B</span></td><td class="num"><span class="tbd">Time</span></td><td class="num"><span class="tbd">Time</span></td></tr>
-   <tr><td colspan="8" data-l=" "><span class="tbd">Remaining units, breaks and awards, in performance order</span></td></tr>
-  </tbody>
- </table></div>
- <p style="margin-top:12px">Also posted at <a href="https://www.ihscga.org">ihscga.org</a>. Your guide moves your unit on these times.</p>
-</div></section>
-
 <section id="arrive"><div class="wrap">
  <h2>Arriving at Edgewood</h2>
  <p class="lead">See <a class="mref" href="#map-1" data-map="1">Map 1</a> for directions and <a class="mref" href="#map-2" data-map="2">Map 2</a> for the lots. Every vehicle comes in the main entrance off Edgewood Dr. Our parking crew in orange vests, with walkies, will wave you to your lot.</p>
@@ -198,6 +184,9 @@ table{break-inside:avoid}
    <p>Take SR 46 East into Ellettsville and stay on Temperance St (SR 46 East). <b>Turn right on Edgewood Dr.</b> No loop needed.</p>
   </div>
  </div>
+</div></section>
+
+<section id="where"><div class="wrap">
  <h3>Where to go</h3>
  <div class="scroll"><table class="stack">
   <thead><tr><th>Vehicle</th><th>Drop off or unload</th><th>Park in</th><th>Notes</th></tr></thead>
@@ -214,6 +203,81 @@ table{break-inside:avoid}
   <div class="card"><h3>Driver wristbands</h3><p>One wristband per steering wheel, up to 2 per guard (bus and prop truck), in your director packet or handed out at the curb by the parking crew, before anyone enters the building.</p><p style="margin:0">Your bus may need to come back to Stop 1 to load uniforms and equipment after your guard clears its homeroom. Please plan that with your driver.</p></div>
   <div class="card"><h3>Driver hospitality</h3><p style="margin:0">Bus and prop truck drivers are welcome in the hospitality room in the <b>library</b>, shared with directors. Please wear your driver wristband. <span class="tbd">Menu TBD</span></p></div>
  </div>
+</div></section>
+
+<section id="spectators"><div class="wrap">
+ <h2>Spectators and fans</h2>
+ <p class="lead">Spectators park in lot <i class="lot">A</i> (first left; overflow <i class="lot">D</i>), enter at the east entrance, and buy tickets in the lobby (see <a class="mref" href="#map-2" data-map="2">Map 2</a>). Everyone in the gym needs a wristband.</p>
+ <div class="cols">
+  <div class="scroll"><table>
+   <thead><tr><th>Ticket</th><th class="num">Price</th></tr></thead>
+   <tbody>
+    <tr><td>General admission</td><td class="num">$10</td></tr>
+    <tr><td>Children 5 and under</td><td class="num">$3</td></tr>
+    <tr><td>Lap children</td><td class="num">Free</td></tr>
+    <tr><td>Principals with IASP credential</td><td class="num">Free</td></tr>
+   </tbody>
+  </table></div>
+  <div>
+   <p>Doors open at <span class="tbd">time TBD</span>. Tickets at the door, <span class="tbd">cash or card TBD</span>, and online at <span class="tbd">ticket link TBD</span>.</p>
+   <p>Accessible parking is lot <i class="lot">B</i>, second left, and accessible seating is <span class="tbd">location TBD</span>. Space is limited, so please save it for guests who can't use the bleachers.</p>
+   <p>Concessions are next to the gym; tickets and vendors are in the lobby. <span class="tbd">Menu, prices and card fee TBD</span></p>
+   <h3>Cheer on your guard</h3>
+   <ul class="tight">
+    <li><b>Carnations</b> for your favorite performer: $3 for 1, $8 for 3, $15 for 6. <span class="tbd">Location TBD</span></li>
+    <li><b>Spirit clips:</b> $3 for 1, $5 for 2.</li>
+    <li><b>Fan favorite voting jars:</b> vote for your favorite guard. <span class="tbd">How it works and cost TBD</span></li>
+    <li><b>Shout-outs:</b> send a shout-out to a performer, $2 per shout-out. <span class="tbd">When they're read TBD</span></li>
+   </ul>
+   <p class="nofood"><b>No outside food or drink through the main (spectator) entrance.</b> Units, directors and prop crews, who come in the back, may bring their own.</p>
+  </div>
+ </div>
+</div></section>
+
+<section id="drivers"><div class="wrap">
+ <h2>For bus and prop truck drivers</h2>
+ <p class="lead">Please hand this page to your drivers with <a class="mref" href="#map-2" data-map="2">Map 2</a> (lots and truck routes) and <a class="mref" href="#map-5" data-map="5">Map 5</a> (bus parking).</p>
+ <div class="cols">
+  <div class="card"><h3>Bus drivers</h3><ul class="tight">
+   <li>Main entrance off Edgewood Dr, west along the drive, down the northwest lot's east aisle.</li>
+   <li>Drop your guard at <b>Stop 1</b>, Door 3 (west doors).</li>
+   <li>Park in <b>lot E</b>: back in with a spotter, fill in number order, keep the center lane clear.</li>
+   <li>You may need to bring the bus back to Stop 1 to load after the guard clears its homeroom.</li>
+  </ul></div>
+  <div class="card"><h3>Prop truck drivers</h3><ul class="tight">
+   <li>Main entrance, around the west side to the south drive.</li>
+   <li>Unload at <b>Stop 2</b> (prop entry, west doors). If holding is full, unload in performance order.</li>
+   <li>Continue past Stop 3, circle back west below lot G, and park in <b>lot G</b>.</li>
+   <li>After your guard performs, the loading crew calls you to <b>Stop 3</b>. Load, exit west below G, north past E, out the main entrance.</li>
+  </ul></div>
+ </div>
+ <div class="rule">One driver wristband per steering wheel, up to 2 per guard, in your director packet or at the curb. Drivers are welcome in the hospitality room in the <b>library</b>; please wear your driver wristband.</div>
+</div></section>
+
+<section id="props"><div class="wrap">
+ <h2>Props and prop crews</h2>
+ <p class="lead">Unload at Stop <i class="n sm">2</i>, park in lot <i class="lot">G</i>, and load out at Stop <i class="n sm">3</i> when we call your truck. Truck routes are on <a class="mref" href="#map-2" data-map="2">Map 2</a>; prop staging is on <a class="mref" href="#map-3" data-map="3">Map 3</a>.</p>
+ <div class="cols">
+  <div>
+   <h3>Coming in</h3>
+   <ul class="tight">
+    <li>Enter the main entrance, go around the west side to the south drive, and unload at <b>Stop 2</b> (prop entry, west doors) into prop holding.</li>
+    <li>Continue past Stop 3, circle back west below lot G, and pull in.</li>
+    <li>If prop holding is full, we'll ask trucks to unload <b>in performance order</b>.</li>
+    <li>Props are staged in the fieldhouse in performance order, then go to the gym with your unit.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Going out</h3>
+   <ul class="tight">
+    <li>After your guard performs, the loading crew calls your truck from G to <b>Stop 3</b> (south side, east doors). The south drive is one-way east, 2 to 3.</li>
+    <li>Load, exit west on the road south of G, take the sweeping right north past lot E, and leave by the main entrance.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="rule">Everyone through the prop door needs a wristband: one of your director's 8, or $3 backside or $10 frontside.</div>
+ <p>Anything that touches the floor must be taped or padded, and prop wheels must be rubber or taped plastic. Inspection has tape and spare tips if you need them.</p>
+ <p><b>Prop entry doors:</b> tarps and most props go through the standard entry doors at Stop 2 (opening <span class="tbd">width × height TBD</span>). A roll-up door opens only for oversized props that won't fit; we use it as little as possible, so please tell the unload crew if you need it. <span class="tbd">Photo of the doors TBD</span></p>
 </div></section>
 
 <section id="checkin"><div class="wrap">
@@ -265,81 +329,6 @@ table{break-inside:avoid}
  </div>
 </div></section>
 
-<section id="props"><div class="wrap">
- <h2>Props and prop crews</h2>
- <p class="lead">Unload at Stop <i class="n sm">2</i>, park in lot <i class="lot">G</i>, and load out at Stop <i class="n sm">3</i> when we call your truck. Truck routes are on <a class="mref" href="#map-2" data-map="2">Map 2</a>; prop staging is on <a class="mref" href="#map-3" data-map="3">Map 3</a>.</p>
- <div class="cols">
-  <div>
-   <h3>Coming in</h3>
-   <ul class="tight">
-    <li>Enter the main entrance, go around the west side to the south drive, and unload at <b>Stop 2</b> (prop entry, west doors) into prop holding.</li>
-    <li>Continue past Stop 3, circle back west below lot G, and pull in.</li>
-    <li>If prop holding is full, we'll ask trucks to unload <b>in performance order</b>.</li>
-    <li>Props are staged in the fieldhouse in performance order, then go to the gym with your unit.</li>
-   </ul>
-  </div>
-  <div>
-   <h3>Going out</h3>
-   <ul class="tight">
-    <li>After your guard performs, the loading crew calls your truck from G to <b>Stop 3</b> (south side, east doors). The south drive is one-way east, 2 to 3.</li>
-    <li>Load, exit west on the road south of G, take the sweeping right north past lot E, and leave by the main entrance.</li>
-   </ul>
-  </div>
- </div>
- <div class="rule">Everyone through the prop door needs a wristband: one of your director's 8, or $3 backside or $10 frontside.</div>
- <p>Anything that touches the floor must be taped or padded, and prop wheels must be rubber or taped plastic. Inspection has tape and spare tips if you need them.</p>
- <p><b>Prop entry doors:</b> tarps and most props go through the standard entry doors at Stop 2 (opening <span class="tbd">width × height TBD</span>). A roll-up door opens only for oversized props that won't fit; we use it as little as possible, so please tell the unload crew if you need it. <span class="tbd">Photo of the doors TBD</span></p>
-</div></section>
-
-<section id="drivers"><div class="wrap">
- <h2>For bus and prop truck drivers</h2>
- <p class="lead">This section prints on its own page. Please hand it to your drivers with <a class="mref" href="#map-2" data-map="2">Map 2</a> (lots and truck routes) and <a class="mref" href="#map-5" data-map="5">Map 5</a> (bus parking).</p>
- <div class="cols">
-  <div class="card"><h3>Bus drivers</h3><ul class="tight">
-   <li>Main entrance off Edgewood Dr, west along the drive, down the northwest lot's east aisle.</li>
-   <li>Drop your guard at <b>Stop 1</b>, Door 3 (west doors).</li>
-   <li>Park in <b>lot E</b>: back in with a spotter, fill in number order, keep the center lane clear.</li>
-   <li>You may need to bring the bus back to Stop 1 to load after the guard clears its homeroom.</li>
-  </ul></div>
-  <div class="card"><h3>Prop truck drivers</h3><ul class="tight">
-   <li>Main entrance, around the west side to the south drive.</li>
-   <li>Unload at <b>Stop 2</b> (prop entry, west doors). If holding is full, unload in performance order.</li>
-   <li>Continue past Stop 3, circle back west below lot G, and park in <b>lot G</b>.</li>
-   <li>After your guard performs, the loading crew calls you to <b>Stop 3</b>. Load, exit west below G, north past E, out the main entrance.</li>
-  </ul></div>
- </div>
- <div class="rule">One driver wristband per steering wheel, up to 2 per guard, in your director packet or at the curb. Drivers are welcome in the hospitality room in the <b>library</b>; please wear your driver wristband.</div>
-</div></section>
-
-<section id="spectators"><div class="wrap">
- <h2>Spectators and fans</h2>
- <p class="lead">Spectators park in lot <i class="lot">A</i> (first left; overflow <i class="lot">D</i>), enter at the east entrance, and buy tickets in the lobby (see <a class="mref" href="#map-2" data-map="2">Map 2</a>). Everyone in the gym needs a wristband.</p>
- <div class="cols">
-  <div class="scroll"><table>
-   <thead><tr><th>Ticket</th><th class="num">Price</th></tr></thead>
-   <tbody>
-    <tr><td>General admission</td><td class="num">$10</td></tr>
-    <tr><td>Children 5 and under</td><td class="num">$3</td></tr>
-    <tr><td>Lap children</td><td class="num">Free</td></tr>
-    <tr><td>Principals with IASP credential</td><td class="num">Free</td></tr>
-   </tbody>
-  </table></div>
-  <div>
-   <p>Doors open at <span class="tbd">time TBD</span>. Tickets at the door, <span class="tbd">cash or card TBD</span>, and online at <span class="tbd">ticket link TBD</span>.</p>
-   <p>Accessible parking is lot <i class="lot">B</i>, second left, and accessible seating is <span class="tbd">location TBD</span>. Space is limited, so please save it for guests who can't use the bleachers.</p>
-   <p>Concessions are next to the gym; tickets and vendors are in the lobby. <span class="tbd">Menu, prices and card fee TBD</span></p>
-   <h3>Cheer on your guard</h3>
-   <ul class="tight">
-    <li><b>Carnations</b> for your favorite performer: $3 for 1, $8 for 3, $15 for 6. <span class="tbd">Location TBD</span></li>
-    <li><b>Spirit clips:</b> $3 for 1, $5 for 2.</li>
-    <li><b>Fan favorite voting jars:</b> vote for your favorite guard. <span class="tbd">How it works and cost TBD</span></li>
-    <li><b>Shout-outs:</b> send a shout-out to a performer, $2 per shout-out. <span class="tbd">When they're read TBD</span></li>
-   </ul>
-   <p><b>No outside food or drink through the main (spectator) entrance.</b> Units, directors and prop crews, who come in the back, may bring their own.</p>
-  </div>
- </div>
-</div></section>
-
 <section id="hospitality"><div class="wrap">
  <h2>Hospitality, recaps and awards</h2>
  <div class="cols">
@@ -387,6 +376,19 @@ table{break-inside:avoid}
    <tr><td>Edgewood High School office</td><td></td><td><span class="tbd">Office number TBD</span></td><td></td></tr>
   </tbody>
  </table></div>
+</div></section>
+
+<section id="schedule"><div class="wrap">
+ <h2>Contest schedule</h2>
+ <p class="lead">The full performance schedule goes here once IHSCGA releases it. <span class="tbd">Schedule TBD</span></p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Order</th><th>Unit</th><th>Class</th><th>Inspection</th><th>Warm-up</th><th>Area</th><th>Holding</th><th>Perform</th></tr></thead>
+  <tbody>
+   <tr><td class="num"><span class="tbd">1</span></td><td><span class="tbd">Unit name</span></td><td><span class="tbd">Class</span></td><td class="num"><span class="tbd">Time</span></td><td class="num"><span class="tbd">Time</span></td><td><span class="tbd">A or B</span></td><td class="num"><span class="tbd">Time</span></td><td class="num"><span class="tbd">Time</span></td></tr>
+   <tr><td colspan="8" data-l=" "><span class="tbd">Remaining units, breaks and awards, in performance order</span></td></tr>
+  </tbody>
+ </table></div>
+ <p style="margin-top:12px">Also posted at <a href="https://www.ihscga.org">ihscga.org</a>. Your guide moves your unit on these times.</p>
 </div></section>
 
 <section id="maps"><div class="wrap">
