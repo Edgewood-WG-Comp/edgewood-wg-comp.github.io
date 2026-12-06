@@ -116,6 +116,14 @@ footer a{color:#ff8091}
 .rule.clip{font-weight:400}.rule.clip ul{margin:3px 0 0}
 .promo{border:3px solid #141414;padding:10px 16px;background:var(--panel)}.promo h3{margin:0 0 4px;font-size:20px}
 .addr{color:inherit;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+.gpsrow{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap;margin-top:22px}.gpsrow .gps{margin-top:0}
+.qr{display:flex;align-items:center;gap:10px;background:#fff;color:#111;padding:6px 12px 6px 6px;text-decoration:none;font-weight:700;font-size:14px;max-width:230px}.qr img{width:72px;height:72px}
+.glance{list-style:none;padding:0;margin:4px 0 10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:4px solid var(--red)}
+.glance li{padding:8px 10px 4px 0;position:relative;display:grid;gap:2px}
+.glance li::before{content:"";position:absolute;top:-10px;left:0;width:14px;height:14px;border-radius:50%;background:var(--red);border:2px solid var(--bg)}
+.glance b{font-family:"Barlow Condensed",sans-serif;font-size:17px}.glance em{font-style:normal;color:var(--soft);font-size:.9em}
+.quick{border:2px dashed var(--ink)}.qgrid{display:flex;gap:12px;align-items:flex-start}.qgrid dl{margin:0;flex:1;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}.qgrid dt{font-weight:700;white-space:nowrap}.qgrid dd{margin:0}.qgrid img{width:96px;height:96px}
+@media(max-width:700px){.glance{grid-template-columns:1fr 1fr}}
 .pin{width:1.1em;height:1.1em;vertical-align:-.2em}
 .price{font-weight:700;color:var(--redink)}
 .menu{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;align-items:center}
@@ -148,7 +156,7 @@ table{break-inside:avoid}
 #maps>.wrap>h2,#maps>.wrap>.lead{display:none}.maps figure{height:7.6in;break-inside:avoid;overflow:hidden;display:flex;flex-direction:row-reverse;gap:0.12in;align-items:stretch}.maps .mapname{writing-mode:vertical-rl;margin:0;font-size:15pt;white-space:nowrap}.maps .rot{flex:1;display:flex;align-items:center;justify-content:center}.maps .rot img{max-height:7.6in!important;max-width:100%;width:auto!important;height:auto}
 .bighead{font-size:34pt;margin:0 0 8px}.cheer{padding:8px 14px;margin-top:8px}.cheer h3{font-size:16pt}.menu{margin-top:8px}.menurow img{width:44px;height:44px}.menurow .emo{font-size:20px;width:44px}.mapidx i{font-size:11pt}.mapidx a{padding:3px 0}
 .cheer,.menu{-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
-#mapindex{padding-top:2px}#mapindex .lead{margin-bottom:2px}.mapidx{gap:0 24px;margin-top:2px}.mapidx a{padding:1px 0}#arrive{padding-bottom:2px}#drivers .card{font-size:9pt;padding:6px 10px}#drivers .card h3{margin-bottom:1px}.bighead{font-size:28pt;padding-bottom:2px;margin-bottom:4px}#drivers .cols{gap:6px 18px}.bighead{font-size:22pt!important;margin:0 0 4px!important;border-bottom-width:3px}#where,#checkin,#hospitality{padding-top:0}.menu{grid-template-columns:1.6fr 1fr 1fr 1fr;gap:4px 14px}.menurow{border:0}.menurow img{width:38px;height:38px}.menurow .emo{width:30px}.menu .nofoodline{display:none}#checkin,#flow{font-size:9pt}#flow .path li{padding-bottom:1px}#flow .path b{font-size:11pt;margin-top:1px}#flow{padding-top:2px}#apparel{padding-block:4px}.promo{padding:6px 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.promo h3{font-size:13pt}#checkin .rule{margin:5px 0}#props .rule{margin:5px 0}
+#mapindex{padding-top:2px}#mapindex .lead{margin-bottom:2px}.mapidx{gap:0 24px;margin-top:2px}.mapidx a{padding:1px 0}#arrive{padding-bottom:2px}#drivers .card{font-size:9pt;padding:6px 10px}#drivers .card h3{margin-bottom:1px}.bighead{font-size:28pt;padding-bottom:2px;margin-bottom:4px}#drivers .cols{gap:6px 18px}.bighead{font-size:22pt!important;margin:0 0 4px!important;border-bottom-width:3px}#where,#checkin,#hospitality{padding-top:0}.menu{grid-template-columns:1.6fr 1fr 1fr 1fr;gap:4px 14px}.menurow{border:0}.menurow img{width:38px;height:38px}.menurow .emo{width:30px}.menu .nofoodline{display:none}#checkin,#flow{font-size:9pt}#flow .path li{padding-bottom:1px}#flow .path b{font-size:11pt;margin-top:1px}#flow{padding-top:2px}.gpsrow{margin-top:10px}.qr{font-size:9pt;max-width:2.2in}.qr img{width:0.55in;height:0.55in}.qr{padding:3px 8px 3px 3px}.glance b{font-size:12pt}.glance{margin-bottom:6px}.qgrid img{width:0.85in;height:0.85in}#schedule .cols{grid-template-columns:1fr 1.15fr}.quick,.glance li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}#apparel{padding-block:4px}.promo{padding:6px 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.promo h3{font-size:13pt}#checkin .rule{margin:5px 0}#props .rule{margin:5px 0}
 #where td,#where th{padding-block:2px}#where table,#where .card{font-size:9pt}#where .card,#spectators .cols{margin-top:0}#spectators ul.tight li{margin-bottom:0}
 .lead,h2{break-after:avoid}
 }
@@ -163,7 +171,10 @@ table{break-inside:avoid}
   <h1>IHSCGA Contest @ Edgewood High School</h1>
   <p class="tag">“Showcase of Spins”</p>
   <p class="sub">Saturday, January 23, 2027 in Ellettsville, Indiana. Please share this packet with your parents, fans, bus drivers and prop truck drivers.</p>
+  <div class="gpsrow">
   <div class="gps"><small>GPS address</small><b><a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=601+S+Edgewood+Dr%2C+Ellettsville%2C+IN+47429">601 S Edgewood Dr, Ellettsville, IN 47429</a></b></div>
+   <a class="qr" href="https://edgewood-wg-comp.github.io/director-packets/"><img src="img/qr-packet.svg" alt="QR code for the live director packet"><span>Scan for the latest packet, maps and updates</span></a>
+  </div>
   <div class="facts">
    <div><span>Units arrive at</span><b>Stop 1, Door 3</b></div>
    <div><span>Spectator doors open</span><b class="tbd">Time TBD</b></div>
@@ -342,7 +353,7 @@ table{break-inside:avoid}
    <ul class="tight">
     <li>Please check in no earlier than <span class="tbd">2 hours?</span> before your performance time.</li>
     <li>The director comes in first to sign in. Your guard waits at the door, then enters single file.</li>
-    <li>You receive wristbands for your performers, plus <b>8 backside</b> and <b>2 frontside</b> wristbands for staff, prop crew and chaperones.</li>
+    <li>You receive wristbands for your performers, plus <b>8 backside</b> and <b>2 frontside</b> wristbands for staff, prop crew and chaperones. Those helpers sit backside only and come to check-in with you to get them.</li>
     <li>Extra helpers pay the regular <b>$10</b> admission. Receipts on request.</li>
     <li>Directors with a current IHSCGA badge, and principals with an IASP credential, are admitted free and don't count against your 8.</li>
     <li>If your prop crew is already here, we'll tell you. If not, we'll ask whether you have a prop or tarp crew today.</li>
@@ -407,6 +418,7 @@ table{break-inside:avoid}
   <ul class="tight">
    <li><b>First aid:</b> <span class="tbd">location TBD</span>. Any volunteer can call for help.</li>
    <li><b>Lost and found:</b> at the ticket table in the lobby <span class="tbd">confirm</span>.</li>
+   <li><b>In the gym:</b> no flash photography, and enter or leave only between performances.</li>
    <li><b>Valuables:</b> please don't leave them in homeroom areas. Edgewood is not responsible for missing items.</li>
   </ul>
   <ul class="tight">
@@ -448,6 +460,15 @@ table{break-inside:avoid}
 </div></section>
 
 <section id="schedule"><div class="wrap">
+ <h2 class="bighead">Contest Day</h2>
+ <h2>Day at a glance</h2>
+ <ol class="glance">
+  <li><b>Check-in opens</b><span class="tbd">Time TBD</span><em>No earlier than <span class="tbd">2 hours?</span> before you perform</em></li>
+  <li><b>Spectator doors</b><span class="tbd">Time TBD</span><em>East entrance, lot A</em></li>
+  <li><b>First performance</b><span class="tbd">Time TBD</span><em>Main gym, Stop 6</em></li>
+  <li><b>Awards</b><span class="tbd">Times TBD</span><em>Main gym, per the IHSCGA schedule</em></li>
+  <li><b>Critique</b><span class="tbd">Times TBD</span><em>After awards for AA, A, Open and World</em></li>
+ </ol>
  <h2>Contest schedule</h2>
  <p class="lead">The full performance schedule goes here once IHSCGA releases it. <span class="tbd">Schedule TBD</span></p>
  <div class="scroll"><table class="stack">
@@ -458,6 +479,28 @@ table{break-inside:avoid}
   </tbody>
  </table></div>
  <p style="margin-top:12px">Also posted at <a href="https://www.ihscga.org">ihscga.org</a>. Your guide moves your unit on these times.</p>
+ <div class="cols" style="margin-top:10px">
+  <div class="card"><h3>⚠️ Emergencies and weather</h3><ul class="tight">
+   <li><b>Winter weather:</b> any change to the contest is posted at <a href="https://www.ihscga.org">ihscga.org</a> and on this packet's web page. Please check before you leave home. <span class="tbd">Who announces it TBD</span></li>
+   <li><b>Medical:</b> first aid is near the performance gym <span class="tbd">location TBD</span>. Any volunteer with a walkie can call for help. <span class="tbd">AED location TBD</span></li>
+   <li><b>Building emergency:</b> follow Edgewood staff and volunteers. Your homeroom guide leads your unit out to <span class="tbd">assembly area TBD</span>; directors, please take a headcount.</li>
+   <li><b>Need a hand or lost someone?</b> Any volunteer in an orange vest, or Contest Headquarters.</li>
+  </ul></div>
+  <div class="card quick"><h3>✂️ Quick reference</h3>
+   <div class="qgrid">
+    <dl>
+     <dt>Address</dt><dd>601 S Edgewood Dr, Ellettsville</dd>
+     <dt>Units and buses</dt><dd>Stop 1, Door 3; buses park in lot E</dd>
+     <dt>Props</dt><dd>Unload Stop 2, park lot G, load Stop 3</dd>
+     <dt>Directors</dt><dd>Park in lot C</dd>
+     <dt>Spectators</dt><dd>Lot A, east entrance, $10</dd>
+     <dt>Hospitality</dt><dd>Library, directors and drivers</dd>
+     <dt>Day-of number</dt><dd><span class="tbd">Number TBD</span></dd>
+    </dl>
+    <img src="img/qr-packet.svg" alt="QR code for the live director packet">
+   </div>
+  </div>
+ </div>
 </div></section>
 
 <section id="maps"><div class="wrap">
