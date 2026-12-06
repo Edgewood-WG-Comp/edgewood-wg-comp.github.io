@@ -36,7 +36,7 @@
         '<a class="np" href="board.html">HQ board</a><a class="np" href="track.html">Station screens</a><a class="np" href="live.html">Public board</a><a class="np" href="lead.html">Point-person view</a><a class="np" href="help/admin/">Admin help</a><a class="np back" href="./">← My family page</a></div>' : '') + '</header>';
   }
   function footer() {
-    return '<footer><a href="./">Volunteer signup</a>' + (S.who ? ' · <button class="link" data-act="out">Sign out</button>' : '') +
+    return '<footer><a href="./">Volunteer signup</a> · <a href="maps/">Maps</a>' + (S.who ? ' · <button class="link" data-act="out">Sign out</button>' : '') +
       ' · <button class="link" data-theme-toggle>Theme: ' + (window.sosTheme ? sosTheme.label() : 'Auto') + '</button><span class="legal">© 2026 NE Prints &amp; Design, LLC. All rights reserved.</span></footer>';
   }
   function banner() { return S.msg ? '<div class="banner ' + S.msg.kind + '">' + esc(S.msg.text) + '</div>' : ''; }
