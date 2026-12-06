@@ -113,6 +113,7 @@ footer a{color:#ff8091}
 .cheersub{text-align:center;margin:2px 0 8px;font-weight:600}
 .cheerlist{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px}
 .cheerlist b{font-size:1.1em}
+.pin{width:1.1em;height:1.1em;vertical-align:-.2em}
 .price{font-weight:700;color:var(--redink)}
 .menu{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;align-items:center}
 .menu h3,.menu .menunote{grid-column:1/-1;margin:0}
@@ -144,7 +145,7 @@ table{break-inside:avoid}
 #maps>.wrap>h2,#maps>.wrap>.lead{display:none}.maps figure{height:7.6in;break-inside:avoid;overflow:hidden;display:flex;flex-direction:row-reverse;gap:0.12in;align-items:stretch}.maps .mapname{writing-mode:vertical-rl;margin:0;font-size:15pt;white-space:nowrap}.maps .rot{flex:1;display:flex;align-items:center;justify-content:center}.maps .rot img{max-height:7.6in!important;max-width:100%;width:auto!important;height:auto}
 .bighead{font-size:34pt;margin:0 0 8px}.cheer{padding:8px 14px;margin-top:8px}.cheer h3{font-size:16pt}.menu{margin-top:8px}.menurow img{width:44px;height:44px}.menurow .emo{font-size:20px;width:44px}.mapidx i{font-size:11pt}.mapidx a{padding:3px 0}
 .cheer,.menu{-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
-#mapindex{padding-top:2px}#mapindex .lead{margin-bottom:2px}.mapidx{gap:0 24px;margin-top:2px}.mapidx a{padding:1px 0}#arrive{padding-bottom:2px}#drivers .card{font-size:9pt;padding:6px 10px}#drivers .card h3{margin-bottom:1px}.bighead{font-size:28pt;padding-bottom:2px;margin-bottom:4px}#drivers .cols{gap:6px 18px}#props .rule{margin:5px 0}
+#mapindex{padding-top:2px}#mapindex .lead{margin-bottom:2px}.mapidx{gap:0 24px;margin-top:2px}.mapidx a{padding:1px 0}#arrive{padding-bottom:2px}#drivers .card{font-size:9pt;padding:6px 10px}#drivers .card h3{margin-bottom:1px}.bighead{font-size:28pt;padding-bottom:2px;margin-bottom:4px}#drivers .cols{gap:6px 18px}.bighead{font-size:22pt!important;margin:0 0 4px!important;border-bottom-width:3px}#where,#checkin,#hospitality{padding-top:0}.menu{grid-template-columns:1.6fr 1fr 1fr 1fr;gap:4px 14px}.menurow{border:0}.menurow img{width:38px;height:38px}.menurow .emo{width:30px}.menu .nofoodline{display:none}#checkin,#flow{font-size:9pt}#flow .path li{padding-bottom:1px}#flow .path b{font-size:11pt;margin-top:1px}#flow{padding-top:2px}#checkin .rule{margin:5px 0}#props .rule{margin:5px 0}
 #where td,#where th{padding-block:2px}#where table,#where .card{font-size:9pt}#where .card,#spectators .cols{margin-top:0}#spectators ul.tight li{margin-bottom:0}
 .lead,h2{break-after:avoid}
 }
@@ -224,6 +225,7 @@ table{break-inside:avoid}
 </div></section>
 
 <section id="where"><div class="wrap">
+ <h2 class="bighead">General Information</h2>
  <h2>Where to go</h2>
  <div class="scroll"><table class="stack">
   <thead><tr><th>Vehicle</th><th>Drop off or unload</th><th>Park in</th><th>Notes</th></tr></thead>
@@ -262,7 +264,7 @@ table{break-inside:avoid}
   <p class="cheersub">Every dollar goes straight to the Edgewood band, guard and percussion programs. Show your performers some love!</p>
   <ul class="cheerlist">
    <li><b>🌹 Carnations</b> for your favorite performer<br><span class="price">$3 for 1 · $8 for 3 · $15 for 6</span> <span class="tbd">Location TBD</span></li>
-   <li><b>📎 Spirit clips</b><br><span class="price">$3 for 1 · $5 for 2</span></li>
+   <li><b><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(35 12 12)"><rect x="7.2" y="1" width="4.3" height="22" rx="1.6" fill="#c9965b"/><rect x="12.5" y="1" width="4.3" height="22" rx="1.6" fill="#b07d45"/><rect x="6.3" y="10.2" width="11.4" height="3.6" rx="1.8" fill="#8a8f96"/></g></svg> Spirit clips</b><br><span class="price">$3 for 1 · $5 for 2</span></li>
    <li><b>🏆 Fan favorite voting jars</b><br>Vote for your favorite guard! <span class="tbd">How it works and cost TBD</span></li>
    <li><b>📣 Shout-outs</b> to a performer<br><span class="price">$2 each</span> <span class="tbd">When they're read TBD</span></li>
   </ul>
@@ -273,7 +275,7 @@ table{break-inside:avoid}
   <div class="menurow"><span class="emo">🥤</span><div><b>Drinks</b><br><span class="tbd">TBD</span></div></div>
   <div class="menurow"><span class="emo">🍿</span><div><b>Snacks</b><br><span class="tbd">TBD</span></div></div>
   <div class="menurow"><span class="emo">🍪</span><div><b>Sweets</b><br><span class="tbd">TBD</span></div></div>
-  <p class="menunote"><b>No outside food or drink through the main (spectator) entrance.</b> Units, directors and prop crews, who come in the back, may bring their own. <span class="tbd">Cash or card TBD</span></p>
+  <p class="menunote"><span class="nofoodline"><b>No outside food or drink through the main (spectator) entrance.</b> Units, directors and prop crews, who come in the back, may bring their own.</span> <span class="tbd">Cash or card TBD</span></p>
  </div>
 </div></section>
 
@@ -322,12 +324,13 @@ table{break-inside:avoid}
    </ul>
   </div>
  </div>
- <div class="rule">Everyone through the prop door needs a wristband: one of your director's 8, or $3 backside or $10 frontside.</div>
+ <div class="rule">Everyone through the prop door needs a wristband: one of your director's 8, or a regular $10 admission.</div>
  <p>Anything that touches the floor must be taped or padded, and prop wheels must be rubber or taped plastic. Inspection has tape and spare tips if you need them.</p>
- <p><b>Prop entry doors:</b> tarps and most props go through the standard entry doors at Stop 2 (opening <span class="tbd">width × height TBD</span>). A roll-up door opens only for oversized props that won't fit; we use it as little as possible, so please tell the unload crew if you need it. <span class="tbd">Photo of the doors TBD</span></p>
+ <p><b>Prop entry doors:</b> tarps and most props go through the standard entry doors at Stop 2 (opening <span class="tbd">width × height TBD</span>). A roll-up door opens only for oversized props that won't fit; we use it as little as possible, so please tell the unload crew if you need it.</p>
 </div></section>
 
 <section id="checkin"><div class="wrap">
+ <h2 class="bighead">Unit Information</h2>
  <h2>Guard check-in and homerooms</h2>
  <p class="lead">Units check in at Stop <i class="n sm">1</i>, <b>Door 3</b> (west doors), where your bus drops you. An Edgewood homeroom guide meets you there and stays with your unit all day.</p>
  <div class="cols">
@@ -337,7 +340,7 @@ table{break-inside:avoid}
     <li>Please check in no earlier than <span class="tbd">2 hours?</span> before your performance time.</li>
     <li>The director comes in first to sign in. Your guard waits at the door, then enters single file.</li>
     <li>You receive wristbands for your performers, plus <b>8 backside</b> and <b>2 frontside</b> wristbands for staff, prop crew and chaperones.</li>
-    <li>Extra helpers pay <b>$3</b> (backside only). A frontside seat is the regular <b>$10</b>. Receipts on request.</li>
+    <li>Extra helpers pay the regular <b>$10</b> admission. Receipts on request.</li>
     <li>Directors with a current IHSCGA badge, and principals with an IASP credential, are admitted free and don't count against your 8.</li>
     <li>If your prop crew is already here, we'll tell you. If not, we'll ask whether you have a prop or tarp crew today.</li>
    </ul>
@@ -346,7 +349,7 @@ table{break-inside:avoid}
    <h3>Your homeroom guide</h3>
    <p>Every unit gets an Edgewood student guide who walks you through the whole day: homeroom, inspection, warm-up, the gym and back. Your guide keeps the time for each move, so follow their lead and ask them anything.</p>
    <h3>Homerooms</h3>
-   <p>Homerooms are marked-off sections of the hallways at Stop <i class="n sm">5</i>, not classrooms. Changing rooms: <span class="tbd">female location TBD</span> and <span class="tbd">male location TBD</span>. Your guide will point them out with the nearest restrooms. Please don't leave valuables in homeroom areas; Edgewood is not responsible for missing items. <span class="tbd">After-awards clothes storage TBD</span></p>
+   <p>Homerooms are marked-off sections of the hallways at Stop <i class="n sm">5</i>, not classrooms. Changing rooms are designated at your homeroom, and all storage is in the homeroom hallway. Your guide will point out the nearest restrooms. Please don't leave valuables in homeroom areas; Edgewood is not responsible for missing items.</p>
   </div>
  </div>
  <div class="rule">Please clear your homeroom within <span class="tbd">1 hour? (may not be needed)</span> after your performance so later units can use it.</div>
@@ -377,6 +380,7 @@ table{break-inside:avoid}
 </div></section>
 
 <section id="hospitality"><div class="wrap">
+ <h2 class="bighead">Additional Information</h2>
  <h2>Hospitality, recaps and awards</h2>
  <div class="cols">
   <div>
@@ -404,7 +408,7 @@ table{break-inside:avoid}
   </ul>
   <ul class="tight">
    <li><b>Glitter:</b> <span class="tbd">no glitter in the building? confirm</span></li>
-   <li><b>Smoking:</b> the whole campus is smoke-free <span class="tbd">confirm</span>.</li>
+   <li><b>Smoking and vaping:</b> Edgewood is a tobacco- and vape-free campus. No smoking or vaping anywhere on school grounds.</li>
    <li><b>Wi-Fi:</b> <span class="tbd">guest network, if any</span></li>
   </ul>
  </div>
