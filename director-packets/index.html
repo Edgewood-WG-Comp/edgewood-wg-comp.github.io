@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IHSCGA Contest @ Edgewood High School</title>
+<!-- Copyright (c) 2026 NE Prints & Design, LLC. All rights reserved. -->
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: a director packet, scanned on a phone in a bus and printed for drivers
+   IDEA the SOS Crew varsity stripe and the event maps' own stop badges (1-6) and lot letters (A-I)
+   PICTURE the route strip: guards 1-5-4-6-5 and props 2-4-6-3, then the parking map large
+   COLOUR black header, Edgewood red #C8102E, white paper; amber marks anything still to fill in
+   TYPE Barlow Condensed 800 for heads, Barlow for text
+   LAYOUT black band with title + quick facts + route strip; sections in a 1100px column; maps full width; stacks under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#141414,#efefef);--soft:light-dark(#5b5b5b,#a9a9a9);--line:light-dark(#e2e2e2,#2c2c2e);--panel:light-dark(#f5f5f5,#1a1a1c);--red:#C8102E;--redink:light-dark(#b00d27,#ff5a6e);--tbd:light-dark(#fff1c2,#4a3a05);--tbdink:light-dark(#6b4e00,#ffd968)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,40px);font-weight:800;margin-bottom:6px}
+h3{font-size:22px;font-weight:700;margin:26px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--redink)}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:max(4vw,16px)}
+.top{background:#0c0c0c;color:#fff;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 58%,var(--red) 58% 66%,transparent 66% 68%,var(--red) 68% 70%,transparent 70%);opacity:.95}
+.top .wrap{position:relative;padding-block:clamp(26px,4vw,48px) 28px}
+.draft{display:inline-block;background:var(--tbd);color:var(--tbdink);font-weight:600;font-size:13px;padding:3px 10px;border-radius:4px;margin-bottom:16px}
+.event{font:700 18px/1.2 "Barlow Condensed",sans-serif;color:#ff8091;margin-bottom:6px}
+h1{font-size:clamp(40px,6.2vw,68px);font-weight:800;max-width:16ch}
+.tag{font:700 clamp(24px,3.2vw,34px)/1.1 "Barlow Condensed",sans-serif;color:#ff8091;margin:10px 0 0}
+.sub{font-size:18px;margin:12px 0 0;color:#e6e6e6;max-width:46ch}
+.gps{margin-top:22px;display:inline-grid;gap:2px;background:#fff;color:#111;padding:12px 16px;border-left:8px solid var(--red)}
+.gps small{font-size:13px;font-weight:600;color:#555}
+.gps b{font:800 clamp(20px,2.6vw,26px)/1.1 "Barlow Condensed",sans-serif}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:1px;background:#333;margin-top:28px;border:1px solid #333}
+.facts div{background:#151515;padding:12px 14px}
+.facts span{display:block;font-size:13px;color:#bdbdbd}
+.facts b{font:700 21px/1.15 "Barlow Condensed",sans-serif;white-space:nowrap}
+.share{margin-top:18px;font-size:15px;color:#d0d0d0}
+.routes{background:var(--panel);border-bottom:1px solid var(--line)}
+.routes .wrap{padding-block:22px;display:grid;gap:14px}
+.route{display:grid;grid-template-columns:6.5em minmax(0,1fr);align-items:center;gap:12px}
+.route>b{font:800 20px "Barlow Condensed",sans-serif}
+.stops{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
+.stop{display:flex;align-items:center;gap:8px;padding-right:6px}
+.stop span{font-size:15px;font-weight:600;white-space:nowrap}
+.arrow{width:clamp(14px,3vw,40px);height:3px;background:currentColor;margin:0 8px 0 2px;position:relative;color:var(--soft)}
+.arrow::after{content:"";position:absolute;right:-2px;top:-5px;border:6.5px solid transparent;border-left:8px solid currentColor;border-right:0}
+.n{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font:800 17px/1 "Barlow Condensed",sans-serif;border:2px solid #fff;box-shadow:0 0 0 1px var(--red)}
+.n.sm{width:21px;height:21px;font-size:13px;vertical-align:-3px;border:0;box-shadow:none;margin:0 2px}
+.lot{display:inline-grid;place-items:center;width:21px;height:21px;margin:0 2px;border-radius:50%;background:#111;color:#fff;font:800 14px/1 "Barlow Condensed",sans-serif;vertical-align:-5px}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px 22px;overflow-x:auto;padding-block:12px;font-weight:600;font-size:15px}
+nav.toc a{flex:none;color:var(--ink);text-decoration:none}
+nav.toc a:hover{color:var(--redink)}
+@media(max-width:900px){nav.toc{position:static}}
+section{padding-block:clamp(30px,4vw,52px);border-bottom:1px solid var(--line)}
+.lead{font-size:18.5px;font-weight:500;margin-bottom:18px}
+.tbd{background:var(--tbd);color:var(--tbdink);padding:1px 6px;border-radius:3px;font-weight:600;font-size:.92em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 44px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{text-align:left;font:700 16px "Barlow Condensed",sans-serif;padding:8px 12px 8px 0;border-bottom:2px solid var(--ink)}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.path{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:0}
+.path li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:14px;position:relative;padding-bottom:18px}
+.path li::before{content:"";position:absolute;left:19px;top:34px;bottom:2px;width:3px;background:var(--line)}
+.path li:last-child::before{display:none}
+.path .n{width:40px;height:40px;font-size:20px}
+.path .n.plain{background:var(--ink);color:var(--bg);box-shadow:none;border-color:var(--bg)}
+.path b{display:block;font:700 20px/1.2 "Barlow Condensed",sans-serif;margin-top:7px}
+.path p{margin:2px 0 0;color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);padding:16px 18px}
+.card h3{margin-top:0}
+.rule{border-left:6px solid var(--red);padding:10px 14px;background:var(--panel);font-weight:600;margin:16px 0}
+ul.tight{margin:0;padding-left:20px}ul.tight li{margin-bottom:6px}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:18px}
+.maps figure{margin:0}
+.maps img{width:100%;height:auto;display:block;border:1px solid var(--line);background:#fff}
+.maps figcaption{font-size:15px;margin-top:6px;color:var(--soft)}
+.maps figure.wide{grid-column:1/-1}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;border:2px solid var(--red)}
+.btn.alt{background:transparent;border-color:#fff;color:#fff}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media print{.dl,.draft{display:none}#drivers{break-before:page}.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}.n,.lot,.tbd{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+footer .legal{opacity:.8}
+footer{background:#0c0c0c;color:#ddd;font-size:14px}
+footer .wrap{padding-block:26px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+footer a{color:#ff8091}
+@media(max-width:700px){.cols,.maps{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr)}.top::before{opacity:.5}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600;color:var(--soft)}.stack td:empty{display:none}}
+@media print{nav.toc{display:none}.top::before{opacity:1}body{font-size:10.5pt}section{padding-block:16px}.lead{font-size:12pt}h2{font-size:24pt}h3{margin-top:14px}.card,.rule,tr,.path li,.cols>*{break-inside:avoid}h2,h3{break-after:avoid}.path li{padding-bottom:10px}.maps{grid-template-columns:1fr}.maps figure{break-before:page}.maps figure img{max-height:9.2in;object-fit:contain}.top .wrap{padding-block:20px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <div class="wrap">
+  <div class="draft">Draft for review. Highlighted items are still to be filled in.</div>
+  <div class="event">Director packet</div>
+  <h1>IHSCGA Contest @ Edgewood High School</h1>
+  <p class="tag">“Showcase of Spins”</p>
+  <p class="sub">Saturday, January 23, 2027 in Ellettsville, Indiana. Please share this packet with your parents, fans, bus drivers and prop truck drivers.</p>
+  <div class="gps"><small>GPS address</small><b>601 S Edgewood Dr, Ellettsville, IN 47429</b></div>
+  <div class="facts">
+   <div><span>Units arrive at</span><b>Stop 1, west doors</b></div>
+   <div><span>Spectator doors open</span><b class="tbd">Time TBD</b></div>
+   <div><span>General admission</span><b>$10</b></div>
+   <div><span>Day-of contest number</span><b class="tbd">Number TBD</b></div>
+  </div>
+  <p class="share"><b>No outside food or drink through the main (spectator) entrance.</b> Units, directors and prop crews, who come in the back, may bring their own.</p>
+  <div class="dl"><a class="btn" href="showcase-of-spins-director-packet.pdf">Download the packet (PDF)</a><a class="btn alt" href="#drivers">Driver sheet</a><a class="btn alt" href="../maps/">Event maps</a></div>
+ </div>
+</header>
+
+<div class="routes" aria-label="Contest flow at a glance">
+ <div class="wrap">
+  <div class="route"><b>Your guard</b>
+   <div class="stops">
+    <div class="stop"><i class="n">1</i><span>Check in</span></div><i class="arrow"></i>
+    <div class="stop"><i class="n">5</i><span>Homeroom</span></div><i class="arrow"></i>
+    <div class="stop"><i class="n">4</i><span>Inspection + warm-up</span></div><i class="arrow"></i>
+    <div class="stop"><i class="n">6</i><span>Perform</span></div><i class="arrow"></i>
+    <div class="stop"><i class="n">5</i><span>Back to homeroom</span></div>
+   </div></div>
+  <div class="route"><b>Your props</b>
+   <div class="stops">
+    <div class="stop"><i class="n">2</i><span>Unload</span></div><i class="arrow"></i>
+    <div class="stop"><i class="n">4</i><span>Prop staging</span></div><i class="arrow"></i>
+    <div class="stop"><i class="n">6</i><span>Gym, with the unit</span></div><i class="arrow"></i>
+    <div class="stop"><i class="n">3</i><span>Load out</span></div>
+   </div></div>
+ </div>
+</div>
+
+<nav class="toc"><div class="wrap scroll">
+ <a href="#arrive">Arriving</a><a href="#checkin">Check-in</a><a href="#flow">Your day</a><a href="#props">Props</a><a href="#drivers">Drivers</a><a href="#spectators">Spectators</a><a href="#know">Good to know</a><a href="#hospitality">Hospitality</a><a href="#contacts">Contacts</a><a href="#maps">Maps</a>
+</div></nav>
+
+<main>
+<section id="arrive"><div class="wrap">
+ <h2>Arriving at Edgewood</h2>
+ <p class="lead">Every vehicle comes in the main entrance off Edgewood Dr. Our parking crew in orange vests, with walkies, will wave you to your lot.</p>
+ <div class="cols">
+  <div>
+   <h3>From I-69, Bloomington, north, south or east</h3>
+   <p>Take I-69 exit 120B, then SR 46 West toward Ellettsville. In town, SR 46 West becomes one-way Main St. Where it meets Temperance St, loop back onto SR 46 East (Temperance St), then <b>turn right on Edgewood Dr</b>.</p>
+  </div>
+  <div>
+   <h3>From the west (Spencer)</h3>
+   <p>Take SR 46 East into Ellettsville and stay on Temperance St (SR 46 East). <b>Turn right on Edgewood Dr.</b> No loop needed.</p>
+  </div>
+ </div>
+ <h3>Where to go</h3>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Vehicle</th><th>Drop off or unload</th><th>Park in</th><th>Notes</th></tr></thead>
+  <tbody>
+   <tr><td>Buses</td><td><i class="n sm">1</i> West doors, off the northwest lot</td><td><i class="lot">E</i> Bus lot</td><td>West along Edgewood Dr, down the lot's east aisle, unload at the door, then on to lot E. Back in with a spotter; keep the center lane clear. There is plenty of room for every bus.</td></tr>
+   <tr><td>Directors</td><td><i class="n sm">1</i> With your unit</td><td><i class="lot">C</i> Beside the check-in door</td><td></td></tr>
+   <tr><td>Prop trucks and trailers</td><td><i class="n sm">2</i> South drive, west doors</td><td><i class="lot">G</i> South lot</td><td>See Props below.</td></tr>
+   <tr><td>Judges and officials</td><td></td><td><i class="lot">F</i> South lot</td><td></td></tr>
+   <tr><td>Spectators</td><td>East entrance</td><td><i class="lot">A</i> First left; overflow <i class="lot">D</i></td><td>Accessible parking is lot <i class="lot">B</i>, second left.</td></tr>
+  </tbody>
+ </table></div>
+ <p style="margin-top:12px">Lot H, south of the Practice Facility lot, is under construction and closed.</p>
+ <div class="cols" style="margin-top:8px">
+  <div class="card"><h3>Driver wristbands</h3><p>One wristband per steering wheel, up to 2 per guard (bus and prop truck), handed out at the curb by the parking crew before anyone enters the building.</p><p style="margin:0">Your bus may need to come back to Stop 1 to load uniforms and equipment after your guard clears its homeroom. Please plan that with your driver.</p></div>
+  <div class="card"><h3>Driver hospitality</h3><p style="margin:0">Bus and prop truck drivers are welcome in the hospitality room in the <b>library</b>, shared with directors. Please wear your driver wristband. <span class="tbd">Menu TBD</span></p></div>
+ </div>
+</div></section>
+
+<section id="checkin"><div class="wrap">
+ <h2>Guard check-in and homerooms</h2>
+ <p class="lead">Units check in at Stop <i class="n sm">1</i>, the west doors where your bus drops you. An Edgewood homeroom guide meets you there and stays with your unit all day.</p>
+ <div class="cols">
+  <div>
+   <h3>At check-in</h3>
+   <ul class="tight">
+    <li>Please check in no earlier than <span class="tbd">2 hours?</span> before your performance time.</li>
+    <li>The director comes in first to sign in. Your guard waits at the door, then enters single file.</li>
+    <li>You receive wristbands for your performers, plus <b>8 backside</b> and <b>2 frontside</b> wristbands for staff, prop crew and chaperones.</li>
+    <li>Extra helpers pay <b>$3</b> (backside only). A frontside seat is the regular <b>$10</b>. Receipts on request.</li>
+    <li>Directors with a current IHSCGA badge, and principals with an IASP credential, are admitted free and don't count against your 8.</li>
+    <li>If your prop crew is already here, we'll tell you. If not, we'll ask whether you have a prop or tarp crew today.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Your homeroom guide</h3>
+   <p>Every unit gets an Edgewood student guide who walks you through the whole day: homeroom, inspection, warm-up, the gym and back. Your guide keeps the time for each move, so follow their lead and ask them anything.</p>
+   <h3>Homerooms</h3>
+   <p>Homerooms are marked-off sections of the hallways at Stop <i class="n sm">5</i>, not classrooms. Changing rooms: <span class="tbd">female location TBD</span> and <span class="tbd">male location TBD</span>. Your guide will point them out with the nearest restrooms. Please don't leave valuables in homeroom areas. <span class="tbd">After-awards clothes storage TBD</span></p>
+  </div>
+ </div>
+ <div class="rule">Please clear your homeroom within <span class="tbd">1 hour?</span> after your performance so later units can use it.</div>
+</div></section>
+
+<section id="flow"><div class="wrap">
+ <h2>Your unit's day</h2>
+ <p class="lead">Your guide moves you to each stop at the times on the IHSCGA schedule, posted at <a href="https://www.ihscga.org">ihscga.org</a>.</p>
+ <div class="cols">
+  <ol class="path">
+   <li><i class="n">1</i><div><b>Check in</b><p>West doors. Your guide meets you.</p></div></li>
+   <li><i class="n">5</i><div><b>Homeroom</b><p>Hallway homeroom until your transit time.</p></div></li>
+   <li><i class="n">4</i><div><b>Inspection</b><p>In the fieldhouse. Drop off equipment. Feet, pole tips, and rifle and saber padding are checked. Shoes need soft soles.</p></div></li>
+   <li><i class="n">4</i><div><b>Physical warm-up</b><p>Warm-up A or B, no equipment.</p></div></li>
+   <li><i class="n">4</i><div><b>Equipment pickup and visual warm-up</b><p>Pick up next to inspection, then visual warm-up.</p></div></li>
+  </ol>
+  <ol class="path">
+   <li><i class="n">6</i><div><b>Meet your props, holding</b><p>Props are staged before you leave warm-up and travel with you.</p></div></li>
+   <li><i class="n">6</i><div><b>Perform</b><p>Main gym, in through unit entry, out through unit exit.</p></div></li>
+   <li><i class="n">3</i><div><b>Tarp out</b><p>Snake your tarp out unit exit into the south hallway and fold it onto your tarp cart. It goes straight out the prop exit to loading. There is no separate refolding area.</p></div></li>
+   <li><i class="n">5</i><div><b>Back to homeroom</b><p>With your guide. Clear it within the time above.</p></div></li>
+  </ol>
+ </div>
+ <div class="cols" style="margin-top:12px">
+  <div class="card"><h3>Warm-up, fieldhouse</h3><p style="margin:0">Two areas, A and B, side by side. Warm-up is double your class's performance interval (16 minutes for Class A, for example). Music during the <b>second half</b> only; bring your own speaker. Staff give 5, 3 and 1-minute warnings. <span class="tbd">Floor covering TBD</span></p></div>
+  <div class="card"><h3>Performance gym</h3><p style="margin:0"><span class="tbd">Horizontal or vertical</span> timeline; please fold your tarp to match. <span class="tbd">Basketball goals up or down TBD</span>. <span class="tbd">Floor covering TBD</span>. Units sit on the back side. Your prop crew sits on the front side during your show so the timing and penalty judge can see them.</p></div>
+ </div>
+</div></section>
+
+<section id="props"><div class="wrap">
+ <h2>Props and prop crews</h2>
+ <p class="lead">Unload at Stop <i class="n sm">2</i>, park in lot <i class="lot">G</i>, and load out at Stop <i class="n sm">3</i> when we call your truck.</p>
+ <div class="cols">
+  <div>
+   <h3>Coming in</h3>
+   <ul class="tight">
+    <li>Enter the main entrance, go around the west side to the south drive, and unload at <b>Stop 2</b> (prop entry, west doors) into prop holding.</li>
+    <li>Continue past Stop 3, circle back west below lot G, and pull in.</li>
+    <li>If prop holding is full, we'll ask trucks to unload <b>in performance order</b>.</li>
+    <li>Props are staged in the fieldhouse in performance order, then go to the gym with your unit.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Going out</h3>
+   <ul class="tight">
+    <li>After your guard performs, the loading crew calls your truck from G to <b>Stop 3</b> (south side, east doors). The south drive is one-way east, 2 to 3.</li>
+    <li>Load, exit west on the road south of G, take the sweeping right north past lot E, and leave by the main entrance.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="rule">Everyone through the prop door needs a wristband: one of your director's 8, or $3 backside or $10 frontside.</div>
+ <p>Anything that touches the floor must be taped or padded, and prop wheels must be rubber or taped plastic. Inspection has tape and spare tips if you need them.</p>
+ <p>Prop entry door opening: <span class="tbd">width × height TBD</span>, so you can check your largest prop before you load.</p>
+</div></section>
+
+<section id="drivers"><div class="wrap">
+ <h2>For bus and prop truck drivers</h2>
+ <p class="lead">This section prints on its own page. Please hand it to your drivers.</p>
+ <div class="cols">
+  <div class="card"><h3>Bus drivers</h3><ul class="tight">
+   <li>Main entrance off Edgewood Dr, west along the drive, down the northwest lot's east aisle.</li>
+   <li>Drop your guard at <b>Stop 1</b>, the west doors.</li>
+   <li>Park in <b>lot E</b>: back in with a spotter, fill in number order, keep the center lane clear.</li>
+   <li>You may need to bring the bus back to Stop 1 to load after the guard clears its homeroom.</li>
+  </ul></div>
+  <div class="card"><h3>Prop truck drivers</h3><ul class="tight">
+   <li>Main entrance, around the west side to the south drive.</li>
+   <li>Unload at <b>Stop 2</b> (prop entry, west doors). If holding is full, unload in performance order.</li>
+   <li>Continue past Stop 3, circle back west below lot G, and park in <b>lot G</b>.</li>
+   <li>After your guard performs, the loading crew calls you to <b>Stop 3</b>. Load, exit west below G, north past E, out the main entrance.</li>
+  </ul></div>
+ </div>
+ <div class="rule">One driver wristband per steering wheel, up to 2 per guard, handed out at the curb. Drivers are welcome in the hospitality room in the <b>library</b>; please wear your driver wristband.</div>
+</div></section>
+
+<section id="spectators"><div class="wrap">
+ <h2>Spectators and fans</h2>
+ <p class="lead">Spectators park in lot <i class="lot">A</i> (first left; overflow <i class="lot">D</i>), enter at the east entrance, and buy tickets in the lobby. Everyone in the gym needs a wristband.</p>
+ <div class="cols">
+  <div class="scroll"><table>
+   <thead><tr><th>Ticket</th><th class="num">Price</th></tr></thead>
+   <tbody>
+    <tr><td>General admission</td><td class="num">$10</td></tr>
+    <tr><td>Children 5 and under</td><td class="num">$3</td></tr>
+    <tr><td>Lap children</td><td class="num">Free</td></tr>
+    <tr><td>Principals with IASP credential</td><td class="num">Free</td></tr>
+   </tbody>
+  </table></div>
+  <div>
+   <p>Doors open at <span class="tbd">time TBD</span>. Tickets at the door, <span class="tbd">cash or card TBD</span>, and online at <span class="tbd">ticket link TBD</span>.</p>
+   <p>Accessible parking is lot <i class="lot">B</i>, second left, and accessible seating is <span class="tbd">location TBD</span>. Space is limited, so please save it for guests who can't use the bleachers.</p>
+   <p>Concessions are next to the gym; tickets and vendors are in the lobby. <span class="tbd">Menu, prices and card fee TBD</span></p>
+   <h3>Cheer on your guard</h3>
+   <ul class="tight">
+    <li><b>Carnations</b> for sale for your favorite performer. <span class="tbd">Prices and location TBD</span></li>
+    <li><b>Fan favorite voting jars:</b> vote for your favorite guard. <span class="tbd">How it works and cost TBD</span></li>
+    <li><b>Shout-out jar:</b> send a shout-out to a performer. <span class="tbd">Cost and when they're read TBD</span></li>
+   </ul>
+   <p><b>No outside food or drink through the main (spectator) entrance.</b> Units, directors and prop crews, who come in the back, may bring their own.</p>
+  </div>
+ </div>
+</div></section>
+
+<section id="hospitality"><div class="wrap">
+ <h2>Hospitality, recaps and awards</h2>
+ <div class="cols">
+  <div>
+   <h3>Director and driver hospitality</h3>
+   <p>In the <b>library</b>, open all day through critique. For guard directors and instructors with IHSCGA badges, and bus and prop truck drivers with driver wristbands. <span class="tbd">Menu TBD</span></p>
+  </div>
+  <div>
+   <h3>Recaps, critique and awards</h3>
+   <ul class="tight">
+    <li>Recaps post to CompetitionSuite when scores are released.</li>
+    <li>Cadet, Festival and Regional A meet the mentor judge during the day (5 minutes) at <span class="tbd">critique room TBD</span>. AA, A, Open and World critique after awards.</li>
+    <li>Awards are in the main gym at <span class="tbd">times from the IHSCGA schedule</span>.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section id="know"><div class="wrap">
+ <h2>Good to know</h2>
+ <div class="cols">
+  <ul class="tight">
+   <li><b>First aid:</b> <span class="tbd">location TBD</span>. Any volunteer can call for help.</li>
+   <li><b>Lost and found:</b> at the ticket table in the lobby <span class="tbd">confirm</span>.</li>
+   <li><b>Valuables:</b> please don't leave them in homeroom areas.</li>
+  </ul>
+  <ul class="tight">
+   <li><b>Glitter:</b> <span class="tbd">no glitter in the building? confirm</span></li>
+   <li><b>Smoking:</b> the whole campus is smoke-free <span class="tbd">confirm</span>.</li>
+   <li><b>Wi-Fi:</b> <span class="tbd">guest network, if any</span></li>
+  </ul>
+ </div>
+</div></section>
+
+<section id="contacts"><div class="wrap">
+ <h2>Contacts</h2>
+ <p class="lead">On contest day, call the day-of number first. It's answered at Contest Headquarters all day.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Role</th><th>Name</th><th>Phone</th><th>Email</th></tr></thead>
+  <tbody>
+   <tr><td>Contest host</td><td><span class="tbd">Name TBD</span></td><td><span class="tbd">Cell TBD</span></td><td><span class="tbd">Email TBD</span></td></tr>
+   <tr><td>Edgewood guard director</td><td><span class="tbd">Name TBD</span></td><td><span class="tbd">Phone TBD</span></td><td><span class="tbd">Email TBD</span></td></tr>
+   <tr><td>Contest Headquarters</td><td>Staffed all day</td><td><span class="tbd">Day-of number TBD</span></td><td>edgewood.wg.comp@gmail.com</td></tr>
+   <tr><td>Parking and buses</td><td>Nick Ely</td><td><span class="tbd">Cell TBD</span></td><td>edgewood.wg.comp@gmail.com</td></tr>
+   <tr><td>Edgewood High School office</td><td></td><td><span class="tbd">Office number TBD</span></td><td></td></tr>
+  </tbody>
+ </table></div>
+</div></section>
+
+<section id="maps"><div class="wrap">
+ <h2>Maps</h2>
+ <p class="lead">Print these for your drivers and prop crew, or open them on your phone at <a href="https://edgewood-wg-comp.github.io/maps/">edgewood-wg-comp.github.io/maps</a>.</p>
+ <div class="maps">
+  <figure class="wide"><img src="../maps/parking-traffic-flow.jpg" alt="Parking and traffic flow map: lots A to I, stops 1 to 6, bus and prop truck routes"><figcaption>Parking and traffic flow: lots, stops and truck routes.</figcaption></figure>
+  <figure><img src="../maps/getting-here.jpg" alt="Map of how to reach Edgewood High School through Ellettsville on SR 46"><figcaption>Getting to Edgewood High School.</figcaption></figure>
+  <figure><img src="../maps/inside-the-building.jpg" alt="Building map showing guard and prop routes, warm-up, homerooms, gym and hospitality"><figcaption>Inside the building: guard and prop flow.</figcaption></figure>
+  <figure class="wide"><img src="../maps/lot-e-bus-parking.jpg" alt="Lot E bus parking plan, 21 numbered spaces backed in, center lane kept clear"><figcaption>Lot E bus parking: back in with a spotter, fill in number order, keep the center lane clear.</figcaption></figure>
+ </div>
+</div></section>
+
+
+</main>
+
+<footer><div class="wrap">
+ <span>Edgewood Showcase of Spins · Saturday, January 23, 2027 · Edgewood High School, Ellettsville</span>
+ <span><a href="../maps/">Event maps</a> · <a href="../">SOS Crew</a> · © 2026 NE Prints &amp; Design, LLC. All rights reserved.</span>
+</div></footer>
+<script>{new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});for(const c of document.querySelectorAll('.stack td')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}</script>
+</body>
+</html>
