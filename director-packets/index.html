@@ -92,17 +92,21 @@ ul.tight{margin:0;padding-left:20px}ul.tight li{margin-bottom:6px}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media print{.dl,.draft{display:none}#drivers{break-before:page}.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}.n,.lot,.tbd{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 footer .legal{opacity:.8}
+.mref{font-weight:700;white-space:nowrap}
+.mapname{margin:0 0 8px;font-size:24px}
+.pgref{font-weight:600;color:var(--soft);font-size:.8em;margin-left:8px}
+@media print{#props,#spectators,#hospitality{break-before:page}.mapname{font-size:15pt;margin:0 0 4px}.mref{color:inherit;text-decoration:none}}
 footer{background:#0c0c0c;color:#ddd;font-size:14px}
 footer .wrap{padding-block:26px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 footer a{color:#ff8091}
 @media(max-width:700px){.cols,.maps{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr)}.top::before{opacity:.5}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600;color:var(--soft)}.stack td:empty{display:none}}
-@page land{size:letter landscape;margin:0.35in}
+@page land{size:letter landscape;margin:0.35in 0.4in 0.55in}
 @media print{footer{display:none}}
-@media print{nav.toc{display:none}.top::before{opacity:1}body{font-size:10.5pt}section{padding-block:16px}.lead{font-size:12pt}h2{font-size:24pt}h3{margin-top:14px}.card,.rule,tr,.path li,.cols>*{break-inside:avoid}h2,h3{break-after:avoid}.path li{padding-bottom:10px}.maps{display:block}.maps figure{page:land;break-before:page;margin:0}.maps figure img{width:100%;max-height:7.3in;object-fit:contain;border:0}.maps figcaption{display:none}.top .wrap{padding-block:20px}}
+@media print{nav.toc{display:none}.top::before{opacity:1}body{font-size:10.5pt}section{padding-block:16px}.lead{font-size:12pt}h2{font-size:24pt}h3{margin-top:14px}.card,.rule,tr,.path li,.cols>*{break-inside:avoid}h2,h3{break-after:avoid}.path li{padding-bottom:10px}.maps{display:block}.maps figure{page:land;break-before:page;margin:0}.maps figure img{width:100%;max-height:6.9in;object-fit:contain;border:0}.maps figcaption{display:none}.top .wrap{padding-block:20px}}
 </style>
 </head>
-<body>
+<body data-map-pages="11,12,13,14,15">
 
 <header class="top">
  <div class="wrap">
@@ -113,7 +117,7 @@ footer a{color:#ff8091}
   <p class="sub">Saturday, January 23, 2027 in Ellettsville, Indiana. Please share this packet with your parents, fans, bus drivers and prop truck drivers.</p>
   <div class="gps"><small>GPS address</small><b>601 S Edgewood Dr, Ellettsville, IN 47429</b></div>
   <div class="facts">
-   <div><span>Units arrive at</span><b>Stop 1, west doors</b></div>
+   <div><span>Units arrive at</span><b>Stop 1, Door 3</b></div>
    <div><span>Spectator doors open</span><b class="tbd">Time TBD</b></div>
    <div><span>General admission</span><b>$10</b></div>
    <div><span>Day-of contest number</span><b class="tbd">Number TBD</b></div>
@@ -163,7 +167,7 @@ footer a{color:#ff8091}
 
 <section id="arrive"><div class="wrap">
  <h2>Arriving at Edgewood</h2>
- <p class="lead">Every vehicle comes in the main entrance off Edgewood Dr. Our parking crew in orange vests, with walkies, will wave you to your lot.</p>
+ <p class="lead">See <a class="mref" href="#map-1" data-map="1">Map 1</a> for directions and <a class="mref" href="#map-2" data-map="2">Map 2</a> for the lots. Every vehicle comes in the main entrance off Edgewood Dr. Our parking crew in orange vests, with walkies, will wave you to your lot.</p>
  <div class="cols">
   <div>
    <h3>From I-69, Bloomington, north, south or east</h3>
@@ -178,7 +182,7 @@ footer a{color:#ff8091}
  <div class="scroll"><table class="stack">
   <thead><tr><th>Vehicle</th><th>Drop off or unload</th><th>Park in</th><th>Notes</th></tr></thead>
   <tbody>
-   <tr><td>Buses</td><td><i class="n sm">1</i> West doors, off the northwest lot</td><td><i class="lot">E</i> Bus lot</td><td>West along Edgewood Dr, down the lot's east aisle, unload at the door, then on to lot E. Back in with a spotter; keep the center lane clear. There is plenty of room for every bus.</td></tr>
+   <tr><td>Buses</td><td><i class="n sm">1</i> Door 3, west doors off the northwest lot</td><td><i class="lot">E</i> Bus lot</td><td>West along Edgewood Dr, down the lot's east aisle, unload at the door, then on to lot E. Back in with a spotter; keep the center lane clear. There is plenty of room for every bus.</td></tr>
    <tr><td>Directors</td><td><i class="n sm">1</i> With your unit</td><td><i class="lot">C</i> Beside the check-in door</td><td></td></tr>
    <tr><td>Prop trucks and trailers</td><td><i class="n sm">2</i> South drive, west doors</td><td><i class="lot">G</i> South lot</td><td>See Props below.</td></tr>
    <tr><td>Judges and officials</td><td></td><td><i class="lot">F</i> South lot</td><td></td></tr>
@@ -187,14 +191,14 @@ footer a{color:#ff8091}
  </table></div>
  <p style="margin-top:12px">Lot H, south of the Practice Facility lot, is under construction and closed.</p>
  <div class="cols" style="margin-top:8px">
-  <div class="card"><h3>Driver wristbands</h3><p>One wristband per steering wheel, up to 2 per guard (bus and prop truck), handed out at the curb by the parking crew before anyone enters the building.</p><p style="margin:0">Your bus may need to come back to Stop 1 to load uniforms and equipment after your guard clears its homeroom. Please plan that with your driver.</p></div>
+  <div class="card"><h3>Driver wristbands</h3><p>One wristband per steering wheel, up to 2 per guard (bus and prop truck), in your director packet or handed out at the curb by the parking crew, before anyone enters the building.</p><p style="margin:0">Your bus may need to come back to Stop 1 to load uniforms and equipment after your guard clears its homeroom. Please plan that with your driver.</p></div>
   <div class="card"><h3>Driver hospitality</h3><p style="margin:0">Bus and prop truck drivers are welcome in the hospitality room in the <b>library</b>, shared with directors. Please wear your driver wristband. <span class="tbd">Menu TBD</span></p></div>
  </div>
 </div></section>
 
 <section id="checkin"><div class="wrap">
  <h2>Guard check-in and homerooms</h2>
- <p class="lead">Units check in at Stop <i class="n sm">1</i>, the west doors where your bus drops you. An Edgewood homeroom guide meets you there and stays with your unit all day.</p>
+ <p class="lead">Units check in at Stop <i class="n sm">1</i>, <b>Door 3</b> (west doors), where your bus drops you. An Edgewood homeroom guide meets you there and stays with your unit all day.</p>
  <div class="cols">
   <div>
    <h3>At check-in</h3>
@@ -211,18 +215,18 @@ footer a{color:#ff8091}
    <h3>Your homeroom guide</h3>
    <p>Every unit gets an Edgewood student guide who walks you through the whole day: homeroom, inspection, warm-up, the gym and back. Your guide keeps the time for each move, so follow their lead and ask them anything.</p>
    <h3>Homerooms</h3>
-   <p>Homerooms are marked-off sections of the hallways at Stop <i class="n sm">5</i>, not classrooms. Changing rooms: <span class="tbd">female location TBD</span> and <span class="tbd">male location TBD</span>. Your guide will point them out with the nearest restrooms. Please don't leave valuables in homeroom areas. <span class="tbd">After-awards clothes storage TBD</span></p>
+   <p>Homerooms are marked-off sections of the hallways at Stop <i class="n sm">5</i>, not classrooms. Changing rooms: <span class="tbd">female location TBD</span> and <span class="tbd">male location TBD</span>. Your guide will point them out with the nearest restrooms. Please don't leave valuables in homeroom areas; Edgewood is not responsible for missing items. <span class="tbd">After-awards clothes storage TBD</span></p>
   </div>
  </div>
- <div class="rule">Please clear your homeroom within <span class="tbd">1 hour?</span> after your performance so later units can use it.</div>
+ <div class="rule">Please clear your homeroom within <span class="tbd">1 hour? (may not be needed)</span> after your performance so later units can use it.</div>
 </div></section>
 
 <section id="flow"><div class="wrap">
  <h2>Your unit's day</h2>
- <p class="lead">Your guide moves you to each stop at the times on the IHSCGA schedule, posted at <a href="https://www.ihscga.org">ihscga.org</a>.</p>
+ <p class="lead">Your guide moves you to each stop at the times on the IHSCGA schedule, posted at <a href="https://www.ihscga.org">ihscga.org</a>. The route is on <a class="mref" href="#map-3" data-map="3">Map 3</a>.</p>
  <div class="cols">
   <ol class="path">
-   <li><i class="n">1</i><div><b>Check in</b><p>West doors. Your guide meets you.</p></div></li>
+   <li><i class="n">1</i><div><b>Check in</b><p>Door 3, west doors. Your guide meets you.</p></div></li>
    <li><i class="n">5</i><div><b>Homeroom</b><p>Hallway homeroom until your transit time.</p></div></li>
    <li><i class="n">4</i><div><b>Inspection</b><p>In the fieldhouse. Drop off equipment. Feet, pole tips, and rifle and saber padding are checked. Shoes need soft soles.</p></div></li>
    <li><i class="n">4</i><div><b>Physical warm-up</b><p>Warm-up A or B, no equipment.</p></div></li>
@@ -236,14 +240,14 @@ footer a{color:#ff8091}
   </ol>
  </div>
  <div class="cols" style="margin-top:12px">
-  <div class="card"><h3>Warm-up, fieldhouse</h3><p style="margin:0">Two areas, A and B, side by side. Warm-up is double your class's performance interval (16 minutes for Class A, for example). Music during the <b>second half</b> only; bring your own speaker. Staff give 5, 3 and 1-minute warnings. <span class="tbd">Floor covering TBD</span></p></div>
-  <div class="card"><h3>Performance gym</h3><p style="margin:0"><b>Vertical</b> timeline (see the gym map); please fold your tarp to match. Units enter at the southwest corner and exit straight off the floor to the east. <span class="tbd">Basketball goals up or down TBD</span>. <span class="tbd">Floor covering TBD</span>. Units sit on the back side. Your prop crew sits on the front side during your show so the timing and penalty judge can see them.</p></div>
+  <div class="card"><h3>Warm-up, fieldhouse</h3><p style="margin:0">Two areas, A and B, side by side. Warm-up is double your class's performance interval (16 minutes for Class A, for example). Music during the <b>second half</b> only; bring your own speaker <span class="tbd">confirm</span>. Staff give 5, 3 and 1-minute warnings. <span class="tbd">Floor covering TBD</span></p></div>
+  <div class="card"><h3>Performance gym</h3><p style="margin:0"><b>Vertical</b> timeline (see <a class="mref" href="#map-4" data-map="4">Map 4</a>); please fold your tarp to match. Units enter at the southwest corner and exit straight off the floor to the east. <span class="tbd">Basketball goals up or down TBD</span>. <span class="tbd">Floor covering TBD</span>. Units sit on the back side. Your prop crew sits on the front side during your show so the timing and penalty judge can see them.</p></div>
  </div>
 </div></section>
 
 <section id="props"><div class="wrap">
  <h2>Props and prop crews</h2>
- <p class="lead">Unload at Stop <i class="n sm">2</i>, park in lot <i class="lot">G</i>, and load out at Stop <i class="n sm">3</i> when we call your truck.</p>
+ <p class="lead">Unload at Stop <i class="n sm">2</i>, park in lot <i class="lot">G</i>, and load out at Stop <i class="n sm">3</i> when we call your truck. Truck routes are on <a class="mref" href="#map-2" data-map="2">Map 2</a>; prop staging is on <a class="mref" href="#map-3" data-map="3">Map 3</a>.</p>
  <div class="cols">
   <div>
    <h3>Coming in</h3>
@@ -264,16 +268,16 @@ footer a{color:#ff8091}
  </div>
  <div class="rule">Everyone through the prop door needs a wristband: one of your director's 8, or $3 backside or $10 frontside.</div>
  <p>Anything that touches the floor must be taped or padded, and prop wheels must be rubber or taped plastic. Inspection has tape and spare tips if you need them.</p>
- <p>Prop entry door opening: <span class="tbd">width × height TBD</span>, so you can check your largest prop before you load.</p>
+ <p>Prop entry door opening: <span class="tbd">width × height TBD</span>, so you can check your largest prop before you load. <span class="tbd">Photo of the door TBD</span></p>
 </div></section>
 
 <section id="drivers"><div class="wrap">
  <h2>For bus and prop truck drivers</h2>
- <p class="lead">This section prints on its own page. Please hand it to your drivers.</p>
+ <p class="lead">This section prints on its own page. Please hand it to your drivers with <a class="mref" href="#map-2" data-map="2">Map 2</a> (lots and truck routes) and <a class="mref" href="#map-5" data-map="5">Map 5</a> (bus parking).</p>
  <div class="cols">
   <div class="card"><h3>Bus drivers</h3><ul class="tight">
    <li>Main entrance off Edgewood Dr, west along the drive, down the northwest lot's east aisle.</li>
-   <li>Drop your guard at <b>Stop 1</b>, the west doors.</li>
+   <li>Drop your guard at <b>Stop 1</b>, Door 3 (west doors).</li>
    <li>Park in <b>lot E</b>: back in with a spotter, fill in number order, keep the center lane clear.</li>
    <li>You may need to bring the bus back to Stop 1 to load after the guard clears its homeroom.</li>
   </ul></div>
@@ -284,12 +288,12 @@ footer a{color:#ff8091}
    <li>After your guard performs, the loading crew calls you to <b>Stop 3</b>. Load, exit west below G, north past E, out the main entrance.</li>
   </ul></div>
  </div>
- <div class="rule">One driver wristband per steering wheel, up to 2 per guard, handed out at the curb. Drivers are welcome in the hospitality room in the <b>library</b>; please wear your driver wristband.</div>
+ <div class="rule">One driver wristband per steering wheel, up to 2 per guard, in your director packet or at the curb. Drivers are welcome in the hospitality room in the <b>library</b>; please wear your driver wristband.</div>
 </div></section>
 
 <section id="spectators"><div class="wrap">
  <h2>Spectators and fans</h2>
- <p class="lead">Spectators park in lot <i class="lot">A</i> (first left; overflow <i class="lot">D</i>), enter at the east entrance, and buy tickets in the lobby. Everyone in the gym needs a wristband.</p>
+ <p class="lead">Spectators park in lot <i class="lot">A</i> (first left; overflow <i class="lot">D</i>), enter at the east entrance, and buy tickets in the lobby (see <a class="mref" href="#map-2" data-map="2">Map 2</a>). Everyone in the gym needs a wristband.</p>
  <div class="cols">
   <div class="scroll"><table>
    <thead><tr><th>Ticket</th><th class="num">Price</th></tr></thead>
@@ -306,9 +310,10 @@ footer a{color:#ff8091}
    <p>Concessions are next to the gym; tickets and vendors are in the lobby. <span class="tbd">Menu, prices and card fee TBD</span></p>
    <h3>Cheer on your guard</h3>
    <ul class="tight">
-    <li><b>Carnations</b> for sale for your favorite performer. <span class="tbd">Prices and location TBD</span></li>
+    <li><b>Carnations</b> for your favorite performer: $3 for 1, $8 for 3, $15 for 6. <span class="tbd">Location TBD</span></li>
+    <li><b>Spirit clips:</b> $3 for 1, $5 for 2.</li>
     <li><b>Fan favorite voting jars:</b> vote for your favorite guard. <span class="tbd">How it works and cost TBD</span></li>
-    <li><b>Shout-out jar:</b> send a shout-out to a performer. <span class="tbd">Cost and when they're read TBD</span></li>
+    <li><b>Shout-outs:</b> send a shout-out to a performer, $2 per shout-out. <span class="tbd">When they're read TBD</span></li>
    </ul>
    <p><b>No outside food or drink through the main (spectator) entrance.</b> Units, directors and prop crews, who come in the back, may bring their own.</p>
   </div>
@@ -339,7 +344,7 @@ footer a{color:#ff8091}
   <ul class="tight">
    <li><b>First aid:</b> <span class="tbd">location TBD</span>. Any volunteer can call for help.</li>
    <li><b>Lost and found:</b> at the ticket table in the lobby <span class="tbd">confirm</span>.</li>
-   <li><b>Valuables:</b> please don't leave them in homeroom areas.</li>
+   <li><b>Valuables:</b> please don't leave them in homeroom areas. Edgewood is not responsible for missing items.</li>
   </ul>
   <ul class="tight">
    <li><b>Glitter:</b> <span class="tbd">no glitter in the building? confirm</span></li>
@@ -366,13 +371,13 @@ footer a{color:#ff8091}
 
 <section id="maps"><div class="wrap">
  <h2>Maps</h2>
- <p class="lead">Print these for your drivers and prop crew, or open them on your phone at <a href="https://edgewood-wg-comp.github.io/maps/">edgewood-wg-comp.github.io/maps</a>.</p>
+ <p class="lead">Five maps, numbered 1 to 5 and referred to throughout this packet. Print them for your drivers and prop crew, or open them on your phone at <a href="https://edgewood-wg-comp.github.io/maps/">edgewood-wg-comp.github.io/maps</a>.</p>
  <div class="maps">
-  <figure class="wide"><img src="../maps/parking-traffic-flow.jpg" alt="Parking and traffic flow map: lots A to I, stops 1 to 6, bus and prop truck routes"><figcaption>Parking and traffic flow: lots, stops and truck routes.</figcaption></figure>
-  <figure><img src="../maps/getting-here.jpg" alt="Map of how to reach Edgewood High School through Ellettsville on SR 46"><figcaption>Getting to Edgewood High School.</figcaption></figure>
-  <figure><img src="../maps/inside-the-building.jpg" alt="Building map showing guard and prop routes, warm-up, homerooms, gym and hospitality"><figcaption>Inside the building: guard and prop flow.</figcaption></figure>
-  <figure class="wide"><img src="../maps/gym-timeline.jpg" alt="Performance gym map: vertical timeline, unit entry at the southwest corner, unit exit straight off the floor to the east"><figcaption>Performance gym: vertical timeline, unit entry and exit.</figcaption></figure>
-  <figure class="wide"><img src="../maps/lot-e-bus-parking.jpg" alt="Lot E bus parking plan, 21 numbered spaces backed in, center lane kept clear"><figcaption>Lot E bus parking: back in with a spotter, fill in number order, keep the center lane clear.</figcaption></figure>
+  <figure id="map-1" class="wide"><h3 class="mapname">Map 1 · Getting to Edgewood High School<span class="pgref" data-map="1"></span></h3><img src="../maps/getting-here.jpg" alt="Map of how to reach Edgewood High School through Ellettsville on SR 46"></figure>
+  <figure id="map-2" class="wide"><h3 class="mapname">Map 2 · Parking and traffic flow<span class="pgref" data-map="2"></span></h3><img src="../maps/parking-traffic-flow.jpg" alt="Parking and traffic flow map: lots A to I, stops 1 to 6, bus and prop truck routes"></figure>
+  <figure id="map-3" class="wide"><h3 class="mapname">Map 3 · Inside the building: unit and prop flow<span class="pgref" data-map="3"></span></h3><img src="../maps/inside-the-building.jpg" alt="Building map showing guard and prop routes, warm-up, homerooms, gym and hospitality"></figure>
+  <figure id="map-4" class="wide"><h3 class="mapname">Map 4 · Performance gym: timeline, entry and exit<span class="pgref" data-map="4"></span></h3><img src="../maps/gym-timeline.jpg" alt="Performance gym map: vertical timeline, unit entry at the southwest corner, unit exit straight off the floor to the east"></figure>
+  <figure id="map-5" class="wide"><h3 class="mapname">Map 5 · Lot E: bus parking<span class="pgref" data-map="5"></span></h3><img src="../maps/lot-e-bus-parking.jpg" alt="Lot E bus parking plan, 21 numbered spaces backed in, center lane kept clear"></figure>
  </div>
 </div></section>
 
@@ -384,5 +389,6 @@ footer a{color:#ff8091}
  <span><a href="../maps/">Event maps</a> · <a href="../">SOS Crew</a> · © 2026 NE Prints &amp; Design, LLC. All rights reserved.</span>
 </div></footer>
 <script>{new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});for(const c of document.querySelectorAll('.stack td')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}</script>
+<script>{const pg=(document.body.dataset.mapPages||'').split(',');for(const a of document.querySelectorAll('.mref')){const p=pg[a.dataset.map-1];if(p)a.textContent='Map '+a.dataset.map+' (page '+p+')'}for(const e of document.querySelectorAll('.pgref')){const p=pg[e.dataset.map-1];if(p)e.textContent='page '+p}}</script>
 </body>
 </html>
