@@ -1,0 +1,10 @@
+/* SOS Crew – site settings. Copyright (c) 2026 NE Prints & Design, LLC. All rights reserved.
+ * API is the Apps Script web app. It is not a secret (it is in every email link). */
+window.SOS = {
+  API: 'https://script.google.com/macros/s/AKfycbx7qODzLuoMfeYKrwF9ox7RWEmsD3P8Im7PtGviWEgjvpaDY6aAIesOC0rsx8-z/exec',
+  ENV: 'SANDBOX',
+  NAME: 'SOS Crew',                // shown before sign-in; after sign-in the sheet's "App name" setting wins
+  EVENT: 'Edgewood Showcase of Spins',
+  CONTACT: 'edgewood.wg.comp@gmail.com',
+  GOOGLE_CLIENT_ID: '1056188204433-sbj2a7s0rlpbv9vprpeei39pjjp09c4h.apps.googleusercontent.com'   // Google sign-in (not a secret); the sheet's Settings value wins
+};
