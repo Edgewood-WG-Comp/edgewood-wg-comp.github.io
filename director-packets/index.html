@@ -130,6 +130,13 @@ footer a{color:#ff8091}
 .fanfav{margin-top:10px;text-align:center;padding:10px 16px;background:linear-gradient(135deg,#fff3b0,#f6cf4a 45%,#fff3b0 55%,#e8b923);border:3px double #8a6400;color:#2a1d00;box-shadow:0 0 0 3px #fff inset}
 .ffhead{font:800 26px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#7a0a1c}
 .fanfav p{margin:4px auto 0;max-width:none;text-align:center}
+.bigmenu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:12px 0 18px}
+.mtile{border:2px solid var(--line);background:var(--panel);padding:14px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.mtile img{width:84px;height:84px;object-fit:contain}.mtile .emo{font-size:56px;line-height:84px;height:84px}.mtile b{font-family:"Barlow Condensed",sans-serif;font-size:20px;line-height:1.1}
+.preorder{display:flex;gap:20px;align-items:center;border:3px solid var(--red);padding:14px 18px;background:light-dark(#fff5f6,#22100f)}
+.preorder h3{margin:0 0 6px;font-size:26px;color:var(--redink)}
+.poqr{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;color:#111;padding:8px;text-decoration:none;font-weight:700;flex:none}.poqr img{width:150px;height:150px}
+@media(max-width:700px){.bigmenu{grid-template-columns:1fr 1fr}.preorder{flex-direction:column}}
 .pin{width:1.1em;height:1.1em;vertical-align:-.2em}
 .price{font-weight:700;color:var(--redink)}
 .menu{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;align-items:center}
@@ -158,17 +165,18 @@ ul.tight li{margin-bottom:2px}
 th{font-size:10.5pt;padding:4px 8px 4px 0}td{padding:4px 8px 4px 0}
 .path{margin-top:6px}.path li{padding-bottom:4px;grid-template-columns:28px minmax(0,1fr);gap:8px}.path .n{width:26px;height:26px;font-size:13px}.path li::before{left:12px;top:24px}.path b{font-size:12pt;margin-top:3px}
 table{break-inside:avoid}
-#where,#drivers,#checkin,#hospitality,#schedule{break-before:page}
+#where,#concessions,#drivers,#checkin,#hospitality,#schedule{break-before:page}
+.preorder,.bigmenu,.mtile{-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}.poqr img{width:1.6in;height:1.6in}
 #maps>.wrap>h2,#maps>.wrap>.lead{display:none}.maps figure{height:7.6in;break-inside:avoid;overflow:hidden;display:flex;flex-direction:row-reverse;gap:0.12in;align-items:stretch}.maps .mapname{writing-mode:vertical-rl;margin:0;font-size:15pt;white-space:nowrap}.maps .rot{flex:1;display:flex;align-items:center;justify-content:center}.maps .rot img{max-height:7.6in!important;max-width:100%;width:auto!important;height:auto}
 .bighead{font-size:34pt;margin:0 0 8px}.cheer{padding:8px 14px;margin-top:8px}.cheer h3{font-size:16pt}.menu{margin-top:8px}.menurow img{width:44px;height:44px}.menurow .emo{font-size:20px;width:44px}.mapidx i{font-size:11pt}.mapidx a{padding:3px 0}
 .cheer,.menu{-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
-#mapindex{padding-top:2px}#mapindex .lead{margin-bottom:2px}.mapidx{gap:0 24px;margin-top:2px}.mapidx a{padding:1px 0}#arrive{padding-bottom:2px}#drivers .card{font-size:9pt;padding:6px 10px}#drivers .card h3{margin-bottom:1px}.bighead{font-size:28pt;padding-bottom:2px;margin-bottom:4px}#drivers .cols{gap:6px 18px}.bighead{font-size:22pt!important;margin:0 0 4px!important;border-bottom-width:3px}#where,#checkin,#hospitality{padding-top:0}.menu{grid-template-columns:1.6fr 1fr 1fr 1fr;gap:4px 14px}.menurow{border:0}.menurow img{width:38px;height:38px}.menurow .emo{width:30px}.menu .nofoodline{display:none}#checkin,#flow{font-size:9pt}#flow .path li{padding-bottom:1px}#flow .path b{font-size:11pt;margin-top:1px}#flow{padding-top:2px}.fanfav{padding:5px 12px;margin-top:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ffhead{font-size:14pt}.cheer{padding-bottom:6px}#spectators .menu{margin-top:4px}.gpsrow{margin-top:10px}.top .qr{position:absolute;top:14px;right:0;width:1.75in;padding:8px;font-size:9.5pt}.top .qr img{width:1.55in;height:1.55in}.glance b{font-size:12pt}.glance{margin-bottom:6px}.qgrid img{width:0.85in;height:0.85in}#schedule .cols{grid-template-columns:1fr 1.15fr}.quick,.glance li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}#apparel{padding-block:4px}.promo{padding:6px 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.promo h3{font-size:13pt}#checkin .rule{margin:5px 0}#props .rule{margin:5px 0}
+#mapindex{padding-top:2px}#mapindex .lead{margin-bottom:2px}.mapidx{gap:0 24px;margin-top:2px}.mapidx a{padding:1px 0}#arrive{padding-bottom:2px}#drivers .card{font-size:9pt;padding:6px 10px}#drivers .card h3{margin-bottom:1px}.bighead{font-size:28pt;padding-bottom:2px;margin-bottom:4px}#drivers .cols{gap:6px 18px}.bighead{font-size:22pt!important;margin:0 0 4px!important;border-bottom-width:3px}#where,#checkin,#hospitality{padding-top:0}.menu{grid-template-columns:1.6fr 1fr 1fr 1fr;gap:4px 14px}.menurow{border:0}.menurow img{width:38px;height:38px}.menurow .emo{width:30px}.menu #checkin,#flow{font-size:9pt}#flow .path li{padding-bottom:1px}#flow .path b{font-size:11pt;margin-top:1px}#flow{padding-top:2px}.fanfav{padding:5px 12px;margin-top:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ffhead{font-size:14pt}.cheer{padding-bottom:6px}#spectators .menu{margin-top:4px}.gpsrow{margin-top:10px}.top .qr{position:absolute;top:14px;right:0;width:1.75in;padding:8px;font-size:9.5pt}.top .qr img{width:1.55in;height:1.55in}.glance b{font-size:12pt}.glance{margin-bottom:6px}.qgrid img{width:0.85in;height:0.85in}#schedule .cols{grid-template-columns:1fr 1.15fr}.quick,.glance li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}#apparel{padding-block:4px}.promo{padding:6px 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.promo h3{font-size:13pt}#checkin .rule{margin:5px 0}#props .rule{margin:5px 0}
 #where td,#where th{padding-block:2px}#where table,#where .card{font-size:9pt}#where .card,#spectators .cols{margin-top:0}#spectators ul.tight li{margin-bottom:0}
 .lead,h2{break-after:avoid}
 }
 </style>
 </head>
-<body data-map-pages="7,8,9,10,11">
+<body data-map-pages="8,9,10,11,12">
 
 <header class="top">
  <div class="wrap">
@@ -213,7 +221,7 @@ table{break-inside:avoid}
 </div>
 
 <nav class="toc"><div class="wrap scroll">
- <a href="#arrive">Arriving</a><a href="#mapindex">Map index</a><a href="#where">Where to go</a><a href="#spectators">Spectators</a><a href="#drivers">Drivers</a><a href="#props">Props</a><a href="#checkin">Check-in</a><a href="#flow">Your day</a><a href="#hospitality">Hospitality</a><a href="#know">Good to know</a><a href="#contacts">Contacts</a><a href="#schedule">Schedule</a><a href="#maps">Maps</a>
+ <a href="#arrive">Arriving</a><a href="#mapindex">Map index</a><a href="#where">Where to go</a><a href="#spectators">Spectators</a><a href="#concessions">Concessions</a><a href="#drivers">Drivers</a><a href="#props">Props</a><a href="#checkin">Check-in</a><a href="#flow">Your day</a><a href="#hospitality">Hospitality</a><a href="#know">Good to know</a><a href="#contacts">Contacts</a><a href="#schedule">Schedule</a><a href="#maps">Maps</a>
 </div></nav>
 
 <main>
@@ -291,14 +299,35 @@ table{break-inside:avoid}
    <p>Every dollar in a guard's <b>voting jar</b> is a vote! The fullest jar wins the one-and-only <b>Fan Favorite award</b>, presented in grand style by Edgewood guard directors <b>Derek Latham</b> and <b>Tyler Spohn</b>.</p>
   </div>
  </div>
- <div class="menu">
-  <h3>🍗 Concessions menu</h3>
-  <div class="menurow canes"><img src="img/raising-canes.png" alt="Raising Cane's Chicken Fingers"><div><b>Raising Cane's chicken fingers</b><br><span class="tbd">Items and prices TBD</span></div></div>
-  <div class="menurow"><span class="emo">🥤</span><div><b>Drinks</b><br><span class="tbd">TBD</span></div></div>
-  <div class="menurow"><span class="emo">🍿</span><div><b>Snacks</b><br><span class="tbd">TBD</span></div></div>
-  <div class="menurow"><span class="emo">🍪</span><div><b>Sweets</b><br><span class="tbd">TBD</span></div></div>
-  <p class="menunote"><span class="nofoodline"><b>No outside food or drink through the main (spectator) entrance.</b> Units, directors and prop crews, who come in the back, may bring their own.</span> Cash or card (<span class="tbd">card fee TBD</span>)</p>
+ <div class="promo" style="margin-top:10px">
+  <h3>👕 Guard apparel on site: 185 Promotions</h3>
+  <p style="margin:0">185 Promotions will be on site with color guard apparel, and they'll be making <b>custom apparel</b> right at the contest. Stop by and take home something to remember the day! <span class="tbd">Location TBD</span></p>
  </div>
+</div></section>
+
+<section id="concessions"><div class="wrap">
+ <h2 class="bighead">Concessions</h2>
+ <p class="lead">Concessions are next to the gym and open all day. Cash or card (<span class="tbd">card fee TBD</span>). <span class="tbd">Hours TBD</span></p>
+ <div class="bigmenu">
+  <div class="mtile canes"><img src="img/raising-canes.png" alt="Raising Cane's Chicken Fingers"><b>Raising Cane's chicken fingers</b><span class="tbd">Items and prices TBD</span></div>
+  <div class="mtile"><span class="emo">🥤</span><b>Drinks</b><span class="tbd">Items and prices TBD</span></div>
+  <div class="mtile"><span class="emo">🍿</span><b>Snacks</b><span class="tbd">Items and prices TBD</span></div>
+  <div class="mtile"><span class="emo">🍪</span><b>Sweets</b><span class="tbd">Items and prices TBD</span></div>
+ </div>
+ <div class="preorder">
+  <div>
+   <h3>🍗 Feeding your whole guard? Pre-order!</h3>
+   <p>Directors can pre-order meals for the whole unit, staff and drivers. Tell us your headcount and when you want to eat, and we'll have it boxed and ready so your kids aren't stuck in the concession line between warm-up and homeroom.</p>
+   <ul class="tight">
+    <li>Order by <span class="tbd">deadline TBD</span>; pay at pickup or check-in <span class="tbd">confirm</span>.</li>
+    <li>Pickup at <span class="tbd">pickup spot TBD</span>, or we bring it to your homeroom <span class="tbd">confirm</span>.</li>
+    <li>Allergies or special requests? Put them on the order.</li>
+   </ul>
+   <p style="margin:6px 0 0"><b>Order online:</b> <a href="preorder/">edgewood-wg-comp.github.io/director-packets/preorder</a></p>
+  </div>
+  <a class="poqr" href="preorder/"><img src="img/qr-preorder.svg" alt="QR code for the group meal pre-order form"><span>Scan to pre-order</span></a>
+ </div>
+ <p class="menunote" style="margin-top:12px"><span class="nofoodline"><b>No outside food or drink through the main (spectator) entrance.</b> Units, directors and prop crews, who come in the back, may bring their own.</span></p>
 </div></section>
 
 <section id="drivers"><div class="wrap">
@@ -443,13 +472,6 @@ table{break-inside:avoid}
    <li>Directors set the rules for their own students.</li>
   </ul>
   <p style="margin:4px 0 0"><b>Bring your own clips, or stop by our booth to buy and decorate them!</b></p></div>
-</div></section>
-
-<section id="apparel"><div class="wrap">
- <div class="promo">
-  <h3>👕 Guard apparel on site: 185 Promotions</h3>
-  <p style="margin:0">185 Promotions will be on site with color guard apparel, and they'll be making <b>custom apparel</b> right at the contest. Stop by and take home something to remember the day! <span class="tbd">Location TBD</span></p>
- </div>
 </div></section>
 
 <section id="contacts"><div class="wrap">
