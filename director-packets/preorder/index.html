@@ -68,6 +68,12 @@ textarea{min-height:76px;resize:vertical}
 .done{border:3px solid var(--red);padding:18px;margin-top:24px}
 .done h2{margin-top:0}.big{font:800 40px/1 "Barlow Condensed",sans-serif;color:var(--redink)}
 .pay{display:inline-block;background:var(--red);color:#fff;text-decoration:none;padding:14px 20px;border-radius:6px;font:800 22px/1 "Barlow Condensed",sans-serif;margin:6px 0}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.slot{font:700 17px/1 Barlow;padding:12px 6px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:inherit;cursor:pointer;position:relative}
+.slot:hover{border-color:var(--soft)}.slot.on{background:var(--red);border-color:var(--red);color:#fff}
+.slot.perf{border-style:dashed;color:var(--soft)}.slot.perf::after{content:"you perform";display:block;font:600 11px Barlow;margin-top:3px}
+.slot.after:not(.on)::after{content:"after you perform";display:block;font:600 11px Barlow;margin-top:3px;color:var(--ok)}
+.sample{background:var(--tbd);color:var(--tbdink);border-left:6px solid #e0a800;padding:10px 14px;margin:16px 0 0;font-weight:600}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .foot{color:var(--soft);font-size:14.5px;margin-top:34px}
 [hidden]{display:none!important}
@@ -89,6 +95,7 @@ textarea{min-height:76px;resize:vertical}
   <div><small>Payment</small><b id="payFact">Online, link coming</b></div>
  </div>
 
+ <div id="sample" class="sample" hidden></div>
  <div id="loading" class="msg note">Loading the menu…</div>
  <div id="closed" class="msg err" hidden></div>
  <div id="offline" class="msg note" hidden>We couldn't reach the order system, so this form will open an email with your order filled in. Just press Send.</div>
@@ -112,13 +119,15 @@ textarea{min-height:76px;resize:vertical}
   <p class="hint" style="margin-top:-4px">Count performers, staff and drivers. <span id="dealHint"></span></p>
   <div class="items" id="items"></div>
 
-  <h2><span class="n">3</span>When and where</h2>
-  <label for="eatAt">When do you want to eat? <small>(we'll work around your performance)</small></label>
-  <input type="text" id="eatAt" placeholder="e.g. 11:30 AM, right after we perform">
-  <div class="radios" id="deliveryBox" style="margin-top:14px">
-   <label><input type="radio" name="delivery" value="pickup" checked><span><b>We'll pick it up</b><br><span class="hint" id="pickupHint">At concessions</span></span></label>
-   <label id="homeOpt"><input type="radio" name="delivery" value="homeroom"><span><b>Bring it to our homeroom</b><br><span class="hint">We'll deliver at your time <span class="tbd">confirm</span></span></span></label>
+  <h2><span class="n">3</span>Delivery time</h2>
+  <div class="radios" id="deliveryBox">
+   <label id="homeOpt"><input type="radio" name="delivery" value="homeroom" checked><span><b>Deliver to our homeroom</b><br><span class="hint">Boxed, labeled with your unit, brought to your homeroom at your time</span></span></label>
+   <label><input type="radio" name="delivery" value="pickup"><span><b>We'll pick it up</b><br><span class="hint" id="pickupHint">At concessions</span></span></label>
   </div>
+  <label for="eatAt" id="timeLabel">Deliver at</label>
+  <div id="timeWrap"><div class="slots" id="slots" role="radiogroup" aria-labelledby="timeLabel"></div><input type="hidden" id="eatAt"></div>
+  <input type="text" id="eatAtText" placeholder="e.g. 11:30 AM, right after we perform" hidden>
+  <p class="hint" id="timeHint">Pick a time that fits around warm-up and your performance. Saturday, January 23.</p>
 
   <h2><span class="n">4</span>Anything else</h2>
   <label for="allergies">Allergies or dietary needs</label>
@@ -150,7 +159,13 @@ textarea{min-height:76px;resize:vertical}
   'use strict';
   // Only used when the order system can't be reached: orders then go by email. The real menu is the sheet's Meal Menu tab.
   var FALLBACK = { open: true, deadline: '', discount: { meals: 10, pct: 10 }, payLink: '', payNote: "We'll email you a link to pay online before the contest.", pickup: 'Pickup spot TBD', delivery: true,
-    contact: 'edgewood.wg.comp@gmail.com', units: [], items: [{ id: 'M01', name: "Raising Cane's chicken finger meal", desc: 'Exact combo TBD', price: null, meal: true }] };
+    contact: 'edgewood.wg.comp@gmail.com', units: [], note: 'Sample menu and prices. The final menu is coming soon.',
+    times: ['10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM', '2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM', '5:00 PM', '5:30 PM', '6:00 PM'],
+    items: [{ id: 'M01', name: "Raising Cane's 3-finger meal", desc: "3 chicken fingers, crinkle-cut fries, Texas toast, Cane's sauce", price: 12, meal: true },
+      { id: 'M02', name: "Raising Cane's 4-finger meal", desc: "4 chicken fingers, crinkle-cut fries, coleslaw, Texas toast, Cane's sauce", price: 14, meal: true },
+      { id: 'M03', name: "Raising Cane's kids meal", desc: "2 chicken fingers, crinkle-cut fries, Cane's sauce (a lighter option for younger members)", price: 8, meal: true },
+      { id: 'M04', name: 'Bottled water', desc: '16.9 oz', price: 1.5, meal: false }, { id: 'M05', name: 'Sports drink', desc: '20 oz, assorted flavors', price: 2.5, meal: false },
+      { id: 'M06', name: 'Chocolate chip cookie', desc: 'Individually wrapped', price: 1.5, meal: false }] };
   var API = (window.SOS && window.SOS.API) || '', $ = function (id) { return document.getElementById(id); };
   var M = null, offline = false, qs = new URLSearchParams(location.search), edit = qs.get('order') && qs.get('k') ? { id: qs.get('order'), key: qs.get('k') } : null, busy = false;
   function api(d, tries) {
@@ -179,12 +194,17 @@ textarea{min-height:76px;resize:vertical}
     $('pickupHint').innerHTML = /tbd/i.test(M.pickup) ? 'Pickup spot ' + tbd() : esc(M.pickup);
     $('payFact').textContent = M.payLink ? 'Pay online' : 'Online, link coming';
     $('payHint').innerHTML = M.payLink ? 'After you order, you can <b>pay online</b>. We\'ll email the payment link too.' : 'No payment now. ' + esc(M.payNote);
-    $('homeOpt').hidden = !M.delivery;
+    $('homeOpt').hidden = !M.delivery; if (!M.delivery) document.querySelector('input[name=delivery][value=pickup]').checked = true;
+    $('sample').hidden = !M.note; $('sample').textContent = M.note ? '🧪 ' + M.note : '';
+    var times = M.times || [];
+    $('timeWrap').hidden = !times.length; $('eatAtText').hidden = !!times.length;
+    $('slots').innerHTML = times.map(function (t) { return '<button type="button" class="slot" role="radio" aria-checked="false" data-t="' + esc(t) + '">' + esc(t) + '</button>'; }).join('');
+    whereText();
     $('contact').textContent = M.contact; $('contact').href = 'mailto:' + M.contact;
     $('units').innerHTML = (M.units || []).map(function (u) { return '<option value="' + esc(u.name) + '">'; }).join('');
     $('items').innerHTML = M.items.map(function (m) {
       return '<div class="item" data-row="' + esc(m.id) + '"><div><b>' + esc(m.name) + '</b>' + (m.desc ? '<div class="d">' + esc(m.desc) + '</div>' : '') +
-        '<div class="price">' + (m.price == null ? 'Price ' + tbd() : money(m.price) + ' each') + '</div></div>' +
+        '<div class="price">' + (m.price == null ? 'Price ' + tbd() : money(m.price) + ' each') + (m.meal ? '' : ' <span class="hint">· add-on</span>') + '</div></div>' +
         '<div class="step"><button type="button" data-d="-1" data-for="' + esc(m.id) + '" aria-label="One fewer">−</button><input type="number" inputmode="numeric" min="0" max="300" value="0" data-id="' + esc(m.id) + '" aria-label="How many ' + esc(m.name) + '"><button type="button" data-d="1" data-for="' + esc(m.id) + '" aria-label="One more">+</button></div></div>';
     }).join('');
     update();
@@ -210,7 +230,7 @@ textarea{min-height:76px;resize:vertical}
   function val(id) { return $(id).value.trim(); }
   function payload() {
     var c = calc();
-    return { action: 'mealOrder', unit: val('unit'), director: val('director'), email: val('email'), phone: val('phone'), eatAt: val('eatAt'), allergies: val('allergies'), notes: val('notes'), website: $('website').value,
+    return { action: 'mealOrder', unit: val('unit'), director: val('director'), email: val('email'), phone: val('phone'), eatAt: (M.times || []).length ? val('eatAt') : val('eatAtText'), allergies: val('allergies'), notes: val('notes'), website: $('website').value,
       delivery: (document.querySelector('input[name=delivery]:checked') || {}).value || 'pickup', lines: c.lines.map(function (l) { return { id: l.id, qty: l.qty }; }), orderId: edit ? edit.id : undefined, key: edit ? edit.key : undefined };
   }
   function check(p) {
@@ -218,11 +238,12 @@ textarea{min-height:76px;resize:vertical}
     if (!p.director) return ['director', 'Add your name.'];
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) return ['email', 'Add an email we can send your confirmation to.'];
     if (!p.lines.length) return ['items', 'Add at least one item.'];
+    if (!p.eatAt) return [(M.times || []).length ? 'slots' : 'eatAtText', 'Pick a delivery time.'];
     return null;
   }
   function mailto(p) {
     var c = calc(), body = 'Group meal pre-order\n\nUnit: ' + p.unit + '\nDirector: ' + p.director + '\nEmail: ' + p.email + '\nCell: ' + p.phone + '\n\n' +
-      c.lines.map(function (l) { return l.qty + ' x ' + l.name; }).join('\n') + '\n\nMeals: ' + c.meals + '\nWhen: ' + p.eatAt + '\n' + (p.delivery === 'homeroom' ? 'Bring to our homeroom' : 'We will pick up') +
+      c.lines.map(function (l) { return l.qty + ' x ' + l.name; }).join('\n') + '\n\nMeals: ' + c.meals + '\n' + (p.delivery === 'homeroom' ? 'Deliver to our homeroom at ' : 'We will pick up at ') + p.eatAt +
       '\nAllergies: ' + p.allergies + '\nNotes: ' + p.notes + '\n';
     location.href = 'mailto:' + M.contact + '?subject=' + encodeURIComponent('Group meal pre-order: ' + p.unit) + '&body=' + encodeURIComponent(body);
   }
@@ -232,6 +253,7 @@ textarea{min-height:76px;resize:vertical}
     var money2 = r.tbd ? 'Total ' + tbd('TBD') + ': we\'ll confirm prices before you pay.' : (r.discount ? 'With ' + r.pct + '% off (you save ' + money(r.discount) + '), your total is <b>' + money(r.total) + '</b>.' : 'Your total is <b>' + money(r.total) + '</b>.');
     $('done').innerHTML = '<h2>' + (r.changed ? 'Order updated' : 'Order received') + '</h2><div class="big">' + esc(r.orderId) + '</div>' +
       '<p><b>' + esc(p.unit) + '</b> · ' + r.meals + ' meals. ' + money2 + '</p>' +
+      '<p>' + (p.delivery === 'homeroom' ? '🚚 Delivered to your homeroom at <b>' : '🛍️ Ready for pickup at <b>') + esc(p.eatAt) + '</b>' + (p.delivery === 'homeroom' ? '' : ' (' + esc(M.pickup) + ')') + '.</p>' +
       '<ul>' + c.lines.map(function (l) { return '<li>' + l.qty + ' × ' + esc(l.name) + '</li>'; }).join('') + '</ul>' +
       (r.payLink ? '<p><a class="pay" href="' + esc(r.payLink) + '" target="_blank" rel="noopener">Pay online</a></p>' : '<p class="msg note">No payment yet. ' + esc(r.payNote) + '</p>') +
       '<p>We emailed a confirmation to <b>' + esc(r.email) + '</b> with a link to change or cancel' + (M.deadline ? ' until ' + esc(dateText(M.deadline)) : '') + '. Didn\'t get it? Check spam, or email <a href="mailto:' + esc(M.contact) + '">' + esc(M.contact) + '</a>.</p>' +
@@ -252,22 +274,33 @@ textarea{min-height:76px;resize:vertical}
       var o = r.order;
       if (/cancel/i.test(o.status)) { $('editing').textContent = 'Order ' + o.orderId + ' was cancelled. You can place a new order below.'; edit = null; return; }
       $('editing').textContent = 'Changing order ' + o.orderId + ' (' + o.status + ').' + (r.open ? '' : ' Pre-orders are closed, so email us to change it.');
-      ['unit', 'director', 'email', 'phone', 'eatAt', 'allergies', 'notes'].forEach(function (k) { $(k).value = o[k] || ''; });
-      var hr = document.querySelector('input[name=delivery][value=homeroom]'); if (/home/i.test(o.delivery) && hr) hr.checked = true;
+      ['unit', 'director', 'email', 'phone', 'allergies', 'notes'].forEach(function (k) { $(k).value = o[k] || ''; });
+      if ((M.times || []).length) pickTime(o.eatAt || ''); else $('eatAtText').value = o.eatAt || '';
+      var dv = document.querySelector('input[name=delivery][value=' + (/home/i.test(o.delivery) ? 'homeroom' : 'pickup') + ']'); if (dv) dv.checked = true; whereText();
       o.lines.forEach(function (l) { var el = document.querySelector('input[data-id="' + l.id + '"]'); if (el) el.value = l.qty; });
       $('send').textContent = 'Save changes'; $('cancelRow').hidden = !r.open; if (!r.open) $('send').disabled = true;
       update(); perfHint();
     }).catch(function () { $('editing').textContent = 'Couldn\'t load your order. Check your signal and reload.'; });
   }
+  function mins(t) { var m = String(t).trim().toLowerCase().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?$/); if (!m) return NaN; var h = +m[1] % 12; if (m[3] && m[3][0] === 'p') h += 12; return h * 60 + +(m[2] || 0); }
+  function pickTime(t) { $('eatAt').value = t; Array.prototype.forEach.call(document.querySelectorAll('.slot'), function (b) { var on = b.getAttribute('data-t') === t; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }); }
+  function whereText() { var home = ((document.querySelector('input[name=delivery]:checked') || {}).value || '') === 'homeroom'; $('timeLabel').textContent = home ? 'Deliver at' : 'Ready for pickup at'; }
+  function markSlots(u) {
+    var p = u && u.perform ? mins(u.perform) : NaN;
+    Array.prototype.forEach.call(document.querySelectorAll('.slot'), function (b) { var t = mins(b.getAttribute('data-t')); b.classList.toggle('perf', !isNaN(p) && t > p - 45 && t < p + 15); b.classList.toggle('after', !isNaN(p) && t >= p + 15 && t < p + 75); });
+  }
   function perfHint() {
     var u = (M.units || []).filter(function (x) { return x.name.toLowerCase() === val('unit').toLowerCase(); })[0];
-    $('perfHint').hidden = !(u && u.perform); if (u && u.perform) $('perfHint').textContent = 'You perform at ' + u.perform + ' (on the current schedule).';
+    $('perfHint').hidden = !(u && u.perform); if (u && u.perform) $('perfHint').textContent = 'You perform at ' + u.perform + ' (on the current schedule). We\'ve marked delivery times around it.';
+    markSlots(u);
   }
   document.addEventListener('click', function (e) {
+    var s = e.target.closest('.slot'); if (s) { pickTime(s.getAttribute('data-t')); if (/delivery time/.test($('err').textContent)) err(''); return; }
     var b = e.target.closest('button[data-d]'); if (!b) return;
     var el = document.querySelector('input[data-id="' + b.getAttribute('data-for') + '"]');
     el.value = Math.max(0, Math.min(300, (Math.floor(Number(el.value)) || 0) + Number(b.getAttribute('data-d')))); update();
   });
+  document.addEventListener('change', function (e) { if (e.target.name === 'delivery') whereText(); });
   document.addEventListener('input', function (e) { if (e.target.matches('input[data-id]')) update(); if (e.target.id === 'unit') perfHint(); });
   $('f').addEventListener('submit', function (e) {
     e.preventDefault(); if (busy) return;
