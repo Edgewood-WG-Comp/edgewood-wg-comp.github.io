@@ -161,9 +161,7 @@ textarea{min-height:76px;resize:vertical}
   var FALLBACK = { open: true, deadline: '', discount: { meals: 10, pct: 10 }, payLink: '', payNote: "We'll email you a link to pay online before the contest.", pickup: 'Pickup spot TBD', delivery: true,
     contact: 'edgewood.wg.comp@gmail.com', units: [], note: 'Sample menu and prices. The final menu is coming soon.',
     times: ['10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM', '2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM', '5:00 PM', '5:30 PM', '6:00 PM'],
-    items: [{ id: 'M01', name: "Raising Cane's 3-finger meal", desc: "3 chicken fingers, crinkle-cut fries, Texas toast, Cane's sauce", price: 12, meal: true },
-      { id: 'M02', name: "Raising Cane's 4-finger meal", desc: "4 chicken fingers, crinkle-cut fries, coleslaw, Texas toast, Cane's sauce", price: 14, meal: true },
-      { id: 'M03', name: "Raising Cane's kids meal", desc: "2 chicken fingers, crinkle-cut fries, Cane's sauce (a lighter option for younger members)", price: 8, meal: true },
+    items: [{ id: 'M01', name: "Raising Cane's group meal", desc: "Bulk package, ordered per person. What's included: TBD", price: null, meal: true },
       { id: 'M04', name: 'Bottled water', desc: '16.9 oz', price: 1.5, meal: false }, { id: 'M05', name: 'Sports drink', desc: '20 oz, assorted flavors', price: 2.5, meal: false },
       { id: 'M06', name: 'Chocolate chip cookie', desc: 'Individually wrapped', price: 1.5, meal: false }] };
   var API = (window.SOS && window.SOS.API) || '', $ = function (id) { return document.getElementById(id); };
@@ -204,7 +202,7 @@ textarea{min-height:76px;resize:vertical}
     $('units').innerHTML = (M.units || []).map(function (u) { return '<option value="' + esc(u.name) + '">'; }).join('');
     $('items').innerHTML = M.items.map(function (m) {
       return '<div class="item" data-row="' + esc(m.id) + '"><div><b>' + esc(m.name) + '</b>' + (m.desc ? '<div class="d">' + esc(m.desc) + '</div>' : '') +
-        '<div class="price">' + (m.price == null ? 'Price ' + tbd() : money(m.price) + ' each') + (m.meal ? '' : ' <span class="hint">· add-on</span>') + '</div></div>' +
+        '<div class="price">' + (m.price == null ? 'Price ' + tbd() : money(m.price) + ' each') + (m.meal ? ' <span class="hint">· per person</span>' : ' <span class="hint">· add-on</span>') + '</div></div>' +
         '<div class="step"><button type="button" data-d="-1" data-for="' + esc(m.id) + '" aria-label="One fewer">−</button><input type="number" inputmode="numeric" min="0" max="300" value="0" data-id="' + esc(m.id) + '" aria-label="How many ' + esc(m.name) + '"><button type="button" data-d="1" data-for="' + esc(m.id) + '" aria-label="One more">+</button></div></div>';
     }).join('');
     update();
