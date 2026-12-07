@@ -4,50 +4,300 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Group meal pre-order · IHSCGA Contest @ Edgewood High School</title>
+<!-- Copyright (c) 2026 NE Prints & Design, LLC. All rights reserved. -->
 <meta name="robots" content="noindex">
+<meta name="description" content="Pre-order meals for your whole guard, staff and drivers at the Showcase of Spins, Saturday, January 23, 2027.">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f10);--ink:light-dark(#141414,#efefef);--soft:light-dark(#5b5b5b,#a9a9a9);--panel:light-dark(#f5f5f5,#1a1a1c);--red:#C8102E;--tbd:light-dark(#fff1c2,#4a3a05);--tbdink:light-dark(#6b4e00,#ffd968)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif}
-header{background:#0c0c0c;color:#fff;border-bottom:6px solid var(--red)}
-.wrap{max-width:720px;margin:0 auto;padding:28px 20px}
-h1,h2{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0}
-h1{font-size:clamp(34px,7vw,52px)}.eyebrow{color:#ff8091;font-weight:700;font-family:"Barlow Condensed",sans-serif;font-size:20px}
-h2{font-size:28px;margin:22px 0 8px}
-.card{background:var(--panel);padding:16px 18px;border-left:6px solid var(--red)}
-.tbd{background:var(--tbd);color:var(--tbdink);padding:0 6px;font-weight:600}
-a{color:var(--red);font-weight:700}
-.btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;padding:12px 18px;font-weight:700;margin-top:8px}
+/* The group meal pre-order form: the QR on the packet's Concessions page opens this on a director's phone.
+   Menu, prices, deadline, discount and payment link all come from the SOS Crew sheet (Meal Menu tab + Settings),
+   so nothing here needs editing when they change. FALLBACK below is only used if the server can't be reached. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f10);--ink:light-dark(#141414,#efefef);--soft:light-dark(#5b5b5b,#a9a9a9);--line:light-dark(#e2e2e2,#2c2c2e);--panel:light-dark(#f5f5f5,#1a1a1c);--red:#C8102E;--redink:light-dark(#b00d27,#ff5a6e);--tbd:light-dark(#fff1c2,#4a3a05);--tbdink:light-dark(#6b4e00,#ffd968);--ok:light-dark(#0f6b3a,#5fd39a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+a{color:var(--redink);font-weight:600}
+.wrap{max-width:760px;margin:0 auto;padding-inline:max(4vw,16px)}
+.top{background:#0c0c0c;color:#fff;position:relative;overflow:hidden;border-bottom:6px solid var(--red)}
+.top::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 62%,var(--red) 62% 70%,transparent 70% 72%,var(--red) 72% 74%,transparent 74%);opacity:.95}
+.top .wrap{position:relative;padding-block:26px 24px}
+.draft{display:inline-block;background:#fff1c2;color:#6b4e00;font-weight:600;font-size:13px;padding:3px 10px;border-radius:4px;margin-bottom:12px}
+.event{font:700 18px/1.2 "Barlow Condensed",sans-serif;color:#ff8091;margin-bottom:4px}
+h1{font-size:clamp(40px,8vw,60px);font-weight:800}
+.sub{margin:10px 0 0;color:#e6e6e6;max-width:44ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:20px 0 0}
+.facts div{background:var(--bg);padding:10px 12px}.facts small{display:block;font-size:12.5px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.facts b{font:800 21px/1.15 "Barlow Condensed",sans-serif}
+.deal{background:var(--red)!important;color:#fff}.deal small{color:#ffd0d7}
+.tbd{background:var(--tbd);color:var(--tbdink);padding:0 6px;font-weight:600;border-radius:3px;white-space:nowrap}
+main{padding-bottom:120px}
+h2{font-size:30px;font-weight:800;margin:30px 0 10px;display:flex;gap:10px;align-items:center}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font-size:20px;flex:none}
+label{display:block;font-weight:600;margin:14px 0 4px}
+label small{font-weight:400;color:var(--soft)}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:6px;padding:11px 12px}
+input:focus,textarea:focus{outline:none;border-color:var(--red)}
+textarea{min-height:76px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:560px){.two{grid-template-columns:1fr}}
+.hint{font-size:14.5px;color:var(--soft);margin:4px 0 0}
+.items{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;background:var(--panel);border-left:6px solid var(--red);padding:12px 14px}
+.item b{font:700 22px/1.15 "Barlow Condensed",sans-serif}.item .d{font-size:15px;color:var(--soft)}
+.price{font-weight:700}
+.step{display:flex;align-items:center;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.step button{width:46px;height:46px;border:0;background:transparent;color:inherit;font:700 24px/1 Barlow;cursor:pointer}
+.step button:active{background:var(--line)}
+.step input{width:62px;height:46px;border:0;border-inline:2px solid var(--line);text-align:center;font:700 20px/1 Barlow;background:transparent;color:inherit;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.item.on{box-shadow:inset 0 0 0 2px var(--red)}
+.radios{display:grid;gap:8px}.radios label{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:0;background:var(--panel);padding:10px 12px;border-radius:6px;cursor:pointer}
+.radios input{accent-color:var(--red);width:20px;height:20px;margin-top:2px}
+.bar{position:fixed;inset:auto 0 0 0;background:#0c0c0c;color:#fff;border-top:4px solid var(--red);z-index:5}
+.bar .wrap{display:flex;gap:14px;align-items:center;padding-block:10px}
+.bar .sum{flex:1;line-height:1.25}.bar .sum b{font:800 24px/1 "Barlow Condensed",sans-serif}.bar .sum small{display:block;color:#ccc;font-size:14px}
+.bar .nudge{color:#ffd968}.bar .got{color:#7ef0b0}
+.go{background:var(--red);color:#fff;border:0;font:800 22px/1 "Barlow Condensed",sans-serif;padding:14px 22px;border-radius:6px;cursor:pointer;letter-spacing:.02em}
+.go:disabled{opacity:.55;cursor:default}
+.ghost{background:transparent;border:2px solid var(--line);color:inherit;font:600 16px Barlow;padding:10px 16px;border-radius:6px;cursor:pointer}
+.msg{padding:12px 14px;border-radius:6px;margin:16px 0;font-weight:600}
+.msg.err{background:light-dark(#fde7ea,#3b1016);color:light-dark(#8a0b1f,#ffb3bf)}
+.msg.note{background:var(--tbd);color:var(--tbdink)}
+.totals{width:100%;border-collapse:collapse;margin:8px 0}.totals td{padding:6px 0;border-bottom:1px solid var(--line)}.totals td:last-child{text-align:right;font-weight:700}
+.done{border:3px solid var(--red);padding:18px;margin-top:24px}
+.done h2{margin-top:0}.big{font:800 40px/1 "Barlow Condensed",sans-serif;color:var(--redink)}
+.pay{display:inline-block;background:var(--red);color:#fff;text-decoration:none;padding:14px 20px;border-radius:6px;font:800 22px/1 "Barlow Condensed",sans-serif;margin:6px 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.foot{color:var(--soft);font-size:14.5px;margin-top:34px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><div class="wrap">
- <div class="eyebrow">Showcase of Spins · Saturday, January 23, 2027</div>
+<header class="top"><div class="wrap">
+ <div class="draft">Draft · details still being finalized</div>
+ <div class="event">Showcase of Spins · Saturday, January 23, 2027</div>
  <h1>Group meal pre-order</h1>
- <p>Feed your whole guard, staff and drivers without the concession line. <b>Save 10% on pre-orders of 10 or more meals.</b></p>
+ <p class="sub">Feed your whole guard, staff and drivers without the concession line. We'll have it boxed and ready.</p>
 </div></header>
+
 <main class="wrap">
- <div class="card">
-  <p style="margin-top:0"><b>The online order form is coming soon.</b> <span class="tbd">Form TBD</span></p>
-  <p style="margin-bottom:0">Until then, directors can email <a href="mailto:edgewood.wg.comp@gmail.com?subject=Group%20meal%20pre-order">edgewood.wg.comp@gmail.com</a> with:</p>
-  <ul>
-   <li>Your unit and director name</li>
-   <li>Headcount (performers, staff, drivers)</li>
-   <li>When you'd like to eat (we'll work around your performance time)</li>
-   <li>Any allergies or special requests</li>
-  </ul>
-  <a class="btn" href="mailto:edgewood.wg.comp@gmail.com?subject=Group%20meal%20pre-order">Email a pre-order</a>
+ <div class="facts" id="facts">
+  <div class="deal" id="factDeal"><small>Big order deal</small><b id="dealText">10% off 10+ meals</b></div>
+  <div><small>Order by</small><b id="deadline"><span class="tbd">TBD</span></b></div>
+  <div><small>Pickup</small><b id="pickup">Concessions</b></div>
+  <div><small>Payment</small><b id="payFact">Online, link coming</b></div>
  </div>
- <h2>Good to know</h2>
- <ul>
-  <li>Menu: Raising Cane's chicken fingers and more. <span class="tbd">Items and prices TBD</span></li>
-  <li>10% off pre-orders of 10 or more meals.</li>
-  <li>Order by <span class="tbd">deadline TBD</span> and prepay online. <span class="tbd">Payment details TBD</span></li>
-  <li>Pickup <span class="tbd">spot TBD</span>, or delivered to your homeroom <span class="tbd">confirm</span>.</li>
- </ul>
- <p><a href="../">← Back to the director packet</a></p>
+
+ <div id="loading" class="msg note">Loading the menu…</div>
+ <div id="closed" class="msg err" hidden></div>
+ <div id="offline" class="msg note" hidden>We couldn't reach the order system, so this form will open an email with your order filled in. Just press Send.</div>
+
+ <form id="f" novalidate hidden>
+  <div id="editing" class="msg note" hidden></div>
+
+  <h2><span class="n">1</span>Your unit</h2>
+  <label for="unit">Unit</label>
+  <input type="text" id="unit" list="units" autocomplete="organization" placeholder="School or unit name" required>
+  <datalist id="units"></datalist>
+  <p class="hint" id="perfHint" hidden></p>
+  <div class="two">
+   <div><label for="director">Your name</label><input type="text" id="director" autocomplete="name" required></div>
+   <div><label for="phone">Cell <small>(day-of questions)</small></label><input type="tel" id="phone" autocomplete="tel" inputmode="tel"></div>
+  </div>
+  <label for="email">Email <small>(your confirmation and payment link go here)</small></label>
+  <input type="email" id="email" autocomplete="email" required>
+
+  <h2><span class="n">2</span>The order</h2>
+  <p class="hint" style="margin-top:-4px">Count performers, staff and drivers. <span id="dealHint"></span></p>
+  <div class="items" id="items"></div>
+
+  <h2><span class="n">3</span>When and where</h2>
+  <label for="eatAt">When do you want to eat? <small>(we'll work around your performance)</small></label>
+  <input type="text" id="eatAt" placeholder="e.g. 11:30 AM, right after we perform">
+  <div class="radios" id="deliveryBox" style="margin-top:14px">
+   <label><input type="radio" name="delivery" value="pickup" checked><span><b>We'll pick it up</b><br><span class="hint" id="pickupHint">At concessions</span></span></label>
+   <label id="homeOpt"><input type="radio" name="delivery" value="homeroom"><span><b>Bring it to our homeroom</b><br><span class="hint">We'll deliver at your time <span class="tbd">confirm</span></span></span></label>
+  </div>
+
+  <h2><span class="n">4</span>Anything else</h2>
+  <label for="allergies">Allergies or dietary needs</label>
+  <textarea id="allergies" placeholder="e.g. 2 gluten-free, 1 peanut allergy"></textarea>
+  <label for="notes">Notes</label>
+  <textarea id="notes" placeholder="Anything we should know"></textarea>
+  <div class="hp" aria-hidden="true"><label>Website <input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+
+  <h2><span class="n">5</span>Review</h2>
+  <table class="totals" id="totals"></table>
+  <p class="hint" id="payHint"></p>
+  <div id="err" class="msg err" hidden></div>
+  <p id="cancelRow" hidden><button type="button" class="ghost" id="cancelBtn">Cancel this order</button></p>
+ </form>
+
+ <section id="done" class="done" hidden></section>
+
+ <p class="foot">Questions? Email <a id="contact" href="mailto:edgewood.wg.comp@gmail.com">edgewood.wg.comp@gmail.com</a>.<br><a href="../">← Back to the director packet</a></p>
 </main>
+
+<div class="bar" id="bar" hidden><div class="wrap">
+ <div class="sum"><b id="barTotal">0 meals</b><small id="barNote"></small></div>
+ <button class="go" id="send" form="f" type="submit">Place order</button>
+</div></div>
+
+<script src="/config.js"></script>
+<script>
+(function () {
+  'use strict';
+  // Only used when the order system can't be reached: orders then go by email. The real menu is the sheet's Meal Menu tab.
+  var FALLBACK = { open: true, deadline: '', discount: { meals: 10, pct: 10 }, payLink: '', payNote: "We'll email you a link to pay online before the contest.", pickup: 'Pickup spot TBD', delivery: true,
+    contact: 'edgewood.wg.comp@gmail.com', units: [], items: [{ id: 'M01', name: "Raising Cane's chicken finger meal", desc: 'Exact combo TBD', price: null, meal: true }] };
+  var API = (window.SOS && window.SOS.API) || '', $ = function (id) { return document.getElementById(id); };
+  var M = null, offline = false, qs = new URLSearchParams(location.search), edit = qs.get('order') && qs.get('k') ? { id: qs.get('order'), key: qs.get('k') } : null, busy = false;
+  function api(d, tries) {
+    tries = tries || 0;
+    return fetch(API, { method: 'POST', body: JSON.stringify(d) }).then(function (r) { return r.json(); }).then(function (r) {
+      if (r && r.busy && tries < 3) return new Promise(function (ok) { setTimeout(ok, 1200 * (tries + 1)); }).then(function () { return api(d, tries + 1); });
+      return r;
+    });
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function money(n) { return '$' + n.toFixed(2); }
+  function dateText(k) { if (!k) return ''; var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+  function tbd(t) { return '<span class="tbd">' + esc(t || 'TBD') + '</span>'; }
+  function qty(id) { var el = document.querySelector('input[data-id="' + id + '"]'); var n = el ? Math.floor(Number(el.value)) : 0; return isFinite(n) && n > 0 ? Math.min(n, 300) : 0; }
+  function calc() {
+    var meals = 0, sub = 0, tb = false, lines = [];
+    M.items.forEach(function (m) { var q = qty(m.id); if (!q) return; lines.push({ id: m.id, qty: q, name: m.name, price: m.price }); if (m.meal) meals += q; if (m.price == null) tb = true; else sub += q * m.price; });
+    var d = M.discount, pct = d && meals >= d.meals ? d.pct : 0, off = Math.round(sub * pct) / 100;
+    return { lines: lines, meals: meals, pct: pct, tbd: tb, sub: sub, off: off, total: sub - off };
+  }
+  function render() {
+    if (M.discount) { $('dealText').textContent = M.discount.pct + '% off ' + M.discount.meals + '+ meals'; $('dealHint').textContent = M.discount.pct + '% off the whole order at ' + M.discount.meals + ' or more meals.'; }
+    else $('factDeal').hidden = true;
+    $('deadline').innerHTML = M.deadline ? esc(dateText(M.deadline)) : tbd();
+    $('pickup').innerHTML = /tbd/i.test(M.pickup) ? tbd() : esc(M.pickup);
+    $('pickupHint').innerHTML = /tbd/i.test(M.pickup) ? 'Pickup spot ' + tbd() : esc(M.pickup);
+    $('payFact').textContent = M.payLink ? 'Pay online' : 'Online, link coming';
+    $('payHint').innerHTML = M.payLink ? 'After you order, you can <b>pay online</b>. We\'ll email the payment link too.' : 'No payment now. ' + esc(M.payNote);
+    $('homeOpt').hidden = !M.delivery;
+    $('contact').textContent = M.contact; $('contact').href = 'mailto:' + M.contact;
+    $('units').innerHTML = (M.units || []).map(function (u) { return '<option value="' + esc(u.name) + '">'; }).join('');
+    $('items').innerHTML = M.items.map(function (m) {
+      return '<div class="item" data-row="' + esc(m.id) + '"><div><b>' + esc(m.name) + '</b>' + (m.desc ? '<div class="d">' + esc(m.desc) + '</div>' : '') +
+        '<div class="price">' + (m.price == null ? 'Price ' + tbd() : money(m.price) + ' each') + '</div></div>' +
+        '<div class="step"><button type="button" data-d="-1" data-for="' + esc(m.id) + '" aria-label="One fewer">−</button><input type="number" inputmode="numeric" min="0" max="300" value="0" data-id="' + esc(m.id) + '" aria-label="How many ' + esc(m.name) + '"><button type="button" data-d="1" data-for="' + esc(m.id) + '" aria-label="One more">+</button></div></div>';
+    }).join('');
+    update();
+  }
+  function update() {
+    var c = calc(), d = M.discount;
+    M.items.forEach(function (m) { var row = document.querySelector('[data-row="' + m.id + '"]'); if (row) row.classList.toggle('on', qty(m.id) > 0); });
+    $('barTotal').textContent = c.meals + (c.meals === 1 ? ' meal' : ' meals') + (c.lines.length && !c.tbd ? ' · ' + money(c.total) : '');
+    var note = '';
+    if (d && c.meals > 0 && c.meals < d.meals) note = '<span class="nudge">Add ' + (d.meals - c.meals) + ' more for ' + d.pct + '% off</span>';
+    else if (c.pct) note = '<span class="got">' + c.pct + '% off applied' + (c.tbd ? '' : ': you save ' + money(c.off)) + '</span>';
+    else if (!c.lines.length) note = 'Add items below';
+    if (c.tbd && c.lines.length) note += (note ? ' · ' : '') + 'prices TBD';
+    $('barNote').innerHTML = note;
+    var rows = c.lines.map(function (l) { return '<tr><td>' + l.qty + ' × ' + esc(l.name) + '</td><td>' + (l.price == null ? tbd() : money(l.qty * l.price)) + '</td></tr>'; });
+    if (!rows.length) rows.push('<tr><td colspan="2" class="hint">Nothing yet. Add items in step 2.</td></tr>');
+    else if (c.tbd) rows.push('<tr><td>Total' + (c.pct ? ' (with ' + c.pct + '% off)' : '') + '</td><td>' + tbd('TBD') + '</td></tr>');
+    else { if (c.pct) rows.push('<tr><td>Big-order discount (' + c.pct + '%)</td><td>−' + money(c.off) + '</td></tr>'); rows.push('<tr><td><b>Total</b></td><td>' + money(c.total) + '</td></tr>'); }
+    $('totals').innerHTML = rows.join('');
+    $('send').disabled = busy || !c.lines.length;
+  }
+  function err(t) { $('err').hidden = !t; $('err').textContent = t || ''; if (t) $('err').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function val(id) { return $(id).value.trim(); }
+  function payload() {
+    var c = calc();
+    return { action: 'mealOrder', unit: val('unit'), director: val('director'), email: val('email'), phone: val('phone'), eatAt: val('eatAt'), allergies: val('allergies'), notes: val('notes'), website: $('website').value,
+      delivery: (document.querySelector('input[name=delivery]:checked') || {}).value || 'pickup', lines: c.lines.map(function (l) { return { id: l.id, qty: l.qty }; }), orderId: edit ? edit.id : undefined, key: edit ? edit.key : undefined };
+  }
+  function check(p) {
+    if (!p.unit) return ['unit', 'Which unit is this for?'];
+    if (!p.director) return ['director', 'Add your name.'];
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) return ['email', 'Add an email we can send your confirmation to.'];
+    if (!p.lines.length) return ['items', 'Add at least one item.'];
+    return null;
+  }
+  function mailto(p) {
+    var c = calc(), body = 'Group meal pre-order\n\nUnit: ' + p.unit + '\nDirector: ' + p.director + '\nEmail: ' + p.email + '\nCell: ' + p.phone + '\n\n' +
+      c.lines.map(function (l) { return l.qty + ' x ' + l.name; }).join('\n') + '\n\nMeals: ' + c.meals + '\nWhen: ' + p.eatAt + '\n' + (p.delivery === 'homeroom' ? 'Bring to our homeroom' : 'We will pick up') +
+      '\nAllergies: ' + p.allergies + '\nNotes: ' + p.notes + '\n';
+    location.href = 'mailto:' + M.contact + '?subject=' + encodeURIComponent('Group meal pre-order: ' + p.unit) + '&body=' + encodeURIComponent(body);
+  }
+  function done(r, p) {
+    var c = calc();
+    $('f').hidden = true; $('bar').hidden = true; $('facts').hidden = true;
+    var money2 = r.tbd ? 'Total ' + tbd('TBD') + ': we\'ll confirm prices before you pay.' : (r.discount ? 'With ' + r.pct + '% off (you save ' + money(r.discount) + '), your total is <b>' + money(r.total) + '</b>.' : 'Your total is <b>' + money(r.total) + '</b>.');
+    $('done').innerHTML = '<h2>' + (r.changed ? 'Order updated' : 'Order received') + '</h2><div class="big">' + esc(r.orderId) + '</div>' +
+      '<p><b>' + esc(p.unit) + '</b> · ' + r.meals + ' meals. ' + money2 + '</p>' +
+      '<ul>' + c.lines.map(function (l) { return '<li>' + l.qty + ' × ' + esc(l.name) + '</li>'; }).join('') + '</ul>' +
+      (r.payLink ? '<p><a class="pay" href="' + esc(r.payLink) + '" target="_blank" rel="noopener">Pay online</a></p>' : '<p class="msg note">No payment yet. ' + esc(r.payNote) + '</p>') +
+      '<p>We emailed a confirmation to <b>' + esc(r.email) + '</b> with a link to change or cancel' + (M.deadline ? ' until ' + esc(dateText(M.deadline)) : '') + '. Didn\'t get it? Check spam, or email <a href="mailto:' + esc(M.contact) + '">' + esc(M.contact) + '</a>.</p>' +
+      (r.key ? '<p class="hint">Bookmark to change it later: <a href="?order=' + encodeURIComponent(r.orderId) + '&amp;k=' + encodeURIComponent(r.key) + '">your order link</a></p>' : '');
+    $('done').hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function start(m) {
+    M = m; $('loading').hidden = true; $('offline').hidden = !offline;
+    if (!M.open && !edit) { $('closed').hidden = false; $('closed').innerHTML = 'Pre-orders are closed. Email <a href="mailto:' + esc(M.contact) + '">' + esc(M.contact) + '</a> and we\'ll do what we can.'; render(); return; }
+    $('f').hidden = false; $('bar').hidden = false; render();
+    if (offline) $('send').textContent = 'Email order';
+    if (edit && !offline) loadEdit();
+  }
+  function loadEdit() {
+    $('editing').hidden = false; $('editing').textContent = 'Loading your order…';
+    api({ action: 'mealGet', orderId: edit.id, key: edit.key }).then(function (r) {
+      if (r.error) { $('editing').textContent = r.error + ' You can place a new order below.'; edit = null; return; }
+      var o = r.order;
+      if (/cancel/i.test(o.status)) { $('editing').textContent = 'Order ' + o.orderId + ' was cancelled. You can place a new order below.'; edit = null; return; }
+      $('editing').textContent = 'Changing order ' + o.orderId + ' (' + o.status + ').' + (r.open ? '' : ' Pre-orders are closed, so email us to change it.');
+      ['unit', 'director', 'email', 'phone', 'eatAt', 'allergies', 'notes'].forEach(function (k) { $(k).value = o[k] || ''; });
+      var hr = document.querySelector('input[name=delivery][value=homeroom]'); if (/home/i.test(o.delivery) && hr) hr.checked = true;
+      o.lines.forEach(function (l) { var el = document.querySelector('input[data-id="' + l.id + '"]'); if (el) el.value = l.qty; });
+      $('send').textContent = 'Save changes'; $('cancelRow').hidden = !r.open; if (!r.open) $('send').disabled = true;
+      update(); perfHint();
+    }).catch(function () { $('editing').textContent = 'Couldn\'t load your order. Check your signal and reload.'; });
+  }
+  function perfHint() {
+    var u = (M.units || []).filter(function (x) { return x.name.toLowerCase() === val('unit').toLowerCase(); })[0];
+    $('perfHint').hidden = !(u && u.perform); if (u && u.perform) $('perfHint').textContent = 'You perform at ' + u.perform + ' (on the current schedule).';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-d]'); if (!b) return;
+    var el = document.querySelector('input[data-id="' + b.getAttribute('data-for') + '"]');
+    el.value = Math.max(0, Math.min(300, (Math.floor(Number(el.value)) || 0) + Number(b.getAttribute('data-d')))); update();
+  });
+  document.addEventListener('input', function (e) { if (e.target.matches('input[data-id]')) update(); if (e.target.id === 'unit') perfHint(); });
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault(); if (busy) return;
+    var p = payload(), bad = check(p);
+    if (bad) { err(bad[1]); var el = $(bad[0]); if (el.focus) el.focus(); return; }
+    err('');
+    if (offline) return mailto(p);
+    busy = true; $('send').disabled = true; $('send').textContent = 'Sending…';
+    api(p).then(function (r) {
+      busy = false; $('send').textContent = edit ? 'Save changes' : 'Place order';
+      if (r.error) { err(r.error); update(); return; }
+      if (edit) r.key = edit.key;
+      done(r, p);
+    }).catch(function () { busy = false; $('send').textContent = edit ? 'Save changes' : 'Place order'; update(); err('Couldn\'t reach the order system. Check your signal and try again, or email ' + M.contact + '.'); });
+  });
+  $('cancelBtn').addEventListener('click', function () {
+    if ($('cancelBtn').dataset.sure !== '1') { $('cancelBtn').dataset.sure = '1'; $('cancelBtn').textContent = 'Tap again to cancel the whole order'; return; }
+    api({ action: 'mealCancel', orderId: edit.id, key: edit.key }).then(function (r) {
+      if (r.error) return err(r.error);
+      $('f').hidden = true; $('bar').hidden = true; $('done').hidden = false;
+      $('done').innerHTML = '<h2>Order cancelled</h2><p>Order ' + esc(edit.id) + ' is cancelled. We emailed you a note. Changed your mind? <a href="./">Place a new order</a>.</p>';
+    });
+  });
+  if (!API) { offline = true; start(FALLBACK); return; }
+  api({ action: 'mealMenu' }).then(function (r) {
+    if (!r || r.error || !r.items) { offline = true; return start(FALLBACK); }
+    if (!r.items.length) { offline = true; r.items = FALLBACK.items; }
+    start(r);
+  }).catch(function () { offline = true; start(FALLBACK); });
+})();
+</script>
 </body>
 </html>
