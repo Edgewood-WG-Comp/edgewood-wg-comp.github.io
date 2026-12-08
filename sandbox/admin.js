@@ -134,9 +134,20 @@
         '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="sm" style="flex:none" data-act="resend" data-fid="' + esc(f.id) + '">Email sign-in link</button><a class="cbtn alt" target="_blank" href="' + esc(base + '?code=' + f.code) + '">Open as this family</a></div>' +
         '<h2 style="margin-top:14px">Owes</h2>' + S.fam.status.lines.map(function (l) { return '<div class="status-line"><div><div class="who">' + esc(l.who) + '</div><div class="whosub">' + esc((l.group ? l.group + ' · ' : '') + 'owes ' + l.owed + ' · signed up ' + l.signed + ' · worked ' + l.worked) + '</div></div>' + (l.needSignup > 0 ? '<span class="pill need">' + l.needSignup + ' more</span>' : '<span class="pill done">✓</span>') + '</div>'; }).join('') +
         '<h2 style="margin-top:14px">People</h2>' + S.fam.people.map(function (p) { return '<div class="status-line"><div><div class="who">' + esc(p.name) + '</div><div class="whosub">' + esc([p.type, p.group, p.phone, p.email, p.source].filter(String).join(' · ')) + '</div></div>' + (S.who.shirtsOn ? shirtCtl({ id: p.id, size: p.shirt }, S.fam.shirtSizes || []) : '') + bgCtl(p) + '</div>'; }).join('') +
-        '<h2 style="margin-top:14px">Shifts</h2>' + (S.fam.mine.length ? S.fam.mine.map(function (m) { var p = dayParts(m.date); return '<div class="status-line"><div><div class="who">' + esc(m.person + ' · ' + m.station) + '</div><div class="whosub">' + esc(p.dow + ' ' + p.md + ', ' + m.label + ' · ' + m.status) + '</div></div>' + (m.status === 'Signed up' ? '<button class="chk ns" data-act="' + (m.extraId ? 'xcancel' : 'cancel') + '" ' + (m.extraId ? 'data-x="' + esc(m.extraId) : 'data-s="' + esc(m.signupId)) + '" data-refam="1">Remove</button>' : '') + '</div>'; }).join('') : '<p class="muted">None yet.</p>') + '</div>';
+        mergeCard(f) + '<h2 style="margin-top:14px">Shifts</h2>' + (S.fam.mine.length ? S.fam.mine.map(function (m) { var p = dayParts(m.date); return '<div class="status-line"><div><div class="who">' + esc(m.person + ' · ' + m.station) + '</div><div class="whosub">' + esc(p.dow + ' ' + p.md + ', ' + m.label + ' · ' + m.status) + '</div></div>' + (m.status === 'Signed up' ? '<button class="chk ns" data-act="' + (m.extraId ? 'xcancel' : 'cancel') + '" ' + (m.extraId ? 'data-x="' + esc(m.extraId) : 'data-s="' + esc(m.signupId)) + '" data-refam="1">Remove</button>' : '') + '</div>'; }).join('') : '<p class="muted">None yet.</p>') + '</div>';
     }
     return html;
+  }
+  // Dec 8: combine a duplicate family into this one (two parents who each registered). Everyone moves here; a person on
+  // both becomes one; every signup is kept (a repeat of the same spot is dropped; two spots at once are flagged).
+  function mergeCard(f) {
+    var ro = S.who.canEdit === false || S.spot, lk = S.fam.lookalikes || [];
+    if (ro && !lk.length) return '';
+    return '<h2 style="margin-top:14px">Same family?</h2>' + (lk.length ? lk.map(function (x) {
+      return '<div class="status-line"><div><div class="who"><button class="link" data-act="openfam" data-fid="' + esc(x.id) + '">' + esc(x.name + ' · ' + x.id) + '</button></div><div class="whosub">' + esc(x.why + (x.added ? ' · added ' + x.added : '') + ' · ' + x.people.join(', ')) + '</div></div>' +
+        (ro ? '' : '<button class="chk" data-act="merge" data-keep="' + esc(f.id) + '" data-from="' + esc(x.id) + '">Combine into this one</button>') + '</div>';
+    }).join('') : '<p class="muted">No other family shares an email, phone or student with this one.</p>') +
+      (ro ? '' : '<div class="row" style="margin-top:8px"><input id="mergeid" placeholder="Other family ID, e.g. F0002"><button class="sm ghost" style="flex:none" data-act="merge" data-keep="' + esc(f.id) + '">Combine into this one</button></div><div class="whosub">The other family moves into ' + esc(f.id) + ' and its row is removed. Its old code and sign-in still work and open this family.</div>');
   }
   // ---------- background checks (Settings › Background checks = Yes)
   var BG = ['Cleared', 'Pending', 'Not on file', 'Exempt'];
@@ -209,7 +220,7 @@
   function loadHat() { return call({ action: 'adminHat' }).then(function (r) { if (r.error) flash('err', r.error); else S.hat = r; render(); }); }
   function renderReview() {
     var f = S.flags; if (!f) return '<div class="card">' + spin() + '</div>';
-    return '<div class="card"><h2>Families to review · ' + f.families.length + '</h2><p class="muted">Self-registered families, and possible duplicates (a student already on another family) first.</p>' +
+    return '<div class="card"><h2>Families to review · ' + f.families.length + '</h2><p class="muted">Self-registered families, and possible duplicates (MERGE? or a student already on another family) first. Open one to combine it with the family on file.</p>' +
       (f.families.length ? f.families.map(function (x) { return '<div class="status-line"><div><div class="who">' + esc(x.name) + ' · ' + esc(x.id) + '</div><div class="whosub">' + esc(x.people.join(', ')) + '</div><div class="whosub">' + esc(x.emails) + '</div>' + (x.check ? '<div class="whosub" style="color:var(--warn)">' + esc(x.notes) + '</div>' : '') + '</div><button class="chk" data-act="openfam" data-fid="' + esc(x.id) + '">Open</button></div>'; }).join('') : '<p class="muted">Nothing to review.</p>') + '</div>';
   }
 
@@ -436,6 +447,13 @@
     else if (act === 'assearch') { loadActAs((document.getElementById('asq') || {}).value || ''); }
     else if (act === 'hatplace') { b.disabled = true; call({ action: 'adminHatPlace', hatId: b.getAttribute('data-id') }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || ('Placed.' + (r.notPicked ? ' ' + r.notPicked + ' other(s) emailed that they weren\'t picked.' : ''))); loadHat(); }); }
     else if (act === 'hatclose') { if (!confirm('Mark everyone still pending on this spot as not picked and email them?')) return; b.disabled = true; call({ action: 'adminHatClose', shiftId: b.getAttribute('data-id') }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || (r.notPicked + ' emailed.')); loadHat(); }); }
+    else if (act === 'merge') {
+      var from = b.getAttribute('data-from') || ((document.getElementById('mergeid') || {}).value || '').trim().toUpperCase(), keep = b.getAttribute('data-keep');
+      if (!from) { flash('err', 'Type the other family\'s ID.'); return render(); }
+      if (!confirm('Combine ' + from + ' into ' + keep + '? Everyone and every signup on ' + from + ' moves to ' + keep + '. This can\'t be undone from here.')) return;
+      b.disabled = true;
+      call({ action: 'adminMerge', keepId: keep, fromId: from }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); loadFam(keep); });
+    }
     else if (act === 'resend') { b.disabled = true; call({ action: 'adminSendCode', familyId: b.getAttribute('data-fid') }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); render(); }); }
     else if (act === 'which') { S.which = b.getAttribute('data-w'); loadShort(); }
     else if (act === 'shirtcsv') { call({ action: 'adminShirtsCsv' }).then(function (r) { if (r.error) { flash('err', r.error); return render(); } var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.csv], { type: 'text/csv' })); a.download = 'sos-crew-shirts.csv'; document.body.appendChild(a); a.click(); a.remove(); }); }
