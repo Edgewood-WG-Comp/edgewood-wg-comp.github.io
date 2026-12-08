@@ -306,7 +306,7 @@
         .then(function (r) {
           if (r.error) { flash('err', r.error); return render(); }
           S.reg = null;
-          if (r.code) { flash('ok', 'Your family is set up. Pick your shifts below.'); return loadFamily(r.code); }
+          if (r.code) { flash('ok', 'Your family is set up. Pick your shifts below.' + (r.note ? ' ' + r.note : '')); return loadFamily(r.code); }
           flash('ok', r.msg); render();
         });
     }
@@ -342,7 +342,12 @@
   // ---------- start: ?code= link from email, else the remembered code
   try { var v = JSON.parse(get('sosView') || '{}'); S.filter = v.filter || {}; S.onlyOpen = !!v.onlyOpen; } catch (e) {}
   var q = (location.search.match(/[?&]code=([A-Za-z0-9]+)/) || [])[1];
-  if (q) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  var mg = (location.search.match(/[?&]merge=([A-Za-z0-9]+)/) || [])[1];   // Dec 8: "combine your family" link from the email
+  if (q || mg) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   var start = (AS ? AS.code : q || get(KEY)).toUpperCase();
-  call({ action: 'config' }).then(function (r) { if (!r.error) S.cfg = r; if (start) loadFamily(start); else render(); });
+  call({ action: 'config' }).then(function (r) {
+    if (!r.error) S.cfg = r;
+    if (mg && !AS) return call({ action: 'mergeConfirm', token: mg }).then(function (m) { flash(m.error ? 'err' : 'ok', m.error || m.msg); if (m.code) return loadFamily(m.code); if (start) return loadFamily(start); render(); });
+    if (start) loadFamily(start); else render();
+  });
 })();
