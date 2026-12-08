@@ -174,9 +174,9 @@
       '<label for="hatnote">Anything they should know? (optional)</label><input id="hatnote" maxlength="300" placeholder="e.g. I did this last year">' +
       '<div class="row" style="margin-top:8px">' + s.hatFor.map(function (pid) { return '<button class="sm" data-act="hatadd" data-id="' + esc(s.id) + '" data-pid="' + esc(pid) + '">' + esc(nameOf(pid)) + '</button>'; }).join('') +
       '<button class="sm ghost" data-act="hatpick" data-id="">Never mind</button></div></div>';
-    if (s.who === 'Assigned') full = true;
+    if (s.who === 'Assigned') full = !(S.fam.hatOpen && s.hatFor && s.hatFor.length);
     return '<div class="st' + (full ? ' full' : '') + '"><div><div class="nm">' + esc(s.station) + '</div>' + (s.desc ? '<div class="desc">' + esc(s.desc) + '</div>' : '') + '<div class="meta">' +
-      (s.who === 'Assigned' ? 'Filled by the coordinators' : full ? '<span class="open zero">Full</span>' : '<span class="open">' + s.open + ' of ' + s.spots + ' open</span>') +
+      (s.who === 'Assigned' ? (S.fam.hatOpen && s.hatFor && s.hatFor.length ? 'Filled by the coordinators. Think you\'re a fit? Ask to fill this role.' : 'Filled by the coordinators') : full ? '<span class="open zero">Full</span>' : '<span class="open">' + s.open + ' of ' + s.spots + ' open</span>') +
       (s.counts !== 1 ? ' · counts as ' + s.counts : '') + (s.notes ? ' · ' + esc(s.notes) : '') + '</div>' +
       (yours ? '<div class="yours">You: ' + esc(yours) + '</div>' : '') + (s.hatIn && s.hatIn.length ? '<div class="yours">Name in: ' + esc(s.hatIn.map(function (h) { return nameOf(h.person); }).join(', ')) + ' · pending</div>' : '') + (s.names && s.names.length ? '<div class="names">' + esc(s.names.join(', ')) + '</div>' : '') + '</div>' + btn + '</div>' + picker;
   }
@@ -234,8 +234,10 @@
         var key = S.day.date + '|' + b.start, open = S.open[key] || S.picking && sts.some(function (x) { return x.id === S.picking; });
         var free = sts.reduce(function (n, x) { return n + (x.who === 'Assigned' ? 0 : x.open); }, 0);
         var mineHere = sts.some(function (x) { return x.yours.length; });
+        var allAssigned = sts.every(function (x) { return x.who === 'Assigned'; });
+        var invite = !free && S.fam.hatOpen && sts.some(function (x) { return x.hatFor && x.hatFor.length; });
         return '<details class="card block" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary><span class="bl">' + esc(b.label) + '</span>' +
-          '<span class="bs">' + (mineHere ? '<span class="pill done">You\'re on</span> ' : '') + '<span class="open' + (free ? '' : ' zero') + '">' + (free ? free + ' open' : 'Full') + '</span></span></summary>' +
+          '<span class="bs">' + (mineHere ? '<span class="pill done">You\'re on</span> ' : '') + '<span class="open' + (free || invite ? '' : ' zero') + '">' + (free ? free + ' open' : invite ? 'Ask to fill this role' : allAssigned ? 'Coordinators fill' : 'Full') + '</span></span></summary>' +
           sts.map(station).join('') + '</details>';
       }).join('');
       if (!shown) html += '<div class="card"><p class="muted">Nothing matches your filter this day. <button class="link" data-act="fclear">Show everything</button></p></div>';
