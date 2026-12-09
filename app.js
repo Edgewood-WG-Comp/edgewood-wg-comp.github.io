@@ -127,7 +127,7 @@
 
   function statusCard() {
     var st = S.fam.status;
-    if (!st.decided) return '<div class="card"><h2>Your family</h2><p class="muted">How many shifts each family and student owes will be posted soon. You can sign up now.</p></div>';
+    if (!st.decided) return '<div class="card"><h2>Your family</h2><p class="muted">The number of shifts required of each family and student will be posted soon. You can sign up now.</p></div>';
     return '<div class="card"><h2>What your family owes</h2>' + st.lines.map(function (l) {
       var pill = l.needSignup <= 0 ? '<span class="pill done">Signed up ✓</span>' : '<span class="pill need">' + l.needSignup + ' more</span>';
       return '<div class="status-line"><div><div class="who">' + esc(l.who) + '</div><div class="whosub">' + (l.group ? esc(l.group) + ' · ' : '') + 'owes ' + l.owed + ' · signed up ' + l.signed + (l.worked ? ' · worked ' + l.worked : '') + '</div></div>' + pill + '</div>';
