@@ -90,7 +90,10 @@
         try { var pre = (window.SOS && window.SOS.ENV === 'LIVE') ? '' : 'sbx_', at = localStorage.getItem(pre + 'sosAdminTok') || sessionStorage.getItem(pre + 'sosAdminTok') || '';
           var jb = JSON.parse(body); if (jb.action !== 'config' && at) { jb.actingAdmin = at; body = JSON.stringify(jb); opt = Object.assign({}, opt, { body: body }); arguments[1] = opt; } } catch (e) {}
       }
-      var quiet = /"action":"(board|ping)"/.test(body);   // the board's 15-second refresh: no pill
+      var quiet = /"action":"(board|ping)"|"_bg":1/.test(body);   // the board's 15-second refresh and quiet re-checks: no pill
+      // Dec 2026 (from the Hub): a read that hangs is given up after 45 s and tried again, so a dead request can't spin forever.
+      // Changes are never cut off (the server may still be saving it; a second try could do it twice).
+      var act = (body.match(/"action":"(\w+)"/) || [])[1] || '', read = /^(config|ping|family|day|board|lead|admin(Who|Day|Family|Short|Flags|Hat|Shirts|Bg|Setup|Access|Units|Search|ActAs))$/.test(act);
       var self = this, args = arguments, tries = 0;
       if (!quiet) { pending++; if (!timer) timer = setTimeout(function () { timer = null; if (pending) show(); }, 350); }
       function done() { if (quiet) return; pending = Math.max(0, pending - 1); if (!pending) { clearTimeout(timer); timer = null; hide(); } }
@@ -101,13 +104,16 @@
       }
       function ok(text) { return new Response(text, { status: 200, headers: { 'Content-Type': 'application/json' } }); }
       function attempt() {
+        var ac = read && typeof AbortController !== 'undefined' ? new AbortController() : null, tmo = 0;
+        if (ac) { args[1] = Object.assign({}, args[1] || {}, { signal: ac.signal }); tmo = setTimeout(function () { try { ac.abort(); } catch (e) {} }, 45000); }
         return f0.apply(self, args).then(function (r) {
           return r.text().then(function (text) {
+            clearTimeout(tmo);
             var j = null; try { j = JSON.parse(text); } catch (e) {}
             if (j && !j.busy) return ok(text);
             return again() || ok(JSON.stringify({ error: 'Still really busy. Give it a minute and try again.' }));
           });
-        }, function () { return again() || ok(JSON.stringify({ error: 'Can\'t reach SOS Crew right now. Check your connection and try again.' })); });
+        }).catch(function () { clearTimeout(tmo); return again() || ok(JSON.stringify({ error: 'Can\'t reach SOS Crew right now. Check your connection and try again.' })); });
       }
       return attempt().then(function (r) { done(); return r; }, function (e) { done(); throw e; });
     };
