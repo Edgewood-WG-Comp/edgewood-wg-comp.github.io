@@ -47,6 +47,12 @@ footer a{color:var(--brand2)}
 .mappill{display:flex;align-items:center;gap:8px;width:max-content;margin:0 auto 14px;padding:9px 20px 9px 14px;border-radius:99px;background:var(--card);border:2px solid var(--brand2);color:var(--ink)!important;text-decoration:none;font-weight:700;font-size:15px;box-shadow:0 1px 3px rgba(17,17,19,.08);transition:transform .15s,box-shadow .15s,background .15s}
 .mappill:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(200,16,46,.22)}
 .mappill:active{transform:translateY(0)}
+.startlink{display:flex;align-items:center;gap:12px;margin:12px 14px;padding:12px 16px;border-radius:var(--r);background:var(--card);border:2px solid var(--brand2);color:var(--ink)!important;text-decoration:none;box-shadow:0 1px 3px rgba(17,17,19,.08);transition:transform .15s,box-shadow .15s}
+.startlink:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(200,16,46,.22)}
+.startplay{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--brand2)}
+.startplay svg{width:20px;height:20px;fill:#fff;margin-left:2px}
+.starttxt{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--sub);line-height:1.35}
+.starttxt b{font-size:16px;color:var(--ink)}
 .mapico{width:22px;height:22px;flex:none;fill:var(--brand2)}
 .sandbox{background:#F97316;color:#fff;text-align:center;font:700 12px system-ui;letter-spacing:.1em;padding:4px}
 details summary{cursor:pointer;font-weight:600;color:var(--brand)}
