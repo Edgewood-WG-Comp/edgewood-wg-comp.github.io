@@ -21,11 +21,18 @@
   }
   function nameOf(pid) { var p = (S.fam.people || []).filter(function (x) { return x.id === pid; })[0]; return p ? p.first : pid; }
 
+  /* A change (sign up, cancel, add someone…) asks the server to send the refreshed page back with its answer, so the
+   * page updates in one trip instead of three (Dec 2026, from the Hub's lag fixes). refresh() uses it. */
+  var CHANGES = /^(claim|cancel|extra|extraCancel|addMember|setShirt|hatAdd|hatWithdraw)$/;
   function call(d) {
     if (!API) return Promise.resolve({ error: 'This site is not connected yet.' });
+    var chg = CHANGES.test(d.action) && S.code;
+    if (chg) { d.refresh = 1; d.pageDate = S.date || ''; S.pre = null; }
     return fetch(API, { method: 'POST', body: JSON.stringify(d) }).then(function (r) { return r.json(); })
+      .then(function (r) { if (chg && r && r.page) { S.pre = r.page; delete r.page; } return r; })
       .catch(function () { return { error: 'Could not reach the server. Check your connection and try again.' }; });
   }
+  function takePage(r) { S.fam = r; if (r.day) { S.day = r.day; S.date = r.day.date; } }
 
   // ---------- screens
   function header(sub) {
@@ -250,23 +257,26 @@
   function flash(kind, text) { S.msg = { kind: kind, text: text }; }
   function loadFamily(code) {
     S.busy = true;
-    return call({ action: 'family', code: code }).then(function (r) {
+    return call({ action: 'family', code: code, withDay: 1, date: S.date || '' }).then(function (r) {
       if (r.error) { if (r.badCode) { put(KEY, ''); S.code = ''; } flash('err', r.error); S.fam = null; return; }
-      S.code = code; put(KEY, code); S.fam = r;
+      S.code = code; put(KEY, code); takePage(r);
       // contest day: volunteers with a station go straight to their screen (once a session, so Back returns here)
       if (r.units && r.units.track && r.units.today && !(function () { try { return sessionStorage.getItem('sosLaunched'); } catch (x) { return '1'; } })()) { try { sessionStorage.setItem('sosLaunched', '1'); } catch (x) {} location.href = 'track.html'; return; }
-      return loadDay(S.date);
+      if (!r.day) return loadDay(S.date);   // a server from before Dec 2026 doesn't send the day with the family
     }).then(function () { S.busy = false; render(); });
   }
   function loadDay(date) {
+    S.pre = null;
     return call({ action: 'day', code: S.code, date: date || '' }).then(function (r) {
       if (r.error) { flash('err', r.error); return; }
       S.day = r; S.date = r.date;
     });
   }
   function refresh(okText) {
-    return call({ action: 'family', code: S.code }).then(function (r) { if (!r.error) S.fam = r; return loadDay(S.date); })
-      .then(function () { if (okText) flash('ok', okText); render(); });
+    var done = function () { if (okText) flash('ok', okText); render(); };
+    if (S.pre) { var p = S.pre; S.pre = null; takePage(p); done(); return Promise.resolve(); }   // the change already brought the page back
+    return call({ action: 'family', code: S.code, withDay: 1, date: S.date || '' }).then(function (r) { if (!r.error) takePage(r); if (!r.error && !r.day) return loadDay(S.date); })
+      .then(done);
   }
   function render() { S.code && S.fam ? renderFamily() : renderSignIn(); }
 
@@ -348,9 +358,14 @@
   var mg = (location.search.match(/[?&]merge=([A-Za-z0-9]+)/) || [])[1];   // Dec 8: "combine your family" link from the email
   if (q || mg) { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
   var start = (AS ? AS.code : q || get(KEY)).toUpperCase();
-  call({ action: 'config' }).then(function (r) {
-    if (!r.error) S.cfg = r;
-    if (mg && !AS) return call({ action: 'mergeConfirm', token: mg }).then(function (m) { flash(m.error ? 'err' : 'ok', m.error || m.msg); if (m.code) return loadFamily(m.code); if (start) return loadFamily(start); render(); });
-    if (start) loadFamily(start); else render();
-  });
+  if (mg && !AS) {
+    // a combine link: confirm it first, then open the family it lands on
+    call({ action: 'config' }).then(function (r) {
+      if (!r.error) S.cfg = r;
+      return call({ action: 'mergeConfirm', token: mg }).then(function (m) { flash(m.error ? 'err' : 'ok', m.error || m.msg); if (m.code) return loadFamily(m.code); if (start) return loadFamily(start); render(); });
+    });
+  }
+  // a remembered code: ask for the settings and the family page at the same time (the page carries its own settings)
+  else if (start) { call({ action: 'config' }).then(function (r) { if (!r.error) S.cfg = r; if (!S.fam && !S.busy) render(); }); loadFamily(start); }
+  else call({ action: 'config' }).then(function (r) { if (!r.error) S.cfg = r; render(); });
 })();

@@ -20,11 +20,27 @@
   function call(d) {
     if (!API) return Promise.resolve({ error: 'This site is not connected yet.' });
     d.idToken = S.token;
+    if (!READS.test(d.action)) KEPT = {};   // a change: kept screens may be out of date
     return fetch(API, { method: 'POST', body: JSON.stringify(d) }).then(function (r) { return r.json(); })
       .catch(function () { return { error: 'Could not reach the server. Try again.' }; })
       .then(function (r) { if (r && r.signIn) { if (S.token && !tokExpired(S.token)) putS('sosAutoNo', '1'); S.token = ''; putL(TOK, ''); S.who = null; S.msg = { kind: 'err', text: 'Please sign in again (Google sign-ins last about an hour).' }; } return r; });
   }
   function flash(kind, text) { S.msg = { kind: kind, text: text }; }
+  /* Dec 2026 (from the Hub's lag fixes): admin screens are kept for 2 minutes, so going back to one is instant. A kept screen
+   * shows at once and is checked with the server quietly behind it (redrawn only if something changed); any change clears them. */
+  var READS = /^(config|adminWho|adminDay|adminFamily|adminShort|adminFlags|adminHat|adminShirts|adminBg|adminSetup|adminAccess|adminUnits|adminSearch|adminActAs|adminShortCsv|adminShirtsCsv)$/, KEPT = {};
+  function view(d, apply) {
+    var k = JSON.stringify(d), hit = KEPT[k], fresh = hit && Date.now() - hit.t < 120000;
+    if (fresh) { apply(JSON.parse(hit.s)); render(); d._bg = 1; }   // _bg: no spinner for the quiet check
+    return call(d).then(function (r) {
+      if (r.error) { if (!fresh) { flash('err', r.error); render(); } return; }
+      var str = JSON.stringify(r); if (fresh && str === hit.s) { hit.t = Date.now(); return; }
+      KEPT[k] = { t: Date.now(), s: str };
+      apply(r);
+      var f = document.activeElement; if (fresh && f && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName) && app.contains(f)) return;   // don't redraw under someone typing
+      render();
+    });
+  }
 
   // ---------- frame
   function header() {
@@ -180,8 +196,8 @@
       '<div class="card"><h2>No size yet · ' + need.length + '</h2>' + (need.length ? need.map(line).join('') : '<p class="muted">Everyone has a size. 🎉</p>') + '</div>' +
       '<div class="card"><details><summary>Everyone with a size · ' + have.length + '</summary>' + have.map(line).join('') + '</details></div>';
   }
-  function loadShirts() { return call({ action: 'adminShirts' }).then(function (r) { if (r.error) flash('err', r.error); else S.shirts = r; render(); }); }
-  function loadChecks() { return call({ action: 'adminBg' }).then(function (r) { if (r.error) flash('err', r.error); else S.bg = r; render(); }); }
+  function loadShirts() { return view({ action: 'adminShirts' }, function (r) { S.shirts = r; }); }
+  function loadChecks() { return view({ action: 'adminBg' }, function (r) { S.bg = r; }); }
   // ---------- who's short
   function renderShort() {
     var r = S.short, html = '<div class="card"><h2>Who\'s short</h2><div class="row" style="flex-wrap:wrap"><button class="chip' + (S.which === 'signup' ? ' on' : '') + '" style="flex:none" data-act="which" data-w="signup">Not signed up enough</button><button class="chip' + (S.which === 'worked' ? ' on' : '') + '" style="flex:none" data-act="which" data-w="worked">Didn\'t work enough (after the event)</button><button class="sm ghost" style="flex:none" data-act="csv">Download CSV</button></div>';
@@ -217,7 +233,7 @@
           }).join('') + (pend && !ro ? '<div class="w" style="margin-top:8px"><button class="sm ghost" data-act="hatclose" data-id="' + esc(x.shiftId) + '">Close: tell the rest they weren\'t picked</button></div>' : '') + '</div>';
       }).join('') : '<div class="card"><p class="muted">No names in yet.</p></div>');
   }
-  function loadHat() { return call({ action: 'adminHat' }).then(function (r) { if (r.error) flash('err', r.error); else S.hat = r; render(); }); }
+  function loadHat() { return view({ action: 'adminHat' }, function (r) { S.hat = r; }); }
   function renderReview() {
     var f = S.flags; if (!f) return '<div class="card">' + spin() + '</div>';
     return '<div class="card"><h2>Families to review · ' + f.families.length + '</h2><p class="muted">Self-registered families, and possible duplicates (MERGE? or a student already on another family) first. Open one to combine it with the family on file.</p>' +
@@ -283,7 +299,7 @@
       '<label>Email (for their link and Google sign-in)</label><input class="l-e" type="email" value="' + esc(l.email) + '">' +
       '<div class="row" style="margin-top:8px"><button class="sm" data-act="leadsave" data-row="' + esc(l.row) + '">Save</button><button class="sm ghost" data-act="leadcancel">Cancel</button></div></div>';
   }
-  function loadSetup() { return call({ action: 'adminSetup' }).then(function (r) { if (r.error) flash('err', r.error); else { S.setup = r; if (S.sdate && !r.days.some(function (d) { return d.date === S.sdate; }) && !S.keepDay) S.sdate = ''; } render(); }); }
+  function loadSetup() { return view({ action: 'adminSetup' }, function (r) { S.setup = r; if (S.sdate && !r.days.some(function (d) { return d.date === S.sdate; }) && !S.keepDay) S.sdate = ''; }); }
 
   // ---------- access (super admins): who is an admin/spotter, and the role list
   function renderAccess() {
@@ -314,7 +330,7 @@
       a.people.map(person).join('') + (S.aedit === 'new' ? person(null) : '<div style="margin-top:10px" class="w"><button class="sm ghost" data-act="aedit" data-row="new">+ Add someone</button></div>') + '</div>' +
       '<div class="card"><h2>Roles</h2>' + a.roles.map(role).join('') + (S.redit === 'new' ? role(null) : '<div style="margin-top:10px" class="w"><button class="sm ghost" data-act="redit" data-row="new">+ Add a role</button></div>') + '</div>';
   }
-  function loadAccess() { return call({ action: 'adminAccess' }).then(function (r) { if (r.error) flash('err', r.error); else S.access = r; render(); }); }
+  function loadAccess() { return view({ action: 'adminAccess' }, function (r) { S.access = r; }); }
 
   // ---------- units (contest-day tracking)
   function renderUnits() {
@@ -343,7 +359,7 @@
       }).join('') + (S.uedit === 'new' ? form(null) : '<div class="w" style="margin-top:10px"><button class="sm ghost" data-act="uedit" data-id="new">+ Add a unit</button></div>') + '</div>' +
       '<div class="card"><h2>Steps</h2><p class="muted">Rename or add steps on the sheet\'s Steps tab.</p>' + ['Director', 'Guard', 'Equipment', 'Props', 'Together'].filter(function (t) { return u.steps.some(function (s) { return s.track === t; }); }).map(function (t) { return '<div class="whosub"><b>' + t + ':</b> ' + esc(u.steps.filter(function (s) { return s.track === t; }).map(function (s) { return s.name; }).join(' → ')) + '</div>'; }).join('') + '</div>';
   }
-  function loadUnits() { return call({ action: 'adminUnits' }).then(function (r) { if (r.error) flash('err', r.error); else S.units = r; render(); }); }
+  function loadUnits() { return view({ action: 'adminUnits' }, function (r) { S.units = r; }); }
   // trackers (in Access, super admins)
   function trackersCard() {
     var u = S.units; if (!u) return '<div class="card"><h2>Unit trackers</h2>' + spin() + '</div>';
@@ -375,10 +391,10 @@
 
   // ---------- loading
   function spin() { return window.sosSpin ? sosSpin() : '<p class="muted">Loading…</p>'; }
-  function loadDay(date) { return call({ action: 'adminDay', date: date || S.date || '' }).then(function (r) { if (r.error) flash('err', r.error); else { S.day = r; S.date = r.date; } render(); }); }
-  function loadFam(fid) { return call({ action: 'adminFamily', familyId: fid }).then(function (r) { if (r.error) flash('err', r.error); else S.fam = r; S.view = 'fam'; render(); }); }
-  function loadShort() { S.short = null; render(); return call({ action: 'adminShort', which: S.which }).then(function (r) { if (r.error) flash('err', r.error); else S.short = r; render(); }); }
-  function loadFlags() { S.flags = null; render(); return call({ action: 'adminFlags' }).then(function (r) { if (r.error) flash('err', r.error); else S.flags = r; render(); }); }
+  function loadDay(date) { return view({ action: 'adminDay', date: date || S.date || '' }, function (r) { S.day = r; S.date = r.date; }); }
+  function loadFam(fid) { return view({ action: 'adminFamily', familyId: fid }, function (r) { S.fam = r; S.view = 'fam'; }); }
+  function loadShort() { S.short = null; render(); return view({ action: 'adminShort', which: S.which }, function (r) { S.short = r; }); }
+  function loadFlags() { S.flags = null; render(); return view({ action: 'adminFlags' }, function (r) { S.flags = r; }); }
   function refresh() { return S.view === 'fam' && S.fam ? loadFam(S.fam.family.id) : loadDay(); }
   // Nov 21 (Nick): one place that opens a screen and loads only what that screen needs (nav pills and direct links both use it)
   var VIEWS = ['grid', 'setup', 'units', 'fam', 'short', 'hat', 'checks', 'shirts', 'review', 'actas', 'access'];
@@ -536,5 +552,6 @@
   });
 
   S.token = getL(TOK) || getS(TOK); if (S.token && tokExpired(S.token)) { S.token = ''; putL(TOK, ''); }   // an old sign-in: go straight to (automatic) sign-in S.spot = getS('sosSpotMode') !== '0';   // admins start in Spotter mode; tapping the pill turns it off for this tab
-  call({ action: 'config' }).then(function (r) { if (!r.error) S.cfg = r; if (S.token) start(); else render(); });
+  if (S.token) { call({ action: 'config' }).then(function (r) { if (!r.error) S.cfg = r; if (!S.who && !S.token) render(); }); start(); }   // signed in: settings and the admin check at the same time
+  else call({ action: 'config' }).then(function (r) { if (!r.error) S.cfg = r; render(); });
 })();
