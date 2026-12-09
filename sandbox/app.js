@@ -47,11 +47,16 @@
       '<span class="legal">© 2026 NE Prints &amp; Design, LLC. All rights reserved.</span></footer>';
   }
   function banner() { return S.msg ? '<div class="banner ' + S.msg.kind + '">' + esc(S.msg.text) + '</div>' : ''; }
+  // "Getting started" video link on the sign-in and family set-up screens (new tab keeps a half-filled form)
+  function startLink() {
+    return '<a class="startlink" href="help/getting-started/sign-in/" target="_blank" rel="noopener"><span class="startplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>' +
+      '<span class="starttxt"><b>Getting started</b><span>New here? Watch the short video (1:25) on signing in and setting up your family.</span></span></a>';
+  }
 
   function renderSignIn() {
     if (S.reg) return renderRegister();
     var gid = (S.cfg && S.cfg.googleClientId) || C.GOOGLE_CLIENT_ID;
-    app.innerHTML = header('Sign in to pick your shifts') + banner() +
+    app.innerHTML = header('Sign in to pick your shifts') + banner() + startLink() +
       (S.choose ? '<div class="card"><h2>Which family?</h2>' + S.choose.map(function (c) { return '<button class="ghost" style="width:100%;margin-top:8px" data-act="usecode" data-code="' + esc(c.code) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="card"><h2>Sign in</h2>' +
       (gid ? '<div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div><div class="or">or</div>' : '') +
@@ -74,7 +79,7 @@
         '<label>Student\'s own email, if they want to sign in (optional; not a school email)</label><input class="ke" type="email" value="' + esc(k.email || '') + '">' +
         (sizes().length ? '<label>Shirt size</label><select class="ks">' + shirtOpts(k.shirt) + '</select>' : '') + (i ? '<button class="link" data-act="kidrm" data-i="' + i + '">Remove</button>' : '') + '</div>';
     };
-    app.innerHTML = header('Set up your family') + banner() +
+    app.innerHTML = header('Set up your family') + banner() + startLink() +
       '<div class="card"><h2>You</h2>' +
       '<label for="rtype">I am a</label><select id="rtype">' + [['Parent', 'Parent'], ['Student', 'Current student'], ['Adult', 'Other adult (grandparent, alum, friend)']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === (r.type || 'Parent') ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
       (r.type === 'Adult' ? '<div class="whosub">Helping a student\'s family? Ask them to add you from their family page instead, so your shifts count for them.</div>' : '') +
