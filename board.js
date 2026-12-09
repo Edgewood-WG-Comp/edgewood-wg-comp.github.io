@@ -370,7 +370,7 @@
       S.offline = false; S.skew = r.now - Date.now(); S.b = r; if (S.msg && S.msg.kind !== 'ok' && S.msg.kind !== 'warn') S.msg = null;
       if (!PUB) getQ().forEach(applyOpt);   // taps not sent yet still show
       if (S.track) put(P + 'sosTrack', S.track); if (S.ucode) put(P + 'sosUnitCode', S.ucode);
-      if (MODE === 'track' && location.hash) { var h = location.hash.slice(1).split(':'); if (h[1]) { S.screen = h[0]; S.unit = h[1]; } else S.unit = h[0]; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+      if (MODE === 'track' && location.hash) { var h = location.hash.slice(1).split(':'); if (h[1]) { S.screen = h[0]; S.unit = h[1]; } else S.unit = h[0]; try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} }
       if (!S.ask) render();
       if (getQ().length) flush();
       if (!timer) timer = setInterval(function () { if (!document.hidden && !S.ask && !document.querySelector('select:focus')) load(); }, (r.refresh || 20) * 1000);
@@ -406,6 +406,8 @@
     else if (act === 'out') { put(P + 'sosTrack', ''); put(P + 'sosUnitCode', ''); put(P + 'sosAdminTok', '', true); S.track = S.ucode = S.token = S.fam = S.lead = ''; S.b = null; render(); }
   });
 
+  // phone swipe-back / browser Back = the dialog's Cancel, else "← All guards"
+  if (window.sosBack) sosBack(['[data-act="askcancel"]', '[data-act="g-back"]']);
   if (PUB) { call({ action: 'config' }).then(function (r) { if (!r.error) S.cfg = r; load(); }); return; }
   var q = location.search;
   S.track = ((q.match(/[?&]t=([A-Za-z0-9]+)/) || [])[1] || get(P + 'sosTrack')).toUpperCase();
@@ -415,6 +417,6 @@
   var AS = window.sosActAs ? sosActAs(['fam', 'guide', 'track', 'unit', 'lead']) : null;   // admin acting as someone: this tab only, not as the admin
   if (AS) { S.track = AS.kind === 'track' ? AS.code : ''; S.ucode = AS.kind === 'unit' ? AS.code : ''; S.token = ''; S.fam = AS.kind === 'guide' || AS.kind === 'fam' ? AS.code : ''; S.lead = AS.kind === 'lead' ? AS.code : '';
     var put0 = put; put = function (k, v, ss) { if (/sos(Track|UnitCode|AdminTok)$/.test(k)) return; put0(k, v, ss); }; }
-  if (/[?&](t|unit)=/.test(q)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+  if (/[?&](t|unit)=/.test(q)) { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {} }
   call({ action: 'config' }).then(function (r) { if (!r.error) S.cfg = r; if (S.track || S.ucode || S.token || S.fam || S.lead) load(); else render(); });
 })();

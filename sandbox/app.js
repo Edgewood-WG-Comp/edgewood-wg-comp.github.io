@@ -339,11 +339,14 @@
     }
   });
 
+  // phone swipe-back / browser Back = the Back / Never mind button that's showing
+  if (window.sosBack) sosBack(['[data-act="regcancel"]', '[data-act="pick"][data-id=""]', '[data-act="hatpick"][data-id=""]']);
+
   // ---------- start: ?code= link from email, else the remembered code
   try { var v = JSON.parse(get('sosView') || '{}'); S.filter = v.filter || {}; S.onlyOpen = !!v.onlyOpen; } catch (e) {}
   var q = (location.search.match(/[?&]code=([A-Za-z0-9]+)/) || [])[1];
   var mg = (location.search.match(/[?&]merge=([A-Za-z0-9]+)/) || [])[1];   // Dec 8: "combine your family" link from the email
-  if (q || mg) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  if (q || mg) { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
   var start = (AS ? AS.code : q || get(KEY)).toUpperCase();
   call({ action: 'config' }).then(function (r) {
     if (!r.error) S.cfg = r;
