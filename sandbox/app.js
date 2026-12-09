@@ -76,30 +76,33 @@
     };
     app.innerHTML = header('Set up your family') + banner() +
       '<div class="card"><h2>You</h2>' +
+      '<label for="rtype">I am a</label><select id="rtype">' + [['Parent', 'Parent'], ['Student', 'Current student'], ['Adult', 'Other adult (grandparent, alum, friend)']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === (r.type || 'Parent') ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+      (r.type === 'Adult' ? '<div class="whosub">Helping a student\'s family? Ask them to add you from their family page instead, so your shifts count for them.</div>' : '') +
+      (r.isStudent ? '<div class="whosub">Use a personal email: school email addresses can\'t get our sign-in links.</div><label for="rg">Your group</label><select id="rg">' + groupOpts(r.group) + '</select>' : '') +
       '<label for="rem">Email</label><input id="rem" type="email" value="' + esc(r.email) + '"' + (r.verified ? ' disabled' : '') + '>' +
       (r.verified ? '<div class="muted">Verified with Google</div>' : '') +
       '<div class="row"><div><label for="rf">First name</label><input id="rf" value="' + esc(r.first || '') + '" autocomplete="given-name"></div><div><label for="rl">Last name</label><input id="rl" value="' + esc(r.last || '') + '" autocomplete="family-name"></div></div>' +
       '<label for="rp">Cell phone (for texts)</label><input id="rp" type="tel" autocomplete="tel" value="' + esc(r.phone || '') + '">' +
       (sizes().length ? '<label for="rsz">Your shirt size</label><select id="rsz">' + shirtOpts(r.shirt) + '</select><div class="whosub">Every volunteer gets an event shirt. You can change sizes later on your family page.</div>' : '') +
-      '<label class="tog"><input type="checkbox" id="rstu"' + (r.isStudent ? ' checked' : '') + '> I am a current student</label>' +
-      (r.isStudent ? '<div class="whosub">Use a personal email: school email addresses can\'t get our sign-in links.</div><label for="rg">Your group</label><select id="rg">' + groupOpts(r.group) + '</select>' : '') + '</div>' +
-      '<div class="card"><h2>' + (r.isStudent ? 'Brothers or sisters in the program (optional)' : 'Your students') + '</h2><p class="muted">Everyone in JH Band, HS Band, Winter Guard or Winter Percussion.</p>' + r.kids.map(kid).join('<hr>') +
+      '</div>' +
+      (r.type === 'Adult' ? '' : '<div class="card"><h2>' + (r.isStudent ? 'Brothers or sisters in the program (optional)' : 'Your students') + '</h2><p class="muted">Everyone in JH Band, HS Band, Winter Guard or Winter Percussion.</p>' + r.kids.map(kid).join('<hr>') +
       '<div style="margin-top:12px"><button class="ghost sm" data-act="kidadd">+ Another student</button></div></div>' +
       '<div class="card"><details' + (r.p2open ? ' open' : '') + '><summary>' + (r.isStudent ? 'Add a parent (optional)' : 'Add a second parent (optional)') + '</summary>' +
       '<div class="row"><div><label for="p2f">First name</label><input id="p2f" value="' + esc(r.p2first || '') + '"></div><div><label for="p2l">Last name</label><input id="p2l" value="' + esc(r.p2last || '') + '"></div></div>' +
       '<label for="p2e">Email (they can sign in too)</label><input id="p2e" type="email" value="' + esc(r.p2email || '') + '">' +
       '<label for="p2p">Cell phone (for texts)</label><input id="p2p" type="tel" value="' + esc(r.p2phone || '') + '">' +
-      (sizes().length ? '<label for="p2s">Shirt size (they can pick it later)</label><select id="p2s">' + shirtOpts(r.p2shirt) + '</select>' : '') + '</details></div>' +
-      '<div class="card"><button data-act="register" style="width:100%">Create my family</button>' +
+      (sizes().length ? '<label for="p2s">Shirt size (they can pick it later)</label><select id="p2s">' + shirtOpts(r.p2shirt) + '</select>' : '') + '</details></div>') +
+      '<div class="card"><button data-act="register" style="width:100%">' + (r.type === 'Adult' ? 'Sign me up' : 'Create my family') + '</button>' +
       '<div style="text-align:center;margin-top:10px"><button class="link" data-act="regcancel">Back</button></div></div>' + footer();
   }
   function readRegister() {
     var r = S.reg, v = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
     if (!r.verified) r.email = v('rem');
-    r.first = v('rf'); r.last = v('rl'); r.phone = v('rp'); r.p2first = v('p2f'); r.p2last = v('p2l'); r.p2email = v('p2e'); r.p2phone = v('p2p'); r.shirt = v('rsz'); r.p2shirt = v('p2s'); var su = document.getElementById('rstu'); r.isStudent = !!(su && su.checked); r.group = v('rg') || r.group;
+    r.first = v('rf'); r.last = v('rl'); r.phone = v('rp'); r.p2first = v('p2f'); r.p2last = v('p2l'); r.p2email = v('p2e'); r.p2phone = v('p2p'); r.shirt = v('rsz'); r.p2shirt = v('p2s'); var ty = document.getElementById('rtype'); if (ty) r.type = ty.value; r.isStudent = r.type === 'Student'; r.group = v('rg') || r.group;
     r.p2open = !!(r.p2first || r.p2email);
-    r.kids = Array.prototype.map.call(document.querySelectorAll('.kid'), function (el) { return { first: el.querySelector('.kf').value.trim(), last: el.querySelector('.kl').value.trim(), group: el.querySelector('.kg').value, phone: el.querySelector('.kp').value.trim(), email: el.querySelector('.ke').value.trim(), shirt: el.querySelector('.ks') ? el.querySelector('.ks').value : '' }; });
+    if (document.querySelector('.kid')) r.kids = Array.prototype.map.call(document.querySelectorAll('.kid'), function (el) { return { first: el.querySelector('.kf').value.trim(), last: el.querySelector('.kl').value.trim(), group: el.querySelector('.kg').value, phone: el.querySelector('.kp').value.trim(), email: el.querySelector('.ke').value.trim(), shirt: el.querySelector('.ks') ? el.querySelector('.ks').value : '' }; });
     if (r.isStudent) r.kids = r.kids.filter(function (k) { return k.first; });
+    if (r.type !== 'Adult' && !r.isStudent && !r.kids.length) r.kids = [{ first: '', last: '', group: '' }];
   }
   var gsiLoading = false;
   function googleButton(gid) {
@@ -300,7 +303,7 @@
   app.addEventListener('change', function (e) {
     if (e.target.classList.contains('shsel') && e.target.value) { var sp = e.target.getAttribute('data-pid'), sz = e.target.value; e.target.disabled = true; S.msg = null;
       call({ action: 'setShirt', code: S.code, personId: sp, size: sz }).then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : nameOf(sp) + ': ' + sz + ' saved.'); }); return; }
-    if (e.target.id === 'rstu') { readRegister(); render(); return; } if (e.target.id === 'fopen') { S.onlyOpen = e.target.checked; saveView(); render(); } });
+    if (e.target.id === 'rtype') { readRegister(); render(); return; } if (e.target.id === 'fopen') { S.onlyOpen = e.target.checked; saveView(); render(); } });
   app.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
     var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
@@ -321,7 +324,7 @@
     else if (act === 'regcancel') { S.reg = null; render(); }
     else if (act === 'register') {
       readRegister(); var r0 = S.reg; lock();
-      call({ action: 'register', email: r0.email, idToken: r0.idToken || '', first: r0.first, last: r0.last, phone: r0.phone, students: r0.kids, isStudent: r0.isStudent, group: r0.group, shirt: r0.shirt, parent2: { first: r0.p2first, last: r0.p2last, email: r0.p2email, phone: r0.p2phone, shirt: r0.p2shirt } })
+      call({ action: 'register', email: r0.email, idToken: r0.idToken || '', first: r0.first, last: r0.last, phone: r0.phone, students: r0.type === 'Adult' ? [] : r0.kids, type: r0.type || 'Parent', isStudent: r0.isStudent, group: r0.group, shirt: r0.shirt, parent2: r0.type === 'Adult' ? {} : { first: r0.p2first, last: r0.p2last, email: r0.p2email, phone: r0.p2phone, shirt: r0.p2shirt } })
         .then(function (r) {
           if (r.error) { flash('err', r.error); return render(); }
           S.reg = null;
