@@ -140,6 +140,8 @@ footer a{color:#ff8091}
 @media(max-width:700px){.bigmenu{grid-template-columns:1fr 1fr}.preorder{flex-direction:column}}
 .pin{width:1.1em;height:1.1em;vertical-align:-.2em}
 .price{font-weight:700;color:var(--redink)}
+.mprice{font:800 30px/1 "Barlow Condensed",sans-serif;color:var(--redink)}.mdesc{font-size:15px}
+.mlist{list-style:none;margin:2px 0 0;padding:0;width:100%;text-align:left}.mlist li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:3px 0}.mlist li:last-child{border:0}.mlist small{display:block;font-size:12px;color:var(--muted,#666)}.mlist i{font-style:normal;font-weight:800;color:var(--redink)}
 .menu{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;align-items:center}
 .menu h3,.menu .menunote{grid-column:1/-1;margin:0}
 .menurow{display:flex;align-items:center;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0}
@@ -310,10 +312,10 @@ table{break-inside:avoid}
  <h2 class="bighead">Concessions</h2>
  <p class="lead">Concessions are next to the gym and open all day. Cash or card (<span class="tbd">card fee TBD</span>). <span class="tbd">Hours TBD</span></p>
  <div class="bigmenu">
-  <div class="mtile canes"><img src="img/raising-canes.png" alt="Raising Cane's Chicken Fingers"><b>Raising Cane's chicken fingers</b><span class="tbd">Items and prices TBD</span></div>
-  <div class="mtile"><span class="emo">🥤</span><b>Drinks</b><span class="tbd">Items and prices TBD</span></div>
-  <div class="mtile"><span class="emo">🍿</span><b>Snacks</b><span class="tbd">Items and prices TBD</span></div>
-  <div class="mtile"><span class="emo">🍪</span><b>Sweets</b><span class="tbd">Items and prices TBD</span></div>
+  <div class="mtile canes"><img src="img/raising-canes.png" alt="Raising Cane's Chicken Fingers"><b>Raising Cane's meal</b><span class="mprice">$10</span><span class="mdesc">3 chicken fingers, toast and Cane's sauce</span></div>
+  <div class="mtile"><span class="emo">🌭</span><b>Hot food</b><ul class="mlist"><li><span>Hot dog meal<small>hot dog, chips, drink</small></span><i>$7</i></li><li><span>Hot dog</span><i>$3</i></li><li><span>Soft pretzel</span><i>$3</i></li><li><span>Nachos</span><i>$3</i></li></ul></div>
+  <div class="mtile"><span class="emo">🍿</span><b>Snacks</b><ul class="mlist"><li><span>Popcorn</span><i>$2</i></li><li><span>Chips</span><i>$2</i></li><li><span>Candy</span><i>$2</i></li></ul></div>
+  <div class="mtile"><span class="emo">🥤</span><b>Drinks</b><ul class="mlist"><li><span>Soda or Gatorade</span><i>$3</i></li><li><span>Water</span><i>$2</i></li></ul></div>
  </div>
  <div class="preorder">
   <div>
