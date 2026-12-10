@@ -50,7 +50,7 @@
   // "Getting started" video link on the sign-in and family set-up screens (new tab keeps a half-filled form)
   function startLink() {
     return '<a class="startlink" href="help/getting-started/sign-in/" target="_blank" rel="noopener"><span class="startplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>' +
-      '<span class="starttxt"><b>Getting started</b><span>New here? Watch the short video (1:25) on signing in and setting up your family.</span></span></a>';
+      '<span class="starttxt"><b>Getting started</b><span>New here? Watch the short video (1:55) on signing in and setting up your family.</span></span></a>';
   }
 
   function renderSignIn() {
