@@ -151,7 +151,9 @@
         '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="sm" style="flex:none" data-act="resend" data-fid="' + esc(f.id) + '">Email sign-in link</button><button class="sm" style="flex:none" data-act="phoneqr" data-fid="' + esc(f.id) + '">Sign in on their phone (QR)</button><a class="cbtn alt" target="_blank" href="' + esc(base + '?code=' + f.code) + '">Open as this family</a></div>' +
         '<h2 style="margin-top:14px">Required shifts</h2>' + S.fam.status.lines.map(function (l) { return '<div class="status-line"><div><div class="who">' + esc(l.who) + '</div><div class="whosub">' + esc((l.group ? l.group + ' · ' : '') + 'required ' + l.owed + ' · signed up ' + l.signed + ' · worked ' + l.worked) + '</div></div>' + (l.needSignup > 0 ? '<span class="pill need">' + l.needSignup + ' more</span>' : '<span class="pill done">✓</span>') + '</div>'; }).join('') +
         '<h2 style="margin-top:14px">People</h2>' + S.fam.people.map(function (p) { return '<div class="status-line"><div><div class="who">' + esc(p.name) + '</div><div class="whosub">' + esc([p.type, p.group, p.phone, p.email, p.source].filter(String).join(' · ')) + '</div></div>' + (S.who.shirtsOn ? shirtCtl({ id: p.id, size: p.shirt }, S.fam.shirtSizes || []) : '') + bgCtl(p) + '</div>'; }).join('') +
-        mergeCard(f) + '<h2 style="margin-top:14px">Shifts</h2>' + (S.fam.mine.length ? S.fam.mine.map(function (m) { var p = dayParts(m.date); return '<div class="status-line"><div><div class="who">' + esc(m.person + ' · ' + m.station) + '</div><div class="whosub">' + esc(p.dow + ' ' + p.md + ', ' + m.label + ' · ' + m.status) + '</div></div>' + (m.status === 'Signed up' ? '<button class="chk ns" data-act="' + (m.extraId ? 'xcancel' : 'cancel') + '" ' + (m.extraId ? 'data-x="' + esc(m.extraId) : 'data-s="' + esc(m.signupId)) + '" data-refam="1">Remove</button>' : '') + '</div>'; }).join('') : '<p class="muted">None yet.</p>') + '</div>';
+        ((S.fam.adults || []).length ? '<h2 style="margin-top:14px">Connection to the program</h2>' + S.fam.adults.map(connLine).join('') : '') +
+        mergeCard(f) + '<h2 style="margin-top:14px">Shifts</h2>' + (S.fam.mine.length ? S.fam.mine.map(function (m) { var p = dayParts(m.date); return '<div class="status-line"><div><div class="who">' + esc(m.person + ' · ' + m.station) + '</div><div class="whosub">' + esc(p.dow + ' ' + p.md + ', ' + m.label + ' · ' + m.status) + '</div></div>' + (m.status === 'Signed up' ? '<button class="chk ns" data-act="' + (m.extraId ? 'xcancel' : 'cancel') + '" ' + (m.extraId ? 'data-x="' + esc(m.extraId) : 'data-s="' + esc(m.signupId)) + '" data-refam="1">Remove</button>' : '') + '</div>'; }).join('') : '<p class="muted">None yet.</p>') +
+        (S.who.canEdit === false || S.spot ? '' : '<details style="margin-top:14px"><summary>Delete this family</summary><p class="muted">For someone who shouldn\'t be here. Removes ' + esc(f.name) + ', everyone on it and their shift signups (the spots open up again). Their details are kept on the Log tab.</p><button class="sm ns" data-act="famdel" data-fid="' + esc(f.id) + '" data-name="' + esc(f.name) + '">Delete ' + esc(f.name) + '</button></details>') + '</div>';
     }
     return html;
   }
@@ -237,8 +239,21 @@
   function loadHat() { return view({ action: 'adminHat' }, function (r) { S.hat = r; }); }
   function renderReview() {
     var f = S.flags; if (!f) return '<div class="card">' + spin() + '</div>';
-    return '<div class="card"><h2>Families to review · ' + f.families.length + '</h2><p class="muted">Self-registered families, and possible duplicates (MERGE? or a student already on another family) first. Open one to combine it with the family on file.</p>' +
-      (f.families.length ? f.families.map(function (x) { return '<div class="status-line"><div><div class="who">' + esc(x.name) + ' · ' + esc(x.id) + '</div><div class="whosub">' + esc(x.people.join(', ')) + '</div><div class="whosub">' + esc(x.emails) + '</div>' + (x.check ? '<div class="whosub" style="color:var(--warn)">' + esc(x.notes) + '</div>' : '') + '</div><button class="chk" data-act="openfam" data-fid="' + esc(x.id) + '">Open</button></div>'; }).join('') : '<p class="muted">Nothing to review.</p>') + '</div>';
+    var ro = S.who.canEdit === false || S.spot, adults = f.families.filter(function (x) { return x.adults && x.adults.length; }), others = f.families.filter(function (x) { return !(x.adults && x.adults.length); });
+    var line = function (x) { return '<div class="status-line"><div><div class="who">' + esc(x.name) + ' · ' + esc(x.id) + '</div><div class="whosub">' + esc(x.people.join(', ')) + '</div><div class="whosub">' + esc(x.emails) + '</div>' + (x.check ? '<div class="whosub" style="color:var(--warn)">' + esc(x.notes) + '</div>' : '') + '</div><button class="chk" data-act="openfam" data-fid="' + esc(x.id) + '">Open</button></div>'; };
+    var aline = function (x) {
+      return '<div class="status-line"><div><div class="who">' + esc(x.name) + ' · ' + esc(x.id) + (x.added ? ' <span class="muted">added ' + esc(x.added) + '</span>' : '') + '</div><div class="whosub">' + esc(x.emails) + '</div>' + x.adults.map(connLine).join('') + '</div>' +
+        '<div class="acts"><button class="chk" data-act="openfam" data-fid="' + esc(x.id) + '">Open</button>' + (ro ? '' : '<button class="chk ns" data-act="famdel" data-fid="' + esc(x.id) + '" data-name="' + esc(x.name) + '">Delete</button>') + '</div></div>';
+    };
+    return '<div class="card"><h2>Adults signing up on their own · ' + adults.length + '</h2><p class="muted">Adults with no student or parent on their family say how they\'re connected to the program. Flagged first: no answer yet, Other, or a student we can\'t find. Delete removes them and frees any shifts they took.</p>' +
+      (adults.length ? adults.map(aline).join('') : '<p class="muted">None yet.</p>') + '</div>' +
+      '<div class="card"><h2>Families to review · ' + others.length + '</h2><p class="muted">Self-registered families, and possible duplicates (MERGE? or a student already on another family) first. Open one to combine it with the family on file.</p>' +
+      (others.length ? others.map(line).join('') : '<p class="muted">Nothing to review.</p>') + '</div>';
+  }
+  // Dec 10: an adult on their own and how they said they're connected (flag in orange)
+  function connLine(a) {
+    return '<div class="whosub"><b>' + esc(a.name) + ':</b> ' + esc(a.connection ? a.connection + (a.detail ? ': ' + a.detail : '') : 'no answer yet') + '</div>' +
+      (a.match ? '<div class="whosub" style="color:var(--ok,#1a7f37)">✓ ' + esc(a.match) + '</div>' : '') + (a.flag ? '<div class="whosub" style="color:var(--warn)">⚠ ' + esc(a.flag) + '</div>' : '');
   }
 
   // ---------- setup: shifts, stations, days, point people
@@ -493,6 +508,12 @@
       if (!confirm('Combine ' + from + ' into ' + keep + '? Everyone and every signup on ' + from + ' moves to ' + keep + '. This can\'t be undone from here.')) return;
       b.disabled = true;
       call({ action: 'adminMerge', keepId: keep, fromId: from }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); loadFam(keep); });
+    }
+    else if (act === 'famdel') {
+      var dn = b.getAttribute('data-name'), dfid = b.getAttribute('data-fid');
+      if (!confirm('Delete ' + dn + ' (' + dfid + ')? Everyone on it and their shift signups are removed. This can\'t be undone from here.')) return;
+      b.disabled = true;
+      call({ action: 'adminFamilyDelete', familyId: dfid }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); if (r.error) return render(); S.fam = null; if (S.view === 'review') return loadFlags(); render(); });
     }
     else if (act === 'resend') { b.disabled = true; call({ action: 'adminSendCode', familyId: b.getAttribute('data-fid') }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); render(); }); }
     else if (act === 'which') { S.which = b.getAttribute('data-w'); loadShort(); }
