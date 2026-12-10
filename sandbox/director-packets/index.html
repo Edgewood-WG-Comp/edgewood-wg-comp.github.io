@@ -317,7 +317,7 @@ table{break-inside:avoid}
   <div class="mtile"><span class="emo">🍿</span><b>Snacks</b><ul class="mlist"><li><span>Popcorn</span><i>$2</i></li><li><span>Chips</span><i>$2</i></li><li><span>Candy</span><i>$2</i></li></ul></div>
   <div class="mtile"><span class="emo">🥤</span><b>Drinks</b><ul class="mlist"><li><span>Soda or Gatorade</span><i>$3</i></li><li><span>Water</span><i>$2</i></li></ul></div>
  </div>
- <div class="preorder">
+ <!--meals--><div class="preorder" data-meals>
   <div>
    <h3>🥪 Feeding your whole guard? Pre-order box lunches!</h3>
    <p class="save">Jimmy John's box lunches: $15 a box</p>
@@ -331,7 +331,7 @@ table{break-inside:avoid}
    <p style="margin:6px 0 0"><b>Order online:</b> <a href="preorder/">edgewood-wg-comp.github.io/director-packets/preorder</a></p>
   </div>
   <a class="poqr" href="preorder/"><img src="img/qr-preorder.svg" alt="QR code for the group meal pre-order form"><span>Scan to pre-order</span></a>
- </div>
+ </div><!--/meals-->
  <p class="menunote" style="margin-top:12px"><span class="nofoodline"><b>No outside food or drink through the main (spectator) entrance.</b> Units, directors and prop crews, who enter through the back entrance, may bring their own.</span></p>
 </div></section>
 
@@ -558,6 +558,7 @@ table{break-inside:avoid}
  <span><a href="../maps/">Event maps</a> · <a href="../">SOS Crew</a> · © 2026 NE Prints &amp; Design, LLC. All rights reserved.</span>
 </div></footer>
 <script>{new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});for(const c of document.querySelectorAll('.stack td')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}</script>
+<script>/* live copy without the meal pre-order box (publish-site.sh strips it; the live PDF is printed with ?nomeals) */if(new URLSearchParams(location.search).has('nomeals'))document.querySelectorAll('[data-meals]').forEach(e=>e.remove())</script>
 <script>{const pg=(document.body.dataset.mapPages||'').split(',');for(const a of document.querySelectorAll('.mref')){const p=pg[a.dataset.map-1];if(p)a.textContent='Map '+a.dataset.map+' (page '+p+')'}for(const e of document.querySelectorAll('.pgref')){const p=pg[e.dataset.map-1];if(p)e.textContent='page '+p}}</script>
 </body>
 </html>
