@@ -42,7 +42,7 @@
   }
   function footer() {
     var c = ((S.fam || S.cfg || {}).contact) || C.CONTACT;
-    return '<footer><a class="mappill" href="maps/"><svg class="mapico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8a7.2 7.2 0 0 0-7.2 7.2c0 5.3 7.2 13.2 7.2 13.2s7.2-7.9 7.2-13.2A7.2 7.2 0 0 0 12 1.8zm0 10a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/></svg><span>Event maps</span></a><a href="help/">Help and how-to videos</a> · Questions? <a href="mailto:' + esc(c) + '">' + esc(c) + '</a>' + (S.code ? ' · <button class="link" data-act="signout">Sign out</button>' : '') +
+    return '<footer><div class="pills"><a class="mappill" href="maps/"><svg class="mapico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8a7.2 7.2 0 0 0-7.2 7.2c0 5.3 7.2 13.2 7.2 13.2s7.2-7.9 7.2-13.2A7.2 7.2 0 0 0 12 1.8zm0 10a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/></svg><span>Event maps</span></a><a class="mappill" href="help/"><svg class="mapico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8a10.2 10.2 0 1 0 0 20.4 10.2 10.2 0 0 0 0-20.4zm.1 16.4a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8zm1.6-6.1c-.8.5-1 .8-1 1.5v.4h-1.9v-.5c0-1.3.4-2 1.5-2.7.8-.5 1.1-.9 1.1-1.5 0-.7-.6-1.2-1.4-1.2-.9 0-1.5.5-1.6 1.4H8.5c.1-2 1.6-3.2 3.6-3.2 2.1 0 3.4 1.1 3.4 2.8 0 1.2-.6 2-1.8 2.7z"/></svg><span>Help</span></a></div>Event questions? <a href="mailto:' + esc(c) + '">' + esc(c) + '</a> · Site help? <a href="mailto:nick.ely@gmail.com">nick.ely@gmail.com</a>' + (S.code ? ' · <button class="link" data-act="signout">Sign out</button>' : '') +
       ' · <button class="link" data-theme-toggle>Theme: ' + (window.sosTheme ? sosTheme.label() : 'Auto') + '</button>' +
       '<span class="legal">© 2026 NE Prints &amp; Design, LLC. All rights reserved.</span></footer>';
   }
