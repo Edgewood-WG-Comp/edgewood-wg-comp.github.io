@@ -382,7 +382,7 @@
       }).join('') + (S.tedit === 'new' ? form(null) : '<div class="w" style="margin-top:10px"><button class="sm ghost" data-act="tedit" data-row="new">+ Add a tracker</button></div>') + '</div>';
   }
 
-  // ---------- Dec 10 (Nick): QR codes a volunteer scans at the table. A family's is a one-time sign-in link (10 minutes);
+  // ---------- Dec 10 (Nick): QR codes a volunteer scans at the table. A family's is their sign-in link (?code=, never expires);
   // the sign-up one is just the site, where someone new registers.
   function qrSvg(text) {
     if (!window.qrcode) return '<p class="muted">QR codes didn\'t load. Reload the page.</p>';
@@ -393,11 +393,10 @@
   }
   function qrBox() {
     var x = S.qr; if (!x) return '';
-    var gone = x.until && Date.now() > x.until;
     return '<div class="askbg qrbg"><div class="askbox qrbox" role="dialog" aria-modal="true"><h3>' + esc(x.title) + '</h3><p>' + esc(x.sub) + '</p>' +
-      (gone ? '<div class="qrgone">This code has expired.</div>' : qrSvg(x.url)) +
-      '<p class="qrnote">' + (x.until ? (gone ? 'Make a new one below.' : 'Scan with the phone\'s camera. Works once, until ' + new Date(x.until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.') : 'Scan with the phone\'s camera, then sign up with an email.') + '</p>' +
-      '<div class="askbtns">' + (x.fid ? '<button class="cbtn" data-act="phoneqr" data-fid="' + esc(x.fid) + '">' + (gone ? 'New code' : 'New code (if it didn\'t work)') + '</button>' : '') + '<button class="link" data-act="qrclose">Done</button></div></div></div>';
+      qrSvg(x.url) +
+      '<p class="qrnote">' + (x.url.indexOf('?code=') > 0 ? 'Scan with the phone\'s camera. It\'s the family\'s own sign-in link, the same one in their email.' : 'Scan with the phone\'s camera, then sign up with an email.') + '</p>' +
+      '<div class="askbtns">' + '<button class="link" data-act="qrclose">Done</button></div></div></div>';
   }
   function render() {
     if (!S.who) return renderSignIn();
@@ -480,13 +479,9 @@
     else if (act === 'openfam') loadFam(b.getAttribute('data-fid'));
     else if (act === 'newqr') { S.qr = { title: 'Sign up for ' + ((S.who && S.who.app) || C.NAME), sub: 'New volunteers: scan to register your family on your phone.', url: location.href.replace(/admin\.html.*$/, '') }; render(); }
     else if (act === 'phoneqr') {
-      var qfid = b.getAttribute('data-fid'); b.disabled = true;
-      call({ action: 'adminQr', familyId: qfid }).then(function (r) {
-        if (r.error) { S.qr = null; flash('err', r.error); return render(); }
-        S.qr = { fid: qfid, title: r.name, sub: 'Scan to sign in on your own phone. No email or code needed.', url: location.href.replace(/admin\.html.*$/, '') + '?qr=' + r.token, until: Date.now() + r.minutes * 60000 };
-        render();
-        clearTimeout(S.qrT); S.qrT = setTimeout(function () { if (S.qr && S.qr.until) render(); }, r.minutes * 60000 + 500);
-      });
+      // Dec 10 (Nick): no expiry and no one-time limit: the QR is the family's own sign-in link, the same one their email has
+      var qf = S.fam && S.fam.family;
+      if (qf) { S.qr = { title: qf.name, sub: 'Scan to sign in on your own phone. No email or code needed.', url: location.href.replace(/admin\.html.*$/, '') + '?code=' + qf.code }; render(); }
     }
     else if (act === 'qrclose') { S.qr = null; render(); }
     else if (act === 'assearch') { loadActAs((document.getElementById('asq') || {}).value || ''); }
