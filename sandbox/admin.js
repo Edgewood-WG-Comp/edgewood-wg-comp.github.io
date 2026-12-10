@@ -140,14 +140,15 @@
 
   // ---------- families
   function renderFam() {
-    var html = '<div class="card"><h2>Find a family</h2><div class="row"><input id="famq" placeholder="Name or email" value="' + esc(S.famQ) + '"><button class="sm" style="flex:none" data-act="famsearch">Search</button></div>';
+    var html = '<div class="card"><h2>Find a family</h2><div class="row"><input id="famq" placeholder="Name or email" value="' + esc(S.famQ) + '"><button class="sm" style="flex:none" data-act="famsearch">Search</button></div>' +
+      '<div class="whosub" style="margin-top:8px">Someone not on file yet? <button class="link" data-act="newqr">Show the sign-up QR</button> for them to scan and register on their phone.</div>';
     if (S.famHits) html += S.famHits.length ? S.famHits.map(function (p) { return '<div class="person"><div><div class="who">' + esc(p.name) + '</div><div class="whosub">' + esc([p.type, p.group, p.family].filter(String).join(' · ')) + '</div></div><div class="acts"><button class="chk" data-act="openfam" data-fid="' + esc(p.familyId) + '">Open family</button></div></div>'; }).join('') : '<p class="muted">No one found.</p>';
     html += '</div>';
     if (S.fam) {
       var f = S.fam.family, base = location.href.replace(/admin\.html.*$/, '');
       html += '<div class="card"><h2>' + esc(f.name) + ' · ' + esc(f.id) + '</h2>' + (f.notes ? '<div class="banner ' + (/check/i.test(f.notes) ? 'warn' : 'info') + '" style="margin:0 0 10px">' + esc(f.notes) + '</div>' : '') +
         '<div class="whosub">Emails: ' + esc(f.emails.join(', ') || 'none') + (f.phones ? ' · Phones: ' + esc(f.phones) : '') + ' · Code: <b>' + esc(f.code) + '</b></div>' +
-        '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="sm" style="flex:none" data-act="resend" data-fid="' + esc(f.id) + '">Email sign-in link</button><a class="cbtn alt" target="_blank" href="' + esc(base + '?code=' + f.code) + '">Open as this family</a></div>' +
+        '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="sm" style="flex:none" data-act="resend" data-fid="' + esc(f.id) + '">Email sign-in link</button><button class="sm" style="flex:none" data-act="phoneqr" data-fid="' + esc(f.id) + '">Sign in on their phone (QR)</button><a class="cbtn alt" target="_blank" href="' + esc(base + '?code=' + f.code) + '">Open as this family</a></div>' +
         '<h2 style="margin-top:14px">Required shifts</h2>' + S.fam.status.lines.map(function (l) { return '<div class="status-line"><div><div class="who">' + esc(l.who) + '</div><div class="whosub">' + esc((l.group ? l.group + ' · ' : '') + 'required ' + l.owed + ' · signed up ' + l.signed + ' · worked ' + l.worked) + '</div></div>' + (l.needSignup > 0 ? '<span class="pill need">' + l.needSignup + ' more</span>' : '<span class="pill done">✓</span>') + '</div>'; }).join('') +
         '<h2 style="margin-top:14px">People</h2>' + S.fam.people.map(function (p) { return '<div class="status-line"><div><div class="who">' + esc(p.name) + '</div><div class="whosub">' + esc([p.type, p.group, p.phone, p.email, p.source].filter(String).join(' · ')) + '</div></div>' + (S.who.shirtsOn ? shirtCtl({ id: p.id, size: p.shirt }, S.fam.shirtSizes || []) : '') + bgCtl(p) + '</div>'; }).join('') +
         mergeCard(f) + '<h2 style="margin-top:14px">Shifts</h2>' + (S.fam.mine.length ? S.fam.mine.map(function (m) { var p = dayParts(m.date); return '<div class="status-line"><div><div class="who">' + esc(m.person + ' · ' + m.station) + '</div><div class="whosub">' + esc(p.dow + ' ' + p.md + ', ' + m.label + ' · ' + m.status) + '</div></div>' + (m.status === 'Signed up' ? '<button class="chk ns" data-act="' + (m.extraId ? 'xcancel' : 'cancel') + '" ' + (m.extraId ? 'data-x="' + esc(m.extraId) : 'data-s="' + esc(m.signupId)) + '" data-refam="1">Remove</button>' : '') + '</div>'; }).join('') : '<p class="muted">None yet.</p>') + '</div>';
@@ -381,12 +382,29 @@
       }).join('') + (S.tedit === 'new' ? form(null) : '<div class="w" style="margin-top:10px"><button class="sm ghost" data-act="tedit" data-row="new">+ Add a tracker</button></div>') + '</div>';
   }
 
+  // ---------- Dec 10 (Nick): QR codes a volunteer scans at the table. A family's is a one-time sign-in link (10 minutes);
+  // the sign-up one is just the site, where someone new registers.
+  function qrSvg(text) {
+    if (!window.qrcode) return '<p class="muted">QR codes didn\'t load. Reload the page.</p>';
+    var q = qrcode(0, 'M'); q.addData(text); q.make();
+    var n = q.getModuleCount(), m = 4, d = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + m) + ' ' + (r + m) + 'h1v1h-1z';
+    return '<svg class="qrsvg" viewBox="0 0 ' + (n + 2 * m) + ' ' + (n + 2 * m) + '" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  }
+  function qrBox() {
+    var x = S.qr; if (!x) return '';
+    var gone = x.until && Date.now() > x.until;
+    return '<div class="askbg qrbg"><div class="askbox qrbox" role="dialog" aria-modal="true"><h3>' + esc(x.title) + '</h3><p>' + esc(x.sub) + '</p>' +
+      (gone ? '<div class="qrgone">This code has expired.</div>' : qrSvg(x.url)) +
+      '<p class="qrnote">' + (x.until ? (gone ? 'Make a new one below.' : 'Scan with the phone\'s camera. Works once, until ' + new Date(x.until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.') : 'Scan with the phone\'s camera, then sign up with an email.') + '</p>' +
+      '<div class="askbtns">' + (x.fid ? '<button class="cbtn" data-act="phoneqr" data-fid="' + esc(x.fid) + '">' + (gone ? 'New code' : 'New code (if it didn\'t work)') + '</button>' : '') + '<button class="link" data-act="qrclose">Done</button></div></div></div>';
+  }
   function render() {
     if (!S.who) return renderSignIn();
     var body = S.view === 'units' ? renderUnits() : S.view === 'access' ? renderAccess() + trackersCard() : S.view === 'setup' ? renderSetup() : S.view === 'fam' ? renderFam() : S.view === 'short' ? renderShort() : S.view === 'review' ? renderReview() : S.view === 'actas' ? renderActAs() : S.view === 'hat' ? renderHat() : S.view === 'checks' ? renderChecks() : S.view === 'shirts' ? renderShirts() : renderGrid();
     var ro = S.who.canEdit === false || S.spot;
-    app.innerHTML = header() + (ro ? '<div class="banner info">' + (S.who.canEdit === false ? 'View only. As ' + esc(S.who.role) + ' you see everything but can\'t change anything.' : 'Spotter mode is on: you can look around without changing anything. Tap SPOTTER ON in the title to edit again.') + '</div>' : '') + banner() + body + footer();
-    if (ro) Array.prototype.forEach.call(app.querySelectorAll('.w, .postsel, .plc, [data-act=mark], [data-act=cancel], [data-act=xcancel], [data-act=place], [data-act=resend], [data-act=newday], [data-act=editshift], [data-act=postadd], [data-act=postdel], [data-act=leadnew], [data-act=leadedit], [data-act=leademail], [data-act=leaddel]'), function (el) { el.remove(); });
+    app.innerHTML = header() + (ro ? '<div class="banner info">' + (S.who.canEdit === false ? 'View only. As ' + esc(S.who.role) + ' you see everything but can\'t change anything.' : 'Spotter mode is on: you can look around without changing anything. Tap SPOTTER ON in the title to edit again.') + '</div>' : '') + banner() + body + footer() + qrBox();
+    if (ro) Array.prototype.forEach.call(app.querySelectorAll('.w, .postsel, .plc, [data-act=mark], [data-act=cancel], [data-act=xcancel], [data-act=place], [data-act=resend], [data-act=phoneqr], [data-act=newday], [data-act=editshift], [data-act=postadd], [data-act=postdel], [data-act=leadnew], [data-act=leadedit], [data-act=leademail], [data-act=leaddel]'), function (el) { el.remove(); });
   }
 
   // ---------- loading
@@ -460,6 +478,17 @@
     }
     else if (act === 'famsearch') { S.famQ = document.getElementById('famq').value; call({ action: 'adminSearch', q: S.famQ }).then(function (r) { S.famHits = r.people || []; render(); }); }
     else if (act === 'openfam') loadFam(b.getAttribute('data-fid'));
+    else if (act === 'newqr') { S.qr = { title: 'Sign up for ' + ((S.who && S.who.app) || C.NAME), sub: 'New volunteers: scan to register your family on your phone.', url: location.href.replace(/admin\.html.*$/, '') }; render(); }
+    else if (act === 'phoneqr') {
+      var qfid = b.getAttribute('data-fid'); b.disabled = true;
+      call({ action: 'adminQr', familyId: qfid }).then(function (r) {
+        if (r.error) { S.qr = null; flash('err', r.error); return render(); }
+        S.qr = { fid: qfid, title: r.name, sub: 'Scan to sign in on your own phone. No email or code needed.', url: location.href.replace(/admin\.html.*$/, '') + '?qr=' + r.token, until: Date.now() + r.minutes * 60000 };
+        render();
+        clearTimeout(S.qrT); S.qrT = setTimeout(function () { if (S.qr && S.qr.until) render(); }, r.minutes * 60000 + 500);
+      });
+    }
+    else if (act === 'qrclose') { S.qr = null; render(); }
     else if (act === 'assearch') { loadActAs((document.getElementById('asq') || {}).value || ''); }
     else if (act === 'hatplace') { b.disabled = true; call({ action: 'adminHatPlace', hatId: b.getAttribute('data-id') }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || ('Placed.' + (r.notPicked ? ' ' + r.notPicked + ' other(s) emailed that they weren\'t picked.' : ''))); loadHat(); }); }
     else if (act === 'hatclose') { if (!confirm('Mark everyone still pending on this spot as not picked and email them?')) return; b.disabled = true; call({ action: 'adminHatClose', shiftId: b.getAttribute('data-id') }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || (r.notPicked + ' emailed.')); loadHat(); }); }

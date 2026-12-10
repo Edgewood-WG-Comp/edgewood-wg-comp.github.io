@@ -395,9 +395,20 @@
   try { var v = JSON.parse(get('sosView') || '{}'); S.filter = v.filter || {}; S.onlyOpen = !!v.onlyOpen; } catch (e) {}
   var q = (location.search.match(/[?&]code=([A-Za-z0-9]+)/) || [])[1];
   var mg = (location.search.match(/[?&]merge=([A-Za-z0-9]+)/) || [])[1];   // Dec 8: "combine your family" link from the email
-  if (q || mg) { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
+  var qr = (location.search.match(/[?&]qr=([A-Za-z0-9]+)/) || [])[1];   // Dec 10: one-time QR an admin showed at the table
+  if (q || mg || qr) { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
   var start = (AS ? AS.code : q || get(KEY)).toUpperCase();
-  if (mg && !AS) {
+  if (qr && !AS) {
+    // scanned at the table: trade the one-time QR for the family code; this phone then stays signed in, like an email link
+    call({ action: 'config' }).then(function (r) { if (!r.error) S.cfg = r; });
+    call({ action: 'qrSignIn', token: qr }).then(function (m) {
+      flash(m.error ? 'err' : 'ok', m.error || m.msg);
+      if (m.code) return loadFamily(String(m.code).toUpperCase());
+      if (start) return loadFamily(start);
+      render();
+    });
+  }
+  else if (mg && !AS) {
     // a combine link: confirm it first, then open the family it lands on
     call({ action: 'config' }).then(function (r) {
       if (!r.error) S.cfg = r;
