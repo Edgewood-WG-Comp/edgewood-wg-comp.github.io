@@ -82,7 +82,7 @@
     app.innerHTML = header('Set up your family') + banner() + startLink() +
       '<div class="card"><h2>You</h2>' +
       '<label for="rtype">I am a</label><select id="rtype">' + [['Parent', 'Parent'], ['Student', 'Current student'], ['Adult', 'Other adult (grandparent, alum, friend)']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === (r.type || 'Parent') ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
-      (r.type === 'Adult' ? '<div class="whosub">Helping a student\'s family? Ask them to add you from their family page instead, so your shifts count for them.</div>' : '') +
+      (r.type === 'Adult' ? '<div class="whosub">Helping a student\'s family? Ask them to add you from their family page instead, so your shifts count for them.</div>' + connFields('rc', r.conn, r.connDetail) : '') +
       (r.isStudent ? '<div class="whosub">Use a personal email: school email addresses can\'t get our sign-in links.</div><label for="rg">Your group</label><select id="rg">' + groupOpts(r.group) + '</select>' : '') +
       '<label for="rem">Email</label><input id="rem" type="email" value="' + esc(r.email) + '"' + (r.verified ? ' disabled' : '') + '>' +
       (r.verified ? '<div class="muted">Verified with Google</div>' : '') +
@@ -103,7 +103,7 @@
   function readRegister() {
     var r = S.reg, v = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
     if (!r.verified) r.email = v('rem');
-    r.first = v('rf'); r.last = v('rl'); r.phone = v('rp'); r.p2first = v('p2f'); r.p2last = v('p2l'); r.p2email = v('p2e'); r.p2phone = v('p2p'); r.shirt = v('rsz'); r.p2shirt = v('p2s'); var ty = document.getElementById('rtype'); if (ty) r.type = ty.value; r.isStudent = r.type === 'Student'; r.group = v('rg') || r.group;
+    r.first = v('rf'); r.last = v('rl'); r.phone = v('rp'); r.p2first = v('p2f'); r.p2last = v('p2l'); r.p2email = v('p2e'); r.p2phone = v('p2p'); r.shirt = v('rsz'); r.p2shirt = v('p2s'); var ty = document.getElementById('rtype'); if (ty) r.type = ty.value; if (document.getElementById('rc')) { r.conn = v('rc'); r.connDetail = v('rc-d'); } r.isStudent = r.type === 'Student'; r.group = v('rg') || r.group;
     r.p2open = !!(r.p2first || r.p2email);
     if (document.querySelector('.kid')) r.kids = Array.prototype.map.call(document.querySelectorAll('.kid'), function (el) { return { first: el.querySelector('.kf').value.trim(), last: el.querySelector('.kl').value.trim(), group: el.querySelector('.kg').value, phone: el.querySelector('.kp').value.trim(), email: el.querySelector('.ke').value.trim(), shirt: el.querySelector('.ks') ? el.querySelector('.ks').value : '' }; });
     if (r.isStudent) r.kids = r.kids.filter(function (k) { return k.first; });
@@ -130,6 +130,26 @@
     });
   }
 
+  /* Dec 10 (Nick): adults signing up on their own say how they're connected to the program (no strangers) */
+  function conns() { return (S.fam && S.fam.connections) || (S.cfg && S.cfg.connections) || []; }
+  function connDetail(id, c, val) {
+    if (!c) return '<div id="' + id + '-dw"></div>';
+    var lab = c.ask === 'student' ? 'Which student? Their first and last name' : c.hint;
+    return '<div id="' + id + '-dw"><label for="' + id + '-d">' + esc(lab) + '</label><input id="' + id + '-d" maxlength="200" value="' + esc(val || '') + '"' + (c.ask === 'student' ? ' placeholder="e.g. Ava Smith"' : '') + '></div>';
+  }
+  function connFields(id, sel, val) {
+    var list = conns(); if (!list.length) return '';
+    var c = list.filter(function (x) { return x.key === sel; })[0];
+    return '<label for="' + id + '">How are you connected to the program?</label><select id="' + id + '"' + (id === 'rc' ? '' : ' class="connsel"') + '><option value="">Pick one…</option>' +
+      list.map(function (x) { return '<option value="' + esc(x.key) + '"' + (x.key === sel ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('') + '</select>' + connDetail(id, c, val);
+  }
+  /* Adults already signed up on their own who haven't answered: asked first; they can't sign up for a shift until they do */
+  function connCard() {
+    var ask = S.fam.connectionAsk || []; if (!ask.length || !conns().length) return '';
+    return '<div class="card"><h2>One quick question</h2><p class="muted">SOS Crew is for our students\' families, friends and alumni. Tell us how ' + (ask.length === 1 ? 'you\'re' : 'each person is') + ' connected to the program before signing up for a shift.</p>' +
+      ask.map(function (pid) { return '<div>' + (ask.length > 1 ? '<div class="who">' + esc(nameOf(pid)) + '</div>' : '') + connFields('cn-' + pid, '', '') +
+        '<div style="margin-top:10px"><button data-act="connsave" data-pid="' + esc(pid) + '" style="width:100%">Save</button></div></div>'; }).join('<hr>') + '</div>';
+  }
   function statusCard() {
     var st = S.fam.status;
     if (!st.decided) return '<div class="card"><h2>Your family</h2><p class="muted">The number of shifts required of each family and student will be posted soon. You can sign up now.</p></div>';
@@ -269,7 +289,7 @@
     var html = header(S.fam.family.name) + banner();
     if (!S.fam.open) html += '<div class="banner info">Signups aren\'t open yet. You can look around; we\'ll email when they open.</div>';
     if (S.fam.units && (S.fam.units.board || S.fam.units.track)) html += '<div class="card unitlinks"><h2>Contest day</h2><div class="row" style="flex-wrap:wrap">' + (S.fam.units.board ? '<a class="cbtn alt" href="board.html">HQ board</a>' : '') + (S.fam.units.track ? '<a class="cbtn" href="track.html">My station screen</a>' : '') + '</div><p class="muted" style="margin-bottom:0">Sign in there with Google, or use your tracker link.</p></div>';
-    html += shirtCard() + statusCard() + bgCard() + mineCard() + calCard() + mealCard();
+    html += connCard() + shirtCard() + statusCard() + bgCard() + mineCard() + calCard() + mealCard();
     if (S.day && S.day.days.length) {
       html += tabs();
       if (S.day.draft) html += '<div class="banner warn">Times are a draft until the contest schedule is final. If your shift moves, we\'ll email you.</div>';
@@ -334,7 +354,8 @@
   app.addEventListener('change', function (e) {
     if (e.target.classList.contains('shsel') && e.target.value) { var sp = e.target.getAttribute('data-pid'), sz = e.target.value; e.target.disabled = true; S.msg = null;
       call({ action: 'setShirt', code: S.code, personId: sp, size: sz }).then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : nameOf(sp) + ': ' + sz + ' saved.'); }); return; }
-    if (e.target.id === 'rtype') { readRegister(); render(); return; } if (e.target.id === 'fopen') { S.onlyOpen = e.target.checked; saveView(); render(); } });
+    if (e.target.id === 'rtype' || e.target.id === 'rc') { readRegister(); render(); return; }
+    if (e.target.classList.contains('connsel')) { var cd = document.getElementById(e.target.id + '-dw'), cdef = conns().filter(function (c) { return c.key === e.target.value; })[0]; if (cd) cd.outerHTML = connDetail(e.target.id, cdef, ''); return; } if (e.target.id === 'fopen') { S.onlyOpen = e.target.checked; saveView(); render(); } });
   app.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
     var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
@@ -355,7 +376,7 @@
     else if (act === 'regcancel') { S.reg = null; render(); }
     else if (act === 'register') {
       readRegister(); var r0 = S.reg; lock();
-      call({ action: 'register', email: r0.email, idToken: r0.idToken || '', first: r0.first, last: r0.last, phone: r0.phone, students: r0.type === 'Adult' ? [] : r0.kids, type: r0.type || 'Parent', isStudent: r0.isStudent, group: r0.group, shirt: r0.shirt, parent2: r0.type === 'Adult' ? {} : { first: r0.p2first, last: r0.p2last, email: r0.p2email, phone: r0.p2phone, shirt: r0.p2shirt } })
+      call({ action: 'register', email: r0.email, idToken: r0.idToken || '', first: r0.first, last: r0.last, phone: r0.phone, students: r0.type === 'Adult' ? [] : r0.kids, type: r0.type || 'Parent', connection: r0.type === 'Adult' ? r0.conn || '' : '', connectionDetail: r0.type === 'Adult' ? r0.connDetail || '' : '', isStudent: r0.isStudent, group: r0.group, shirt: r0.shirt, parent2: r0.type === 'Adult' ? {} : { first: r0.p2first, last: r0.p2last, email: r0.p2email, phone: r0.p2phone, shirt: r0.p2shirt } })
         .then(function (r) {
           if (r.error) { flash('err', r.error); return render(); }
           S.reg = null;
@@ -384,6 +405,11 @@
       lock(); var p = document.getElementById('xp').value;
       call({ action: 'extra', code: S.code, personId: p, date: S.date, start: document.getElementById('xs').value, end: document.getElementById('xe').value })
         .then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : nameOf(p) + ' is down for Extra Help. Thank you!'); });
+    }
+    else if (act === 'connsave') {
+      var cp = b.getAttribute('data-pid'), cid = 'cn-' + cp, cv = (document.getElementById(cid) || {}).value || '', cdv = (document.getElementById(cid + '-d') || {}).value || ''; lock();
+      call({ action: 'setConnection', code: S.code, personId: cp, connection: cv, detail: cdv.trim() })
+        .then(function (r) { if (r.error) { flash('err', r.error); return render(); } return refresh('Thanks! You can sign up for shifts now.'); });
     }
     else if (act === 'stuemail') {
       var sid = b.getAttribute('data-pid'), sv = document.getElementById('se-' + sid).value.trim(); lock();
