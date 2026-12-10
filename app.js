@@ -163,6 +163,15 @@
       return '<li><div><div class="who">' + esc(x.person) + ' · ' + esc(x.station) + (x.post ? ' <span class="pill tbd">' + esc(x.post) + '</span>' : '') + '</div><div class="whosub">' + esc(dp.dow + ' ' + dp.md + ', ' + x.label) + '</div>' + lead + '</div>' + act + '</li>';
     }).join('') + hl + '</ul></div>';
   }
+  /* Dec 10: volunteer box lunches (Jimmy John's), ordered on the pre-order page with ?for=volunteer */
+  function mealCard() {
+    var m = S.fam.meals; if (!m || (!m.open && !m.order)) return '';
+    var o = m.order, url = 'director-packets/preorder/?for=volunteer', paid = o && /^(yes|venmo|cash)$/i.test(o.paid || '');
+    var body = o
+      ? '<div class="status-line"><div><div class="who">' + o.boxes + (o.boxes === 1 ? ' box' : ' boxes') + ' · $' + Number(o.total).toFixed(2) + '</div><div class="whosub">' + (o.time ? 'Pick up at ' + esc(o.time) + ' on contest day' : 'Pickup time not picked') + '</div></div><span class="pill ' + (paid ? 'done' : 'need') + '">' + (paid ? 'Paid' : 'Not paid yet') + '</span></div>'
+      : '<p class="muted">Working a shift? Order a Jimmy John\'s box lunch (sandwich, chips and a cookie) for $' + Number(m.price).toFixed(2) + ' a box, for yourself and anyone in your family.' + (m.until ? ' Order by ' + esc(m.until) + '.' : '') + '</p>';
+    return '<div class="card"><h2>Volunteer meals</h2>' + body + (m.open ? '<div class="row"><a class="cbtn' + (o ? '' : ' alt') + '" href="' + url + '">' + (o ? 'Change your order' : 'Order box lunches') + '</a></div>' : '<p class="muted" style="margin-bottom:0">Orders are closed.</p>') + '</div>';
+  }
   function calCard() {
     var c = S.fam.calendar; if (!c || !(S.fam.mine || []).length) return '';
     return '<div class="card"><details' + (S.calOpen ? ' open' : '') + ' id="caldet"><summary>Put your family\'s shifts on your calendar</summary>' +
@@ -260,7 +269,7 @@
     var html = header(S.fam.family.name) + banner();
     if (!S.fam.open) html += '<div class="banner info">Signups aren\'t open yet. You can look around; we\'ll email when they open.</div>';
     if (S.fam.units && (S.fam.units.board || S.fam.units.track)) html += '<div class="card unitlinks"><h2>Contest day</h2><div class="row" style="flex-wrap:wrap">' + (S.fam.units.board ? '<a class="cbtn alt" href="board.html">HQ board</a>' : '') + (S.fam.units.track ? '<a class="cbtn" href="track.html">My station screen</a>' : '') + '</div><p class="muted" style="margin-bottom:0">Sign in there with Google, or use your tracker link.</p></div>';
-    html += shirtCard() + statusCard() + bgCard() + mineCard() + calCard();
+    html += shirtCard() + statusCard() + bgCard() + mineCard() + calCard() + mealCard();
     if (S.day && S.day.days.length) {
       html += tabs();
       if (S.day.draft) html += '<div class="banner warn">Times are a draft until the contest schedule is final. If your shift moves, we\'ll email you.</div>';
