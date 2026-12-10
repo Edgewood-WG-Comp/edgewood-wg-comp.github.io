@@ -193,7 +193,13 @@ textarea{min-height:76px;resize:vertical}
   var VOL = new URLSearchParams(location.search).get('for') === 'volunteer', CODE = '', LINES = [], KNOWN = [];
   var SHARE = new URLSearchParams(location.search).get('share') ? { id: new URLSearchParams(location.search).get('order'), share: new URLSearchParams(location.search).get('share') } : null;
   if (VOL) { try { CODE = localStorage.getItem((window.SOS && window.SOS.ENV === 'LIVE' ? '' : 'sbx_') + 'sosCode') || ''; } catch (e) {} }
-  var M = null, offline = false, qs = new URLSearchParams(location.search), edit = qs.get('order') && qs.get('k') ? { id: qs.get('order'), key: qs.get('k') } : null, busy = false;
+  // Nick, Dec 10: Jimmy John's meals stay in the sandbox for now (config.js MEALS: true only in /sandbox/)
+  if (!(window.SOS && window.SOS.MEALS)) {
+    $('loading').className = 'msg note'; $('loading').innerHTML = '<b>Group meal pre-orders aren\'t open yet.</b> Check back soon, or see the concessions menu in the <a href="../">director packet</a>.';
+    if (VOL) { document.querySelector('h1').textContent = 'Volunteer meals'; $('backLink').textContent = '← Back to your SOS Crew page'; $('backLink').href = '../../'; }
+    return;
+  }
+  var M = null, offline = false, qs = new URLSearchParams(location.search), edit =qs.get('order') && qs.get('k') ? { id: qs.get('order'), key: qs.get('k') } : null, busy = false;
   function api(d, tries) {
     tries = tries || 0;
     return fetch(API, { method: 'POST', body: JSON.stringify(d) }).then(function (r) { return r.json(); }).then(function (r) {

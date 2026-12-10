@@ -3,6 +3,7 @@
 window.SOS = {
   API: 'https://script.google.com/macros/s/AKfycbxsfV3BjGpnJ2ZcEwAIERVmev0axMINK5PAjV75QKcbljInM7vYD72lJ2N4Sdx7MpOw/exec',
   ENV: 'LIVE',
+  MEALS: false,                    // Jimmy John's meal pre-orders: off on live for now (Nick, Dec 10); publish-site.sh turns it on in /sandbox/
   NAME: 'SOS Crew',                // shown before sign-in; after sign-in the sheet's "App name" setting wins
   EVENT: 'Edgewood Showcase of Spins',
   CONTACT: 'edgewood.wg.comp@gmail.com',

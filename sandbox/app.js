@@ -165,7 +165,7 @@
   }
   /* Dec 10: volunteer box lunches (Jimmy John's), ordered on the pre-order page with ?for=volunteer */
   function mealCard() {
-    var m = S.fam.meals; if (!m || (!m.open && !m.order)) return '';
+    var m = S.fam.meals; if (!C.MEALS || !m || (!m.open && !m.order)) return '';   // MEALS: sandbox only for now (config.js)
     var o = m.order, url = 'director-packets/preorder/?for=volunteer', paid = o && /^(yes|venmo|cash)$/i.test(o.paid || '');
     var body = o
       ? '<div class="status-line"><div><div class="who">' + o.boxes + (o.boxes === 1 ? ' box' : ' boxes') + ' · $' + Number(o.total).toFixed(2) + '</div><div class="whosub">' + (o.time ? 'Pick up at ' + esc(o.time) + ' on contest day' : 'Pickup time not picked') + '</div></div><span class="pill ' + (paid ? 'done' : 'need') + '">' + (paid ? 'Paid' : 'Not paid yet') + '</span></div>'
