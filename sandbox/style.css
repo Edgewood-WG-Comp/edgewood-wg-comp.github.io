@@ -36,6 +36,14 @@ button:disabled{opacity:.45;cursor:default}
 .st:first-of-type{border-top:0}
 .st .nm{font-weight:600}.st .desc{font-size:13px;color:var(--ink);margin:2px 0 3px;line-height:1.35}.st>button,.st>.pill{white-space:nowrap;flex-shrink:0}.st .meta{font-size:12px;color:var(--sub)}
 .st.full .nm{color:var(--sub)}
+.st .appflag{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 8px 1px 6px;border-radius:99px;background:var(--brand2);color:#fff;font-size:11px;font-weight:700;vertical-align:2px;white-space:nowrap}
+.st .appflag svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2}
+.st .appnote{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;line-height:1.4;margin:2px 0 4px;padding:6px 9px;border-radius:10px;background:rgba(200,16,46,.07);border-left:3px solid var(--brand2);color:var(--ink)}
+.st .appnote>svg{flex:0 0 14px;width:14px;height:14px;margin-top:2px;fill:none;stroke:var(--brand2);stroke-width:2.2}
+.st .appnote a{color:var(--brand2);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.st .appnote .len{color:var(--sub);font-size:11.5px}
+html.dark .st .appflag{color:#0B0B0C}
+html.dark .st .appnote{background:rgba(248,113,113,.1)}
 .open{font-size:13px;font-weight:700;color:var(--accent)}.open.zero{color:var(--sub)}
 .yours{font-size:12px;color:#166534;font-weight:700}
 .picker{margin-top:8px;padding:10px;background:#F6F6F7;border-radius:12px}

@@ -177,8 +177,25 @@
       return '<button class="tab' + (d.date === S.day.date ? ' on' : '') + '" role="tab" data-act="day" data-date="' + d.date + '"><div class="d1">' + esc(dp.dow) + '</div><div class="d2">' + esc(dp.md) + '</div></button>';
     }).join('') + '</div>';
   }
+  // Positions that use the SOS Crew app on contest day: a small "Uses the app" flag by the name, plus their tutorials (help/contest-day/)
+  var APP_POS = [
+    [/check-in/i, [['check-in-desk', 'Check-in desk', '1:07']]],
+    [/guide/i, [['guides', 'Guides', '1:38']]],
+    [/trailer lot|transportation/i, [['prop-crews', 'Prop crews', '1:00']]],
+    [/gym door|performance door/i, [['inspection-door', 'Performance door', '0:26']]],
+    [/prop in door|prop out door|prop staging/i, [['prop-crews', 'Prop crews', '1:00']]],
+    [/^inspection/i, [['inspection-door', 'Inspection', '0:26']]],
+    [/contest hq/i, [['hq-board', 'HQ board', '1:16']]]
+  ];
+  function appPos(name) { for (var i = 0; i < APP_POS.length; i++) if (APP_POS[i][0].test(name || '')) return APP_POS[i][1]; return null; }
+  var PHONE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
+  function appNote(tut) {
+    var all = tut.concat([['how-tracking-works', 'How tracking works', '1:56']]);
+    return '<div class="appnote">' + PHONE_SVG + '<span>You\'ll use the SOS Crew app on your phone during this shift. Watch: ' +
+      all.map(function (t) { return '<a href="help/contest-day/' + t[0] + '/" target="_blank" rel="noopener">' + esc(t[1]) + '</a> <span class="len">(' + t[2] + ')</span>'; }).join(' · ') + '</span></div>';
+  }
   function station(s) {
-    var full = s.open <= 0, yours = s.yours.map(function (y) { return nameOf(y.person); }).join(', ');
+    var app = appPos(s.station), full = s.open <= 0, yours = s.yours.map(function (y) { return nameOf(y.person); }).join(', ');
     var btn = '';
     if (S.fam.open && !full && s.can.length) btn = '<button class="sm" data-act="pick" data-id="' + esc(s.id) + '">Sign up</button>';
     else if (S.fam.hatOpen && s.hatFor && s.hatFor.length) btn = '<button class="sm ghost" data-act="hatpick" data-id="' + esc(s.id) + '">Put my name in</button>';
@@ -191,7 +208,7 @@
       '<div class="row" style="margin-top:8px">' + s.hatFor.map(function (pid) { return '<button class="sm" data-act="hatadd" data-id="' + esc(s.id) + '" data-pid="' + esc(pid) + '">' + esc(nameOf(pid)) + '</button>'; }).join('') +
       '<button class="sm ghost" data-act="hatpick" data-id="">Never mind</button></div></div>';
     if (s.who === 'Assigned') full = !(S.fam.hatOpen && s.hatFor && s.hatFor.length);
-    return '<div class="st' + (full ? ' full' : '') + '"><div><div class="nm">' + esc(s.station) + '</div>' + (s.desc ? '<div class="desc">' + esc(s.desc) + '</div>' : '') + '<div class="meta">' +
+    return '<div class="st' + (full ? ' full' : '') + '"><div><div class="nm">' + esc(s.station) + (app ? ' <span class="appflag" title="Uses the SOS Crew app">' + PHONE_SVG + 'Uses the app</span>' : '') + '</div>' + (s.desc ? '<div class="desc">' + esc(s.desc) + '</div>' : '') + (app ? appNote(app) : '') + '<div class="meta">' +
       (s.who === 'Assigned' ? (S.fam.hatOpen && s.hatFor && s.hatFor.length ? 'Filled by the coordinators. Think you\'re a fit? Ask to fill this role.' : 'Filled by the coordinators') : full ? '<span class="open zero">Full</span>' : '<span class="open">' + s.open + ' of ' + s.spots + ' open</span>') +
       (s.counts !== 1 ? ' · counts as ' + s.counts : '') + (s.notes ? ' · ' + esc(s.notes) : '') + '</div>' +
       (yours ? '<div class="yours">You: ' + esc(yours) + '</div>' : '') + (s.hatIn && s.hatIn.length ? '<div class="yours">Name in: ' + esc(s.hatIn.map(function (h) { return nameOf(h.person); }).join(', ')) + ' · pending</div>' : '') + (s.names && s.names.length ? '<div class="names">' + esc(s.names.join(', ')) + '</div>' : '') + '</div>' + btn + '</div>' + picker;
