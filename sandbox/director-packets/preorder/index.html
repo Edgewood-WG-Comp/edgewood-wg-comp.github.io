@@ -79,6 +79,15 @@ textarea{min-height:76px;resize:vertical}
 .grp{margin-top:18px}.grp h3{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .grp h3 .tally{font:700 15px Barlow;color:var(--soft)}.grp h3 .tally.ok{color:var(--ok)}.grp h3 .tally.off{color:var(--redink)}
 .grp .item{border-left-width:4px;padding:8px 12px}.grp .item b{font-size:20px}
+.mline{background:var(--panel);border-left:4px solid var(--line);padding:10px 12px;margin-bottom:8px}.mline.ok{border-left-color:var(--red)}
+.mtop{display:flex;gap:8px;align-items:center}.mn{font:800 20px/1 "Barlow Condensed",sans-serif;color:var(--soft);min-width:1.6em}
+.mtop input{flex:1}.rm{border:0;background:transparent;color:var(--soft);font:700 26px/1 Barlow;cursor:pointer;padding:4px 8px}.rm:hover{color:var(--redink)}
+.msel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}@media(max-width:560px){.msel{grid-template-columns:1fr}}
+.msel select{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:6px;padding:9px 8px}
+.msel select.need{border-color:#e0a800}.by{font-size:13px;color:var(--soft);margin-top:6px}.by b{color:var(--ok)}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.sharebox{border:3px dashed var(--red);padding:16px 18px;margin-top:20px}.sharebox h2{margin-top:0}.sharebox input{font:inherit;width:100%;border:2px solid var(--line);border-radius:6px;padding:9px;background:var(--bg);color:inherit}
+.sharetop{background:var(--panel);border-left:6px solid var(--red);padding:12px 14px;margin-top:8px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .foot{color:var(--soft);font-size:14.5px;margin-top:34px}
 [hidden]{display:none!important}
@@ -108,23 +117,25 @@ textarea{min-height:76px;resize:vertical}
  <form id="f" novalidate hidden>
   <div id="editing" class="msg note" hidden></div>
 
-  <h2><span class="n">1</span>Your unit</h2>
-  <label for="unit">Unit</label>
+  <div id="shareTop" class="sharetop" hidden></div>
+  <h2 id="unitHead"><span class="n">1</span><span id="unitHeadText">Your unit</span></h2>
+  <div id="fromBox" hidden><label for="from">Your name <small>(so your director knows who added these)</small></label><input type="text" id="from" autocomplete="name"></div>
+  <div id="sec1"><div id="unitBox"><label for="unit">Unit</label>
   <input type="text" id="unit" list="units" autocomplete="organization" placeholder="School or unit name" required>
   <datalist id="units"></datalist>
-  <p class="hint" id="perfHint" hidden></p>
+  <p class="hint" id="perfHint" hidden></p></div>
   <div class="two">
-   <div><label for="director">Your name</label><input type="text" id="director" autocomplete="name" required></div>
+   <div><label for="director" id="nameLabel">Your name</label><input type="text" id="director" autocomplete="name" required></div>
    <div><label for="phone">Cell <small>(day-of questions)</small></label><input type="tel" id="phone" autocomplete="tel" inputmode="tel"></div>
   </div>
   <label for="email">Email <small>(your confirmation, change link and final total go here)</small></label>
-  <input type="email" id="email" autocomplete="email" required>
+  <input type="email" id="email" autocomplete="email" required></div>
 
-  <h2><span class="n">2</span>The order</h2>
+  <h2><span class="n" id="n2">2</span>The order</h2>
   <p class="hint" style="margin-top:-4px" id="orderHint">Count performers, staff and drivers. <span id="dealHint"></span></p>
   <div class="items" id="items"></div>
 
-  <h2><span class="n">3</span>Delivery time</h2>
+  <div id="sec34"><h2><span class="n">3</span><span id="timeHead">Delivery time</span></h2>
   <div class="radios" id="deliveryBox">
    <label id="homeOpt"><input type="radio" name="delivery" value="homeroom" checked><span><b>Deliver to our homeroom</b><br><span class="hint">Boxed, labeled with your unit, brought to your homeroom at your time</span></span></label>
    <label><input type="radio" name="delivery" value="pickup"><span><b>We'll pick it up</b><br><span class="hint" id="pickupHint">At concessions</span></span></label>
@@ -139,9 +150,10 @@ textarea{min-height:76px;resize:vertical}
   <textarea id="allergies" placeholder="e.g. 2 turkey with no tomato; 1 peanut allergy"></textarea>
   <label for="notes">Notes</label>
   <textarea id="notes" placeholder="Anything we should know"></textarea>
+  </div>
   <div class="hp" aria-hidden="true"><label>Website <input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
 
-  <h2><span class="n">5</span>Review</h2>
+  <h2><span class="n" id="n5">5</span>Review</h2>
   <table class="totals" id="totals"></table>
   <p class="hint" id="payHint"></p>
   <div id="err" class="msg err" hidden></div>
@@ -149,8 +161,9 @@ textarea{min-height:76px;resize:vertical}
  </form>
 
  <section id="done" class="done" hidden></section>
+ <section id="shareBox" class="sharebox" hidden></section>
 
- <p class="foot">Questions? Email <a id="contact" href="mailto:edgewood.wg.comp@gmail.com">edgewood.wg.comp@gmail.com</a>.<br><a href="../">← Back to the director packet</a></p>
+ <p class="foot">Questions? Email <a id="contact" href="mailto:edgewood.wg.comp@gmail.com">edgewood.wg.comp@gmail.com</a>.<br><a href="../" id="backLink">← Back to the director packet</a></p>
 </main>
 
 <div class="bar" id="bar" hidden><div class="wrap">
@@ -174,6 +187,9 @@ textarea{min-height:76px;resize:vertical}
       ['K1', 'Triple chocolate chip', '', null, 'Cookie'], ['K2', 'Oatmeal raisin', '', null, 'Cookie'], ['K3', 'Brownie', '', null, 'Cookie']]
       .map(function (r) { return { id: r[0], name: r[1], desc: r[2], price: r[3], meal: true, choice: r[4] }; }) };
   var API = (window.SOS && window.SOS.API) || '', $ = function (id) { return document.getElementById(id); };
+  var VOL = new URLSearchParams(location.search).get('for') === 'volunteer', CODE = '', LINES = [], KNOWN = [];
+  var SHARE = new URLSearchParams(location.search).get('share') ? { id: new URLSearchParams(location.search).get('order'), share: new URLSearchParams(location.search).get('share') } : null;
+  if (VOL) { try { CODE = localStorage.getItem((window.SOS && window.SOS.ENV === 'LIVE' ? '' : 'sbx_') + 'sosCode') || ''; } catch (e) {} }
   var M = null, offline = false, qs = new URLSearchParams(location.search), edit = qs.get('order') && qs.get('k') ? { id: qs.get('order'), key: qs.get('k') } : null, busy = false;
   function api(d, tries) {
     tries = tries || 0;
@@ -191,19 +207,31 @@ textarea{min-height:76px;resize:vertical}
   function boxItem() { return M.items.filter(function (m) { return /^box$/i.test(m.choice || ''); })[0] || null; }
   function groups() { var g = []; if (!boxItem()) return g; M.items.forEach(function (m) { if (m.choice && !/^box$/i.test(m.choice) && g.indexOf(m.choice) < 0) g.push(m.choice); }); return g; }
   function plural(g, n) { g = g.toLowerCase(); return n === 1 || /s$/.test(g) ? g : g === 'sandwich' ? 'sandwiches' : g + 's'; }
+  function blank() { var p = {}; groups().forEach(function (g) { p[g] = ''; }); return { who: '', picks: p }; }
+  function lineOk(x) { return !!(x.who && x.who.trim()) && groups().every(function (g) { return x.picks && x.picks[g]; }); }
   function calc() {
-    var meals = 0, sub = 0, tb = false, lines = [], picks = [], sums = {}, bx = boxItem(), gs = groups();
+    var meals = 0, sub = 0, tb = false, lines = [], bx = boxItem(), gs = groups();
     M.items.forEach(function (m) {
-      var q = qty(m.id); if (!q || /^box$/i.test(m.choice || '')) return;
-      if (m.choice && bx) { picks.push({ id: m.id, qty: q, name: m.name, group: m.choice }); sums[m.choice] = (sums[m.choice] || 0) + q; return; }
+      var q = qty(m.id); if (!q || m.choice) return;
       lines.push({ id: m.id, qty: q, name: m.name, price: m.price }); if (m.meal) meals += q; if (m.price == null) tb = true; else sub += q * m.price;
     });
-    var boxes = gs.length ? sums[gs[0]] || 0 : 0, short = [];
-    gs.slice(1).forEach(function (g) { var n = sums[g] || 0; if (boxes && n !== boxes) short.push({ g: g, n: n }); });
+    var boxes = bx ? LINES.length : 0, todo = LINES.filter(function (x) { return !lineOk(x); }).length;
     if (boxes) { lines.unshift({ id: bx.id, qty: boxes, name: bx.name, price: bx.price, box: true }); if (bx.meal) meals += boxes; if (bx.price == null) tb = true; else sub += boxes * bx.price; }
     var d = M.discount, pct = d && meals >= d.meals ? d.pct : 0, off = Math.round(sub * pct) / 100;
-    return { lines: lines, picks: picks, sums: sums, groups: gs, boxes: boxes, short: short, meals: meals, pct: pct, tbd: tb, sub: sub, off: off, total: sub - off };
+    return { lines: lines, groups: gs, boxes: boxes, todo: todo, meals: meals, pct: pct, tbd: tb, sub: sub, off: off, total: sub - off };
   }
+  function itemName(id) { var m = M.items.filter(function (x) { return x.id === id; })[0]; return m ? m.name : ''; }
+  function counts(g) { var c = {}; LINES.forEach(function (x) { var id = x.picks && x.picks[g]; if (id) c[id] = (c[id] || 0) + 1; }); return Object.keys(c).map(function (id) { return c[id] + ' ' + itemName(id); }).join(', '); }
+  function lineHtml(x, i) {
+    return '<div class="mline' + (lineOk(x) ? ' ok' : '') + '" data-line="' + i + '"><div class="mtop"><span class="mn">' + (i + 1) + '</span>' +
+      '<input type="text" class="who" data-i="' + i + '" value="' + esc(x.who) + '" placeholder="' + (M.volunteer ? 'Name for the box' : 'Student name (for the box label)') + '" maxlength="40" aria-label="Name for meal ' + (i + 1) + '">' +
+      (x.by && !SHARE ? '' : '<button type="button" class="rm" data-rm="' + i + '" aria-label="Remove meal ' + (i + 1) + '">×</button>') + '</div><div class="msel">' +
+      groups().map(function (g) {
+        return '<select data-i="' + i + '" data-g="' + esc(g) + '" class="' + (x.picks[g] ? '' : 'need') + '" aria-label="' + esc(g) + ' for meal ' + (i + 1) + '"><option value="">' + esc(g) + '…</option>' +
+          M.items.filter(function (m) { return m.choice === g; }).map(function (m) { return '<option value="' + esc(m.id) + '"' + (x.picks[g] === m.id ? ' selected' : '') + '>' + esc(m.name) + (m.desc && g === 'Sandwich' ? ' (' + esc(m.desc) + ')' : '') + '</option>'; }).join('') + '</select>';
+      }).join('') + '</div>' + (x.by ? '<div class="by">Added by <b>' + esc(x.by.replace(/^Family:\s*/, '')) + '</b> through your family link' + ' <button type="button" class="link rm" style="font-size:13px" data-rm="' + i + '">Remove</button></div>' : '') + '</div>';
+  }
+  function renderLines() { var el = $('lines'); if (el) el.innerHTML = LINES.map(lineHtml).join(''); }
   function stepper(m) {
     return '<div class="item" data-row="' + esc(m.id) + '"><div><b>' + esc(m.name) + '</b>' + (m.desc ? '<div class="d">' + esc(m.desc) + '</div>' : '') +
       (m.choice ? '' : '<div class="price">' + (m.price == null ? 'Price ' + tbd() : money(m.price) + ' each') + (m.meal ? ' <span class="hint">· per person</span>' : ' <span class="hint">· add-on</span>') + '</div>') + '</div>' +
@@ -211,17 +239,29 @@ textarea{min-height:76px;resize:vertical}
   }
   function render() {
     var bx = boxItem(), gs = groups();
+    if (M.volunteer) {
+      document.title = 'Volunteer box lunches · SOS Crew';
+      document.querySelector('h1').textContent = 'Volunteer box lunches';
+      $('unitBox').hidden = true; $('unit').value = M.family; $('unitHeadText').textContent = 'You'; $('nameLabel').textContent = 'Your name';
+      if (!$('director').value) $('director').value = M.name || ''; if (!$('email').value) $('email').value = M.email || '';
+      $('backLink').textContent = '← Back to your SOS Crew page'; $('backLink').href = '../../';
+      $('pickupLabel').textContent = 'Pickup'; $('payFact').textContent = 'Venmo or cash';
+    }
     if (M.discount) { $('dealText').textContent = M.discount.pct + '% off ' + M.discount.meals + '+ meals'; $('dealHint').textContent = M.discount.pct + '% off the whole order at ' + M.discount.meals + ' or more meals.'; }
     else if (bx && bx.price != null) { $('dealLabel').textContent = 'Per box'; $('dealText').textContent = money(bx.price); }
     else $('factDeal').hidden = true;
-    if (bx) { $('subline').textContent = bx.name + 'es for your whole guard, staff and drivers: ' + bx.desc.charAt(0).toLowerCase() + bx.desc.slice(1) + '.'; $('orderHint').innerHTML = 'One box per person: count performers, staff and drivers. Pick a ' + esc(gs[0] ? gs[0].toLowerCase() : 'meal') + ' for each person, then ' + esc(gs.slice(1).map(function (g) { return g.toLowerCase(); }).join(' and ')) + ' to match.'; }
+    if (bx && M.volunteer) { $('subline').textContent = 'Jimmy John\'s box lunches for SOS Crew volunteers and their families: a sandwich, chips and a cookie, ' + money(bx.price) + ' a box.'; $('orderHint').innerHTML = 'One line per box. Order for yourself and anyone in your family who\'d like one: a name, then a ' + esc(gs.map(function (g) { return g.toLowerCase(); }).join(', ')) + '.'; }
+    else if (bx) { $('subline').textContent = bx.name + 'es for your whole guard, staff and drivers: ' + bx.desc.charAt(0).toLowerCase() + bx.desc.slice(1) + '.'; $('orderHint').innerHTML = 'One line per box, for performers, staff and drivers: the name for the box label, then a ' + esc(gs.map(function (g) { return g.toLowerCase(); }).join(', ')) + '. Want families to fill in their own? After you order, you get a link to text them.'; }
     $('deadline').innerHTML = M.deadline ? esc(dateText(M.deadline)) + '<br><span style="font-size:15px">11:59 PM</span>' : tbd();
-    if (M.delivery) { $('pickupLabel').textContent = 'Delivered'; $('pickup').textContent = 'To your homeroom'; }
+    if (M.volunteer) $('pickup').innerHTML = /tbd/i.test(M.pickup) ? tbd() : esc(M.pickup);
+    else if (M.delivery) { $('pickupLabel').textContent = 'Delivered'; $('pickup').textContent = 'To your homeroom'; }
     else $('pickup').innerHTML = /tbd/i.test(M.pickup) ? tbd() : esc(M.pickup);
     $('pickupHint').innerHTML = /tbd/i.test(M.pickup) ? 'Pickup spot ' + tbd() : esc(M.pickup);
-    $('payFact').textContent = 'After orders close';
+    if (!M.volunteer) $('payFact').textContent = 'After orders close';
     $('payHint').innerHTML = esc(M.payNote) + (M.deadline ? ' You can add to or change your order until ' + esc(dateText(M.deadline)) + ' at 11:59 PM.' : '');
     $('homeOpt').hidden = !M.delivery; if (!M.delivery) document.querySelector('input[name=delivery][value=pickup]').checked = true;
+    $('deliveryBox').hidden = !!M.volunteer; $('timeHead').textContent = M.volunteer ? 'Pickup time' : 'Delivery time';
+    if (M.volunteer) $('timeHint').innerHTML = 'Pick a time that fits your shift. Saturday, January 23.' + ((M.shifts || []).length ? '<br>Your shifts: ' + M.shifts.map(esc).join(' · ') : '');
     $('sample').hidden = !M.note; $('sample').textContent = M.note ? '🧪 ' + M.note : '';
     var times = M.times || [];
     $('timeWrap').hidden = !times.length; $('eatAtText').hidden = !!times.length;
@@ -231,42 +271,37 @@ textarea{min-height:76px;resize:vertical}
     $('units').innerHTML = (M.units || []).map(function (u) { return '<option value="' + esc(u.name) + '">'; }).join('');
     var html = '';
     if (bx) {
-      html += '<div class="boxhead"><div><b>' + esc(bx.name) + '</b><div class="d">' + esc(bx.desc) + '</div></div><div class="pp">' + (bx.price == null ? tbd() : money(bx.price)) + '<div style="font:600 13px Barlow;color:#ccc;text-align:right">per box</div></div></div>';
-      gs.forEach(function (g) {
-        html += '<div class="grp"><h3>' + esc(g === 'Sandwich' ? 'Sandwiches' : g === 'Cookie' ? 'Cookies' : g) + ' <span class="tally" data-tally="' + esc(g) + '"></span></h3><div class="items">' +
-          M.items.filter(function (m) { return m.choice === g; }).map(stepper).join('') + '</div></div>';
-      });
+      html += '<div class="boxhead"><div><b>' + esc(bx.name) + '</b><div class="d">' + esc(bx.desc) + '</div></div><div class="pp">' + (bx.price == null ? tbd() : money(bx.price)) + '<div style="font:600 13px Barlow;color:#ccc;text-align:right">per box</div></div></div>' +
+        '<div id="lines" style="margin-top:12px"></div><div class="addrow"><button type="button" class="ghost" data-add="1">+ Add a meal</button><button type="button" class="ghost" data-add="5">+ Add 5</button></div>';
       var extra = M.items.filter(function (m) { return !m.choice; });
       if (extra.length) html += '<div class="grp"><h3>Extras</h3><div class="items">' + extra.map(stepper).join('') + '</div></div>';
+      if (!LINES.length) LINES.push(blank());
     } else html = M.items.map(stepper).join('');
     $('items').innerHTML = html;
+    renderLines();
     update();
   }
   function update() {
     var c = calc(), d = M.discount, bx = boxItem();
     M.items.forEach(function (m) { var row = document.querySelector('[data-row="' + m.id + '"]'); if (row) row.classList.toggle('on', qty(m.id) > 0); });
-    c.groups.forEach(function (g, i) {
-      var el = document.querySelector('[data-tally="' + g + '"]'), n = c.sums[g] || 0; if (!el) return;
-      if (i === 0) { el.textContent = n ? n + ' ' + (n === 1 ? 'box' : 'boxes') : ''; el.className = 'tally'; return; }
-      el.textContent = !c.boxes ? '' : n === c.boxes ? '✓ ' + n + ' of ' + c.boxes : n < c.boxes ? (c.boxes - n) + ' more to pick' : (n - c.boxes) + ' too many';
-      el.className = 'tally ' + (!c.boxes ? '' : n === c.boxes ? 'ok' : 'off');
-    });
+    Array.prototype.forEach.call(document.querySelectorAll('.mline'), function (el) { var x = LINES[+el.getAttribute('data-line')]; if (x) el.classList.toggle('ok', lineOk(x)); });
     var unit = bx ? (c.boxes === 1 ? ' box' : ' boxes') : (c.meals === 1 ? ' meal' : ' meals'), count = bx ? c.boxes : c.meals;
     $('barTotal').textContent = count + unit + (c.lines.length && !c.tbd ? ' · ' + money(c.total) : '');
     var note = '';
-    if (c.short.length) note = '<span class="nudge">' + c.short.map(function (x) { return x.n < c.boxes ? 'pick ' + (c.boxes - x.n) + ' more ' + plural(x.g, c.boxes - x.n) : (x.n - c.boxes) + ' too many ' + plural(x.g, 2); }).join(', ') + '</span>';
+    if (bx && c.todo) note = '<span class="nudge">' + c.todo + (c.todo === 1 ? ' meal needs' : ' meals need') + ' a name or picks</span>';
     else if (d && c.meals > 0 && c.meals < d.meals) note = '<span class="nudge">Add ' + (d.meals - c.meals) + ' more for ' + d.pct + '% off</span>';
     else if (c.pct) note = '<span class="got">' + c.pct + '% off applied' + (c.tbd ? '' : ': you save ' + money(c.off)) + '</span>';
-    else if (!c.lines.length) note = bx ? 'Pick a ' + (c.groups[0] || 'meal').toLowerCase() + ' for each person' : 'Add items below';
+    else if (!c.lines.length) note = 'Add items below';
     else if (bx) note = '<span class="got">✓ Every box is complete</span>';
     if (c.tbd && c.lines.length) note += (note ? ' · ' : '') + 'prices TBD';
     $('barNote').innerHTML = note;
     var rows = c.lines.map(function (l) {
-      var r = '<tr><td>' + l.qty + ' × ' + esc(l.name) + '</td><td>' + (l.price == null ? tbd() : money(l.qty * l.price)) + '</td></tr>';
-      if (l.box) r += c.groups.map(function (g) { var ps = c.picks.filter(function (k) { return k.group === g; }); return ps.length ? '<tr><td colspan="2" class="hint" style="padding-left:14px">' + esc(g) + ': ' + ps.map(function (k) { return k.qty + ' ' + esc(k.name); }).join(', ') + '</td></tr>' : ''; }).join('');
+      var r = '<tr><td>' + l.qty + ' × ' + esc(l.name) + '</td><td>' + (SHARE ? '' : l.price == null ? tbd() : money(l.qty * l.price)) + '</td></tr>';
+      if (l.box) r += c.groups.map(function (g) { var t = counts(g); return t ? '<tr><td colspan="2" class="hint" style="padding-left:14px">' + esc(g) + ': ' + esc(t) + '</td></tr>' : ''; }).join('');
       return r;
     });
-    if (!rows.length) rows.push('<tr><td colspan="2" class="hint">Nothing yet. Add items in step 2.</td></tr>');
+    if (!rows.length) rows.push('<tr><td colspan="2" class="hint">Nothing yet. Add meals in step 2.</td></tr>');
+    else if (SHARE) rows.push('<tr><td colspan="2" class="hint">Your school pays for these boxes.</td></tr>');
     else if (c.tbd) rows.push('<tr><td>Total' + (c.pct ? ' (with ' + c.pct + '% off)' : '') + '</td><td>' + tbd('TBD') + '</td></tr>');
     else { if (c.pct) rows.push('<tr><td>Big-order discount (' + c.pct + '%)</td><td>−' + money(c.off) + '</td></tr>'); rows.push('<tr><td><b>Total</b></td><td>' + money(c.total) + '</td></tr>'); }
     $('totals').innerHTML = rows.join('');
@@ -276,22 +311,23 @@ textarea{min-height:76px;resize:vertical}
   function val(id) { return $(id).value.trim(); }
   function payload() {
     var c = calc();
-    return { action: 'mealOrder', unit: val('unit'), director: val('director'), email: val('email'), phone: val('phone'), eatAt: (M.times || []).length ? val('eatAt') : val('eatAtText'), allergies: val('allergies'), notes: val('notes'), website: $('website').value,
-      delivery: (document.querySelector('input[name=delivery]:checked') || {}).value || 'pickup', lines: c.lines.filter(function (l) { return !l.box; }).map(function (l) { return { id: l.id, qty: l.qty }; }).concat(c.picks.map(function (k) { return { id: k.id, qty: k.qty }; })), orderId: edit ? edit.id : undefined, key: edit ? edit.key : undefined };
+    return { action: 'mealOrder', from: val('from'), unit: val('unit'), director: val('director'), email: val('email'), phone: val('phone'), eatAt: (M.times || []).length ? val('eatAt') : val('eatAtText'), allergies: val('allergies'), notes: val('notes'), website: $('website').value,
+      delivery: (document.querySelector('input[name=delivery]:checked') || {}).value || 'pickup', items: c.lines.filter(function (l) { return !l.box; }).map(function (l) { return { id: l.id, qty: l.qty }; }), meals: LINES.map(function (x) { return { id: x.id, who: (x.who || '').trim(), picks: x.picks }; }), known: KNOWN, orderId: edit ? edit.id : undefined, key: edit ? edit.key : undefined, code: VOL ? CODE : undefined };
   }
   function check(p) {
-    if (!p.unit) return ['unit', 'Which unit is this for?'];
-    if (!p.director) return ['director', 'Add your name.'];
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) return ['email', 'Add an email we can send your confirmation to.'];
+    if (SHARE) { if (!p.from) return ['from', 'Add your name, so your director knows who added these.']; }
+    else if (!p.unit && !VOL) return ['unit', 'Which unit is this for?'];
+    if (!SHARE && !p.director) return ['director', 'Add your name.'];
+    if (!SHARE && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) return ['email', 'Add an email we can send your confirmation to.'];
     var c = calc();
-    if (!c.lines.length) return ['items', boxItem() ? 'Pick a ' + (c.groups[0] || 'meal').toLowerCase() + ' for each person.' : 'Add at least one item.'];
-    if (c.short.length) return ['items', 'Every box gets one of each. You have ' + c.boxes + ' ' + plural(c.groups[0], c.boxes) + ' but ' + c.short.map(function (x) { return x.n + ' ' + plural(x.g, x.n); }).join(' and ') + '.'];
-    if (!p.eatAt) return [(M.times || []).length ? 'slots' : 'eatAtText', 'Pick a delivery time.'];
+    if (!c.lines.length) return ['items', boxItem() ? 'Add at least one meal.' : 'Add at least one item.'];
+    for (var i = 0; i < LINES.length; i++) { var x = LINES[i]; if (!lineOk(x)) { var miss = !(x.who || '').trim() ? 'add the name for the box label' : 'pick ' + groups().filter(function (g) { return !x.picks[g]; }).map(function (g) { return g.toLowerCase(); }).join(' and '); return ['lines', 'Meal ' + (i + 1) + (x.who ? ' (' + x.who + ')' : '') + ': ' + miss + '.']; } }
+    if (!SHARE && !p.eatAt) return [(M.times || []).length ? 'slots' : 'eatAtText', 'Pick a delivery time.'];
     return null;
   }
   function mailto(p) {
     var c = calc(), body = 'Group meal pre-order\n\nUnit: ' + p.unit + '\nDirector: ' + p.director + '\nEmail: ' + p.email + '\nCell: ' + p.phone + '\n\n' +
-      c.lines.map(function (l) { return l.qty + ' x ' + l.name; }).join('\n') + '\n' + c.groups.map(function (g) { return g + ': ' + c.picks.filter(function (k) { return k.group === g; }).map(function (k) { return k.qty + ' ' + k.name; }).join(', '); }).join('\n') + '\n\n' + (p.delivery === 'homeroom' ? 'Deliver to our homeroom at ' : 'We will pick up at ') + p.eatAt +
+      c.lines.map(function (l) { return l.qty + ' x ' + l.name; }).join('\n') + '\n' + LINES.map(function (x, i) { return (i + 1) + '. ' + x.who + ': ' + c.groups.map(function (g) { return itemName(x.picks[g]); }).join(', '); }).join('\n') + '\n\n' + (p.delivery === 'homeroom' ? 'Deliver to our homeroom at ' : 'We will pick up at ') + p.eatAt +
       '\nAllergies: ' + p.allergies + '\nNotes: ' + p.notes + '\n';
     location.href = 'mailto:' + M.contact + '?subject=' + encodeURIComponent('Group meal pre-order: ' + p.unit) + '&body=' + encodeURIComponent(body);
   }
@@ -300,13 +336,22 @@ textarea{min-height:76px;resize:vertical}
     $('f').hidden = true; $('bar').hidden = true; $('facts').hidden = true;
     var money2 = r.tbd ? 'Total ' + tbd('TBD') + ': we\'ll confirm prices before you pay.' : (r.discount ? 'With ' + r.pct + '% off (you save ' + money(r.discount) + '), your total is <b>' + money(r.total) + '</b>.' : 'Your total is <b>' + money(r.total) + '</b>.');
     $('done').innerHTML = '<h2>' + (r.changed ? 'Order updated' : 'Order received') + '</h2><div class="big">' + esc(r.orderId) + '</div>' +
-      '<p><b>' + esc(p.unit) + '</b> · ' + (r.boxes ? r.boxes + (r.boxes === 1 ? ' box' : ' boxes') : r.meals + ' meals') + '. ' + money2 + '</p>' +
+      '<p><b>' + esc(M.volunteer ? (/family$/i.test(M.family || '') ? M.family : M.family + ' family') : p.unit) + '</b> · ' + (r.boxes ? r.boxes + (r.boxes === 1 ? ' box' : ' boxes') : r.meals + ' meals') + '. ' + money2 + '</p>' +
       '<p>' + (p.delivery === 'homeroom' ? '🚚 Delivered to your homeroom at <b>' : '🛍️ Ready for pickup at <b>') + esc(p.eatAt) + '</b>' + (p.delivery === 'homeroom' ? '' : ' (' + esc(M.pickup) + ')') + '.</p>' +
-      '<ul>' + c.lines.map(function (l) { return '<li>' + l.qty + ' × ' + esc(l.name) + (l.box ? c.groups.map(function (g) { return '<br><span class="hint">' + esc(g) + ': ' + c.picks.filter(function (k) { return k.group === g; }).map(function (k) { return k.qty + ' ' + esc(k.name); }).join(', ') + '</span>'; }).join('') : '') + '</li>'; }).join('') + '</ul>' +
+      '<ul>' + c.lines.map(function (l) { return '<li>' + l.qty + ' × ' + esc(l.name) + (l.box ? c.groups.map(function (g) { return '<br><span class="hint">' + esc(g) + ': ' + esc(counts(g)) + '</span>'; }).join('') : '') + '</li>'; }).join('') + '</ul>' +
       '<p class="msg note">' + esc(r.payNote) + '</p>' +
+      (r.volunteer && r.venmo ? '<p><a class="pay" href="https://venmo.com/' + encodeURIComponent(r.venmo.replace(/^@/, '')) + '?txn=pay&amount=' + (r.total || 0).toFixed(2) + '&note=' + encodeURIComponent(p.unit + ' SOS meal') + '" target="_blank" rel="noopener">Pay ' + money(r.total || 0) + ' with Venmo</a></p>' : '') +
       '<p>We emailed a confirmation to <b>' + esc(r.email) + '</b> with a link to add to, change or cancel your order' + (M.deadline ? ' until ' + esc(dateText(M.deadline)) + ' at 11:59 PM' : '') + '. Didn\'t get it? Check spam, or email <a href="mailto:' + esc(M.contact) + '">' + esc(M.contact) + '</a>.</p>' +
       (r.key ? '<p class="hint">Bookmark to change it later: <a href="?order=' + encodeURIComponent(r.orderId) + '&amp;k=' + encodeURIComponent(r.key) + '">your order link</a></p>' : '');
-    $('done').hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' });
+    $('done').hidden = false; shareBox(r.shareLink, p.unit); window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function shareBox(link, unit) {
+    if (!link || VOL || SHARE) { $('shareBox').hidden = true; return; }
+    var msg = 'Order a Jimmy John\'s box lunch for your student for the Jan 23 guard contest: ' + link;
+    $('shareBox').innerHTML = '<h2>Let families add their own</h2><p>Text this link to your families. They can add meals for their students to <b>' + esc(unit) + '</b>\'s order, but can\'t see, change or remove anyone else\'s. <b>Every box they add goes on your order and your total</b>, and you\'ll see them on your order link.</p>' +
+      '<input type="text" readonly value="' + esc(link) + '" id="shareLink" onclick="this.select()"><div class="addrow" style="margin-top:8px"><button type="button" class="ghost" id="copyShare">Copy link</button><a class="ghost" style="text-decoration:none;display:inline-block" href="sms:?&body=' + encodeURIComponent(msg) + '">Text it</a></div>';
+    $('shareBox').hidden = false;
+    $('copyShare').onclick = function () { var b = $('copyShare'); (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { $('shareLink').select(); }); };
   }
   function start(m) {
     M = m; $('loading').hidden = true; $('offline').hidden = !offline;
@@ -325,7 +370,9 @@ textarea{min-height:76px;resize:vertical}
       ['unit', 'director', 'email', 'phone', 'allergies', 'notes'].forEach(function (k) { $(k).value = o[k] || ''; });
       if ((M.times || []).length) pickTime(o.eatAt || ''); else $('eatAtText').value = o.eatAt || '';
       var dv = document.querySelector('input[name=delivery][value=' + (/home/i.test(o.delivery) ? 'homeroom' : 'pickup') + ']'); if (dv) dv.checked = true; whereText();
-      o.lines.forEach(function (l) { var el = document.querySelector('input[data-id="' + l.id + '"]'); if (el) el.value = l.qty; });
+      (o.items || []).forEach(function (l) { var el = document.querySelector('input[data-id="' + l.id + '"]'); if (el) el.value = l.qty; });
+      LINES = (o.meals || []).map(function (x) { var pk = {}; groups().forEach(function (g) { pk[g] = (x.picks || {})[g] || ''; }); return { id: x.id, who: x.who, picks: pk, by: x.by || '' }; });
+      KNOWN = LINES.map(function (x) { return x.id; }); if (!LINES.length && boxItem()) LINES.push(blank()); renderLines(); shareBox(o.shareLink, o.unit);
       $('send').textContent = 'Save changes'; $('cancelRow').hidden = !r.open; if (!r.open) $('send').disabled = true;
       update(); perfHint();
     }).catch(function () { $('editing').textContent = 'Couldn\'t load your order. Check your signal and reload.'; });
@@ -343,24 +390,33 @@ textarea{min-height:76px;resize:vertical}
     markSlots(u);
   }
   document.addEventListener('click', function (e) {
+    var ad = e.target.closest('button[data-add]');
+    if (ad) { var n = +ad.getAttribute('data-add'), first = LINES.length; for (var j = 0; j < n; j++) LINES.push(blank()); renderLines(); update(); var w = document.querySelector('.who[data-i="' + first + '"]'); if (w) w.focus(); return; }
+    var rmb = e.target.closest('[data-rm]');
+    if (rmb) { LINES.splice(+rmb.getAttribute('data-rm'), 1); if (!LINES.length) LINES.push(blank()); renderLines(); update(); return; }
     var s = e.target.closest('.slot'); if (s) { pickTime(s.getAttribute('data-t')); if (/delivery time/.test($('err').textContent)) err(''); return; }
     var b = e.target.closest('button[data-d]'); if (!b) return;
     var el = document.querySelector('input[data-id="' + b.getAttribute('data-for') + '"]');
     el.value = Math.max(0, Math.min(300, (Math.floor(Number(el.value)) || 0) + Number(b.getAttribute('data-d')))); update();
   });
-  document.addEventListener('change', function (e) { if (e.target.name === 'delivery') whereText(); });
-  document.addEventListener('input', function (e) { if (e.target.matches('input[data-id]')) update(); if (e.target.id === 'unit') perfHint(); });
+  document.addEventListener('change', function (e) {
+    if (e.target.name === 'delivery') whereText();
+    if (e.target.matches('select[data-g]')) { var x = LINES[+e.target.getAttribute('data-i')]; if (x) { x.picks[e.target.getAttribute('data-g')] = e.target.value; e.target.classList.toggle('need', !e.target.value); update(); } }
+  });
+  document.addEventListener('input', function (e) { if (e.target.matches('input.who')) { var x = LINES[+e.target.getAttribute('data-i')]; if (x) { x.who = e.target.value; update(); } } if (e.target.matches('input[data-id]')) update(); if (e.target.id === 'unit') perfHint(); });
   $('f').addEventListener('submit', function (e) {
     e.preventDefault(); if (busy) return;
     var p = payload(), bad = check(p);
     if (bad) { err(bad[1]); var el = $(bad[0]); if (el.focus) el.focus(); return; }
     err('');
     if (offline) return mailto(p);
+    if (SHARE) return shareSend(p);
     busy = true; $('send').disabled = true; $('send').textContent = 'Sending…';
     api(p).then(function (r) {
       busy = false; $('send').textContent = edit ? 'Save changes' : 'Place order';
       if (r.error) { err(r.error); update(); return; }
       if (edit) r.key = edit.key;
+      if (r.order && r.order.meals) KNOWN = r.order.meals.map(function (x) { return x.id; });
       done(r, p);
     }).catch(function () { busy = false; $('send').textContent = edit ? 'Save changes' : 'Place order'; update(); err('Couldn\'t reach the order system. Check your signal and try again, or email ' + M.contact + '.'); });
   });
@@ -372,8 +428,41 @@ textarea{min-height:76px;resize:vertical}
       $('done').innerHTML = '<h2>Order cancelled</h2><p>Order ' + esc(edit.id) + ' is cancelled. We emailed you a note. Changed your mind? <a href="./">Place a new order</a>.</p>';
     });
   });
+  function shareSend(p) {
+    busy = true; $('send').disabled = true; $('send').textContent = 'Sending…';
+    api({ action: 'mealShareAdd', orderId: SHARE.id, share: SHARE.share, from: p.from, website: p.website, meals: p.meals.map(function (x) { return { who: x.who, picks: x.picks }; }) }).then(function (r) {
+      busy = false; $('send').textContent = 'Add to the order';
+      if (r.error) { err(r.error); update(); return; }
+      $('f').hidden = true; $('bar').hidden = true;
+      $('done').innerHTML = '<h2>Added!</h2><p>' + r.added + (r.added === 1 ? ' meal was' : ' meals were') + ' added to <b>' + esc(r.unit) + '</b>\'s order: ' + r.names.map(esc).join(', ') + '.</p><p>Need to change or remove one? Ask your director: you can only add from this link.</p><p><button type="button" class="ghost" id="addMore">Add more meals</button></p>';
+      $('done').hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' });
+      $('addMore').onclick = function () { LINES = [blank()]; renderLines(); update(); $('done').hidden = true; $('f').hidden = false; $('bar').hidden = false; };
+    }).catch(function () { busy = false; $('send').textContent = 'Add to the order'; update(); err('Couldn\'t reach the order system. Check your signal and try again.'); });
+  }
+  function startShare(m) {
+    M = m; $('loading').hidden = true;
+    document.title = 'Add meals · ' + m.unit; document.querySelector('h1').textContent = 'Add meals to ' + m.unit + '\'s order';
+    $('subline').textContent = 'Jimmy John\'s box lunches for the Jan 23 guard contest: a sandwich, chips and a cookie, labeled with your student\'s name.';
+    $('facts').hidden = true; $('sec1').hidden = true; $('sec34').hidden = true; $('unitHeadText').textContent = 'You'; $('fromBox').hidden = false; $('cancelRow').hidden = true;
+    $('n5').textContent = '3'; $('send').textContent = 'Add to the order';
+    $('shareTop').hidden = false; $('shareTop').innerHTML = '<b>Your director shared this link.</b> Add a meal for each person you\'re ordering for. These boxes go on your unit\'s order, so check with your director about who pays. You can\'t change or remove meals after you send them.' + (m.until ? ' Orders close ' + esc(m.until) + '.' : '');
+    if (!m.open) { $('closed').hidden = false; $('closed').textContent = 'Orders are closed. Ask your director.'; return; }
+    $('f').hidden = false; $('bar').hidden = false; render();
+    $('payHint').textContent = ''; $('backLink').hidden = true;
+  }
+  if (SHARE) {
+    if (!API) { $('loading').textContent = 'The order system isn\'t reachable right now. Try again later.'; return; }
+    api({ action: 'mealShareGet', orderId: SHARE.id, share: SHARE.share }).then(function (r) {
+      if (!r || r.error) { $('loading').hidden = true; $('closed').hidden = false; $('closed').textContent = (r && r.error) || 'This link isn\'t working.'; return; }
+      startShare(r);
+    }).catch(function () { $('loading').textContent = 'Couldn\'t reach the order system. Check your signal and reload.'; });
+    return;
+  }
+  if (VOL && !CODE) { $('loading').hidden = true; $('closed').hidden = false; $('closed').innerHTML = 'Sign in on your <a href="../../">SOS Crew page</a> first, then come back with the Volunteer meals button.'; return; }
   if (!API) { offline = true; start(FALLBACK); return; }
-  api({ action: 'mealMenu' }).then(function (r) {
+  api(VOL ? { action: 'mealMenu', code: CODE } : { action: 'mealMenu' }).then(function (r) {
+    if (VOL && r && r.error) { $('loading').hidden = true; $('closed').hidden = false; $('closed').innerHTML = esc(r.error) + ' <a href="../../">Open SOS Crew</a>.'; return; }
+    if (VOL && r && r.order && !edit) edit = { id: r.order.orderId, key: r.order.key };
     if (!r || r.error || !r.items) { offline = true; return start(FALLBACK); }
     if (!r.items.length) { offline = true; r.items = FALLBACK.items; }
     start(r);
