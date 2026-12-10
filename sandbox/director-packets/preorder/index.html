@@ -103,10 +103,10 @@ textarea{min-height:76px;resize:vertical}
 </div></header>
 
 <main class="wrap">
- <div class="facts" id="facts">
-  <div class="deal" id="factDeal"><small id="dealLabel">Big order deal</small><b id="dealText">10% off 10+ meals</b></div>
-  <div><small>Order by</small><b id="deadline"><span class="tbd">TBD</span></b></div>
-  <div><small id="pickupLabel">Pickup</small><b id="pickup">Concessions</b></div>
+ <div class="facts" id="facts" hidden>
+  <div class="deal" id="factDeal"><small id="dealLabel">Per box</small><b id="dealText">$15.00</b></div>
+  <div><small>Order by</small><b id="deadline">Mon, Jan 18</b></div>
+  <div><small id="pickupLabel">Delivered</small><b id="pickup">To your homeroom</b></div>
   <div><small>Payment</small><b id="payFact">After orders close</b></div>
  </div>
 
@@ -369,7 +369,7 @@ textarea{min-height:76px;resize:vertical}
   function start(m) {
     M = m; $('loading').hidden = true; $('offline').hidden = !offline;
     if (!M.open && !edit) { $('closed').hidden = false; $('closed').innerHTML = 'Pre-orders are closed. Email <a href="mailto:' + esc(M.contact) + '">' + esc(M.contact) + '</a> and we\'ll do what we can.'; render(); return; }
-    $('f').hidden = false; $('bar').hidden = false; render();
+    $('f').hidden = false; $('bar').hidden = false; $('facts').hidden = false; render();
     if (offline) $('send').textContent = 'Email order';
     if (edit && !offline) loadEdit();
   }
