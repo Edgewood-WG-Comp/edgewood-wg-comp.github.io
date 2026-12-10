@@ -84,6 +84,7 @@ textarea{min-height:76px;resize:vertical}
 .mtop input{flex:1}.rm{border:0;background:transparent;color:var(--soft);font:700 26px/1 Barlow;cursor:pointer;padding:4px 8px}.rm:hover{color:var(--redink)}
 .msel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}@media(max-width:560px){.msel{grid-template-columns:1fr}}
 .msel select{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:6px;padding:9px 8px}
+.startrow{margin-top:14px;padding:12px 14px;border:2px dashed var(--red);border-radius:8px}.startrow .hint{margin:8px 0 0}.startrow button{font-weight:700}
 .mnote{width:100%;margin-top:6px;font-size:15px}
 .msel select.need{border-color:#e0a800}.by{font-size:13px;color:var(--soft);margin-top:6px}.by b{color:var(--ok)}
 .addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
@@ -130,7 +131,8 @@ textarea{min-height:76px;resize:vertical}
    <div><label for="phone">Cell <small>(day-of questions)</small></label><input type="tel" id="phone" autocomplete="tel" inputmode="tel"></div>
   </div>
   <label for="email">Email <small>(your confirmation, change link and final total go here)</small></label>
-  <input type="email" id="email" autocomplete="email" required></div>
+  <input type="email" id="email" autocomplete="email" required>
+  <div id="startRow" class="startrow" hidden><button type="button" class="ghost" id="startBtn">💾 Save &amp; share with families</button><p class="hint">Want families to pick their own boxes? Save now to get your family link, text it out, then add the rest and pick a delivery time any time before the cutoff.</p></div></div>
 
   <h2><span class="n" id="n2">2</span>The order</h2>
   <p class="hint" style="margin-top:-4px" id="orderHint">Count performers, staff and drivers. <span id="dealHint"></span></p>
@@ -253,7 +255,7 @@ textarea{min-height:76px;resize:vertical}
     else if (bx && bx.price != null) { $('dealLabel').textContent = 'Per box'; $('dealText').textContent = money(bx.price); }
     else $('factDeal').hidden = true;
     if (bx && M.volunteer) { $('subline').textContent = 'Jimmy John\'s box lunches for SOS Crew volunteers and their families: a sandwich, chips and a cookie, ' + money(bx.price) + ' a box.'; $('orderHint').innerHTML = 'One line per box. Order for yourself and anyone in your family who\'d like one: a name, then a ' + esc(gs.map(function (g) { return g.toLowerCase(); }).join(', ')) + '.'; }
-    else if (bx) { $('subline').textContent = bx.name + 'es for your whole guard, staff and drivers: ' + bx.desc.charAt(0).toLowerCase() + bx.desc.slice(1) + '.'; $('orderHint').innerHTML = 'One line per box, for performers, staff and drivers: the name for the box label, then a ' + esc(gs.map(function (g) { return g.toLowerCase(); }).join(', ')) + '. Want families to fill in their own? After you order, you get a link to text them.'; }
+    else if (bx) { $('subline').textContent = bx.name + 'es for your whole guard, staff and drivers: ' + bx.desc.charAt(0).toLowerCase() + bx.desc.slice(1) + '.'; $('orderHint').innerHTML = 'One line per box, for performers, staff and drivers: the name for the box label, then a ' + esc(gs.map(function (g) { return g.toLowerCase(); }).join(', ')) + '. Want families to fill in their own? Tap Save &amp; share above, or share the link after you order.'; }
     $('deadline').innerHTML = M.deadline ? esc(dateText(M.deadline)) + '<br><span style="font-size:15px">11:59 PM</span>' : tbd();
     if (M.volunteer) $('pickup').innerHTML = /tbd/i.test(M.pickup) ? tbd() : esc(M.pickup);
     else if (M.delivery) { $('pickupLabel').textContent = 'Delivered'; $('pickup').textContent = 'To your homeroom'; }
@@ -357,6 +359,7 @@ textarea{min-height:76px;resize:vertical}
       '<label for="shareMsg" style="margin-top:4px">Ready-made message</label><textarea id="shareMsg" readonly rows="4" style="font-size:14px">' + esc(msg) + '</textarea>' +
       '<div class="addrow" style="margin-top:8px"><button type="button" class="ghost" id="copyMsg">Copy message</button><button type="button" class="ghost" id="copyShare">Copy link only</button><a class="ghost" style="text-decoration:none;display:inline-block" href="sms:?&body=' + encodeURIComponent(msg) + '">Text it</a></div>' +
       '<input type="hidden" id="shareLink" value="' + esc(link) + '">';
+    var fv = !$('f').hidden, h2 = $('n2').parentNode; if (fv) h2.parentNode.insertBefore($('shareBox'), h2); else $('done').parentNode.insertBefore($('shareBox'), $('done').nextSibling);
     $('shareBox').hidden = false;
     var copy = function (b, t, el) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { var o = b.textContent; b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = o; }, 2000); }, function () { if (el) { el.select(); document.execCommand && document.execCommand('copy'); } }); };
     $('copyShare').onclick = function () { copy($('copyShare'), link); };
@@ -370,6 +373,7 @@ textarea{min-height:76px;resize:vertical}
     M = m; $('loading').hidden = true; $('offline').hidden = !offline;
     if (!M.open && !edit) { $('closed').hidden = false; $('closed').innerHTML = 'Pre-orders are closed. Email <a href="mailto:' + esc(M.contact) + '">' + esc(M.contact) + '</a> and we\'ll do what we can.'; render(); return; }
     $('f').hidden = false; $('bar').hidden = false; $('facts').hidden = false; render();
+    $('startRow').hidden = !!(VOL || edit || offline || !boxItem());
     if (offline) $('send').textContent = 'Email order';
     if (edit && !offline) loadEdit();
   }
@@ -432,6 +436,25 @@ textarea{min-height:76px;resize:vertical}
       if (r.order && r.order.meals) KNOWN = r.order.meals.map(function (x) { return x.id; });
       done(r, p);
     }).catch(function () { busy = false; $('send').textContent = edit ? 'Save changes' : 'Place order'; update(); err('Couldn\'t reach the order system. Check your signal and try again, or email ' + M.contact + '.'); });
+  });
+  $('startBtn').addEventListener('click', function () {
+    if (busy) return;
+    var p = payload();
+    var bad = !p.unit ? ['unit', 'Which unit is this for?'] : !p.director ? ['director', 'Add your name.'] : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email) ? ['email', 'Add an email we can send your family link to.'] : null;
+    if (bad) { err(bad[1]); $(bad[0]).focus(); return; }
+    err(''); p.start = true; p.meals = p.meals.filter(function (x, i) { return lineOk(LINES[i]); });
+    busy = true; $('startBtn').disabled = true; $('startBtn').textContent = 'Saving…';
+    api(p).then(function (r) {
+      busy = false; $('startBtn').disabled = false; $('startBtn').textContent = '💾 Save & share with families';
+      if (r.error) { err(r.error); return; }
+      edit = { id: r.orderId, key: r.key }; try { history.replaceState(null, '', '?order=' + encodeURIComponent(r.orderId) + '&k=' + encodeURIComponent(r.key)); } catch (e) {}
+      if (r.order && r.order.meals) KNOWN = r.order.meals.map(function (x) { return x.id; });
+      LINES = LINES.filter(function (x, i) { return lineOk(x); }); if (r.order && r.order.meals) r.order.meals.forEach(function (x, i) { if (LINES[i]) LINES[i].id = x.id; });
+      if (!LINES.length) LINES.push(blank()); renderLines(); update();
+      $('startRow').hidden = true; $('send').textContent = 'Save changes'; $('cancelRow').hidden = false;
+      $('editing').hidden = false; $('editing').innerHTML = '<b>Saved as order ' + esc(r.orderId) + '.</b> Share your family link below. We emailed it to ' + esc(r.email) + ' with your order link, so you can add your own boxes and pick a delivery time any time before the cutoff.';
+      shareBox(r.shareLink, p.unit); $('shareBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }).catch(function () { busy = false; $('startBtn').disabled = false; $('startBtn').textContent = '💾 Save & share with families'; err('Couldn\'t reach the order system. Check your signal and try again.'); });
   });
   $('cancelBtn').addEventListener('click', function () {
     if ($('cancelBtn').dataset.sure !== '1') { $('cancelBtn').dataset.sure = '1'; $('cancelBtn').textContent = 'Tap again to cancel the whole order'; return; }
