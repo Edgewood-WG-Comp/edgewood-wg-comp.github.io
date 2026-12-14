@@ -430,13 +430,14 @@
   try { var v = JSON.parse(get('sosView') || '{}'); S.filter = v.filter || {}; S.onlyOpen = !!v.onlyOpen; } catch (e) {}
   var q = (location.search.match(/[?&]code=([A-Za-z0-9]+)/) || [])[1];
   var mg = (location.search.match(/[?&]merge=([A-Za-z0-9]+)/) || [])[1];   // Dec 8: "combine your family" link from the email
+  var home2 = /[?&]home=two\b/.test(location.search);   // Dec 14: "this is the student's other home" link
   if (q || mg) { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
   var start = (AS ? AS.code : q || get(KEY)).toUpperCase();
   if (mg && !AS) {
     // a combine link: confirm it first, then open the family it lands on
     call({ action: 'config' }).then(function (r) {
       if (!r.error) S.cfg = r;
-      return call({ action: 'mergeConfirm', token: mg }).then(function (m) { flash(m.error ? 'err' : 'ok', m.error || m.msg); if (m.code) return loadFamily(m.code); if (start) return loadFamily(start); render(); });
+      return call({ action: 'mergeConfirm', token: mg, home: home2 ? 'two' : '' }).then(function (m) { flash(m.error ? 'err' : 'ok', m.error || m.msg); if (m.code) return loadFamily(m.code); if (start) return loadFamily(start); render(); });
     });
   }
   // a remembered code: ask for the settings and the family page at the same time (the page carries its own settings)

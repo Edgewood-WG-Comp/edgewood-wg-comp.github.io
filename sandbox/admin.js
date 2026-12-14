@@ -164,9 +164,11 @@
     if (ro && !lk.length) return '';
     return '<h2 style="margin-top:14px">Same family?</h2>' + (lk.length ? lk.map(function (x) {
       return '<div class="status-line"><div><div class="who"><button class="link" data-act="openfam" data-fid="' + esc(x.id) + '">' + esc(x.name + ' · ' + x.id) + '</button></div><div class="whosub">' + esc(x.why + (x.added ? ' · added ' + x.added : '') + ' · ' + x.people.join(', ')) + '</div></div>' +
-        (ro ? '' : '<button class="chk" data-act="merge" data-keep="' + esc(f.id) + '" data-from="' + esc(x.id) + '">Combine into this one</button>') + '</div>';
+        (ro ? '' : '<div class="row" style="flex:none;gap:6px">' + (/student/.test(x.why) ? '<button class="chk" data-act="link" data-keep="' + esc(f.id) + '" data-from="' + esc(x.id) + '">Same student, other home</button>' : '') +
+          '<button class="chk" data-act="merge" data-keep="' + esc(f.id) + '" data-from="' + esc(x.id) + '">Combine into this one</button></div>') + '</div>';
     }).join('') : '<p class="muted">No other family shares an email, phone or student with this one.</p>') +
-      (ro ? '' : '<div class="row" style="margin-top:8px"><input id="mergeid" placeholder="Other family ID, e.g. F0002"><button class="sm ghost" style="flex:none" data-act="merge" data-keep="' + esc(f.id) + '">Combine into this one</button></div><div class="whosub">The other family moves into ' + esc(f.id) + ' and its row is removed. Its old code and sign-in still work and open this family.</div>');
+      (ro ? '' : '<div class="row" style="margin-top:8px"><input id="mergeid" placeholder="Other family ID, e.g. F0002"><button class="sm ghost" style="flex:none" data-act="merge" data-keep="' + esc(f.id) + '">Combine into this one</button></div><div class="whosub">The other family moves into ' + esc(f.id) + ' and its row is removed. Its old code and sign-in still work and open this family.</div>' +
+        '<div class="whosub">Two households with the same student (say, mom and step-mom)? Use <b>Same student, other home</b>: both families stay, the student is listed once on both, and the homes share one set of parent shifts.</div>');
   }
   // ---------- background checks (Settings › Background checks = Yes)
   var BG = ['Cleared', 'Pending', 'Not on file', 'Exempt'];
@@ -508,6 +510,12 @@
       if (!confirm('Combine ' + from + ' into ' + keep + '? Everyone and every signup on ' + from + ' moves to ' + keep + '. This can\'t be undone from here.')) return;
       b.disabled = true;
       call({ action: 'adminMerge', keepId: keep, fromId: from }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); loadFam(keep); });
+    }
+    else if (act === 'link') {   // Dec 14: one student, two homes (both families stay)
+      var lf = b.getAttribute('data-from'), lk = b.getAttribute('data-keep');
+      if (!confirm('Make the student on ' + lf + ' and ' + lk + ' one student, on both homes? Their shifts move to one record. Both families stay.')) return;
+      b.disabled = true;
+      call({ action: 'adminLink', keepId: lk, fromId: lf }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); loadFam(lk); });
     }
     else if (act === 'famdel') {
       var dn = b.getAttribute('data-name'), dfid = b.getAttribute('data-fid');
