@@ -37,9 +37,9 @@
   /* Act as (admins): ?as=<kind>:<code>&asl=<label> opens this tab as someone else. Kept in this tab only; a banner says so. */
   (function () {
     try {
-      var m = location.search.match(/[?&]as=(fam|guide|lead|track|unit):([A-Za-z0-9]+)/), l = location.search.match(/[?&]asl=([^&]*)/);
-      if (m) {
-        sessionStorage.setItem('sosActAs', JSON.stringify({ kind: m[1], code: m[2].toUpperCase(), label: l ? decodeURIComponent(l[1].replace(/\+/g, ' ')) : m[2] }));
+      var m = location.search.match(/[?&]as=(fam|guide|lead|track|unit):([A-Za-z0-9]+)/), l = location.search.match(/[?&]asl=([^&]*)/), me = location.search.match(/[?&]asme=([A-Za-z0-9-]+)/);
+      if (m) {   // asme (Dec 14): the person a guide link acts as (station screens are per person)
+        sessionStorage.setItem('sosActAs', JSON.stringify({ kind: m[1], code: m[2].toUpperCase(), me: me ? me[1].toUpperCase() : '', label: l ? decodeURIComponent(l[1].replace(/\+/g, ' ')) : m[2] }));
         history.replaceState(null, '', location.pathname + location.hash);
       }
       var a = JSON.parse(sessionStorage.getItem('sosActAs') || 'null');

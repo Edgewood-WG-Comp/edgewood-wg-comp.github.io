@@ -8,7 +8,7 @@
   'use strict';
   var C = window.SOS || {}, API = C.API, app = document.getElementById('app'), MODE = document.body.getAttribute('data-mode') || 'board';
   var P = C.ENV === 'LIVE' ? '' : 'sbx_', PUB = MODE === 'live';
-  var S = { b: null, msg: null, unit: '', undo: null, skew: 0, cfg: null, track: '', ucode: '', token: '', fam: '', lead: '', screen: '', ask: null, sending: false, offline: false };
+  var S = { b: null, msg: null, unit: '', undo: null, skew: 0, cfg: null, track: '', ucode: '', token: '', fam: '', me: '', lead: '', screen: '', ask: null, sending: false, offline: false };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function get(k, ss) { try { return (ss ? sessionStorage : localStorage).getItem(k) || ''; } catch (e) { return ''; } }
   function put(k, v, ss) { try { var st = ss ? sessionStorage : localStorage; v ? st.setItem(k, v) : st.removeItem(k); } catch (e) {} }
@@ -16,7 +16,7 @@
   function call(d) {
     if (!API) return Promise.resolve({ error: 'This site is not connected yet.' });
     if (PUB) d.public = true;
-    else { d.trackCode = S.track; d.unitCode = S.ucode; d.idToken = S.token; d.famCode = S.fam; d.leadCode = S.lead; }   // family/lead codes: station volunteers and their leads
+    else { d.trackCode = S.track; d.unitCode = S.ucode; d.idToken = S.token; d.famCode = S.fam; d.meCode = S.me; d.leadCode = S.lead; }   // family/lead codes: station volunteers and their leads; meCode (Dec 14): who this phone is signed in as
     return fetch(API, { method: 'POST', body: JSON.stringify(d) }).then(function (r) { return r.json(); }).catch(function () { return { error: 'No signal. Your taps are saved on this phone and will send when it reconnects.', net: true }; });
   }
   function now() { return Date.now() + S.skew; }
@@ -413,9 +413,9 @@
   S.track = ((q.match(/[?&]t=([A-Za-z0-9]+)/) || [])[1] || get(P + 'sosTrack')).toUpperCase();
   S.ucode = ((q.match(/[?&]unit=([A-Za-z0-9]+)/) || [])[1] || (S.track ? '' : get(P + 'sosUnitCode'))).toUpperCase();
   S.token = get(P + 'sosAdminTok', true);
-  if (!S.track && !S.ucode && !S.token) { S.fam = get(P + 'sosCode'); S.lead = get(P + 'sosLead'); }   // signed in on the family or point-person page (remembered all day)
+  if (!S.track && !S.ucode && !S.token) { S.fam = get(P + 'sosCode'); S.me = get(P + 'sosMe'); S.lead = get(P + 'sosLead'); }   // signed in on the family or point-person page (remembered all day)
   var AS = window.sosActAs ? sosActAs(['fam', 'guide', 'track', 'unit', 'lead']) : null;   // admin acting as someone: this tab only, not as the admin
-  if (AS) { S.track = AS.kind === 'track' ? AS.code : ''; S.ucode = AS.kind === 'unit' ? AS.code : ''; S.token = ''; S.fam = AS.kind === 'guide' || AS.kind === 'fam' ? AS.code : ''; S.lead = AS.kind === 'lead' ? AS.code : '';
+  if (AS) { S.track = AS.kind === 'track' ? AS.code : ''; S.ucode = AS.kind === 'unit' ? AS.code : ''; S.token = ''; S.fam = AS.kind === 'guide' || AS.kind === 'fam' ? AS.code : ''; S.me = AS.kind === 'guide' ? AS.me || '' : ''; S.lead = AS.kind === 'lead' ? AS.code : '';
     var put0 = put; put = function (k, v, ss) { if (/sos(Track|UnitCode|AdminTok)$/.test(k)) return; put0(k, v, ss); }; }
   if (/[?&](t|unit)=/.test(q)) { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {} }
   call({ action: 'config' }).then(function (r) { if (!r.error) S.cfg = r; if (S.track || S.ucode || S.token || S.fam || S.lead) load(); else render(); });

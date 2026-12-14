@@ -4,13 +4,13 @@
 (function () {
   'use strict';
   var C = window.SOS || {}, API = C.API, app = document.getElementById('app');
-  var KEY = (C.ENV === 'LIVE' ? '' : 'sbx_') + 'sosCode';
-  var S = { code: '', fam: null, day: null, date: '', msg: null, picking: '', busy: false, open: {}, filter: {}, onlyOpen: false, fopen: false };
+  var KEY = (C.ENV === 'LIVE' ? '' : 'sbx_') + 'sosCode', KEYME = (C.ENV === 'LIVE' ? '' : 'sbx_') + 'sosMe';   // sosMe (Dec 14): who this phone is signed in as, for station screens
+  var S = { code: '', me: '', fam: null, day: null, date: '', msg: null, picking: '', busy: false, open: {}, filter: {}, onlyOpen: false, fopen: false };
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   var AS = window.sosActAs ? sosActAs(['fam']) : null;   // admin acting as this family: don't touch this browser's own sign-in
-  function put(k, v) { if (AS && k === KEY) return; try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
+  function put(k, v) { if (AS && (k === KEY || k === KEYME)) return; try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
   function label(m) { m = ((m % 1440) + 1440) % 1440; var h = Math.floor(m / 60), mi = m % 60, ap = h >= 12 ? 'PM' : 'AM'; return (h % 12 || 12) + (mi ? ':' + ('0' + mi).slice(-2) : '') + ' ' + ap; }
   function hhmm(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
   function dayParts(iso) { var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return { dow: d.toLocaleDateString('en-US', { weekday: 'short' }), md: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), long: d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) }; }
@@ -26,6 +26,7 @@
   var CHANGES = /^(claim|cancel|extra|extraCancel|addMember|setShirt|setStudentEmail|hatAdd|hatWithdraw)$/;
   function call(d) {
     if (!API) return Promise.resolve({ error: 'This site is not connected yet.' });
+    if (d.code && S.me && d.me === undefined) d.me = S.me;   // the family page shows station screens only for who this phone is signed in as
     var chg = CHANGES.test(d.action) && S.code;
     if (chg) { d.refresh = 1; d.pageDate = S.date || ''; S.pre = null; }
     return fetch(API, { method: 'POST', body: JSON.stringify(d) }).then(function (r) { return r.json(); })
@@ -57,7 +58,7 @@
     if (S.reg) return renderRegister();
     var gid = (S.cfg && S.cfg.googleClientId) || C.GOOGLE_CLIENT_ID;
     app.innerHTML = header('Sign in to pick your shifts') + banner() + startLink() +
-      (S.choose ? '<div class="card"><h2>Which family?</h2>' + S.choose.map(function (c) { return '<button class="ghost" style="width:100%;margin-top:8px" data-act="usecode" data-code="' + esc(c.code) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' : '') +
+      (S.choose ? '<div class="card"><h2>Which family?</h2>' + S.choose.map(function (c) { return '<button class="ghost" style="width:100%;margin-top:8px" data-act="usecode" data-code="' + esc(c.code) + '" data-me="' + esc(c.me || '') + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="card"><h2>Sign in</h2>' +
       (gid ? '<div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div><div class="or">or</div>' : '') +
       '<label for="em">Your email</label><input id="em" type="email" autocomplete="email" inputmode="email" value="' + esc(S.email || '') + '">' +
@@ -124,7 +125,7 @@
     app.querySelector('#gbtn') && (app.querySelector('#gbtn').innerHTML = '<span class="muted">Signing in…</span>');
     call({ action: 'google', idToken: token }).then(function (r) {
       if (r.error) { flash('err', r.error); return render(); }
-      if (r.code) return loadFamily(r.code);
+      if (r.code) return loadFamily(r.code, r.me || '');
       if (r.choose) { S.choose = r.choose; return render(); }
       if (r.register) { S.reg = { email: r.email, verified: true, idToken: token, first: r.first, last: r.last, kids: [{ first: '', last: '', group: '' }] }; render(); }
     });
@@ -267,10 +268,23 @@
       '<div style="margin-top:12px"><button data-act="extra" style="width:100%">Sign up for Extra Help</button></div></div>';
   }
   /* Dec 9: a student can sign in with their own email (not a school one); it opens this same family page. */
+  /* Dec 14 (Nick): anyone on a shift that uses the app needs their own email, so every person's can be set here (adults can't be cleared here). */
   function stuCard() {
-    var st = (S.fam.people || []).filter(function (p) { return p.type === 'Student'; }); if (!st.length) return '';
-    return '<div class="card"><details' + (S.seOpen ? ' open' : '') + ' id="sedet"><summary>Student sign-in</summary><p class="muted">A student can sign in with their own email and see this page too. Use a personal email: school email addresses can\'t get our sign-in links. Or just share your sign-in link with them.</p>' +
+    var st = S.fam.people || []; if (!st.length) return '';
+    return '<div class="card"><details' + (S.seOpen ? ' open' : '') + ' id="sedet"><summary>Sign-in emails</summary><p class="muted">Each person can sign in with their own email and see this page too. Anyone working a shift that uses the SOS Crew app needs their own, because their station screen opens only on a phone signed in as them. Students: use a personal email; school email addresses can\'t get our sign-in links.</p>' +
       st.map(function (p) { return '<label for="se-' + esc(p.id) + '">' + esc(p.name) + '</label><div class="row"><div><input id="se-' + esc(p.id) + '" type="email" placeholder="(none)" value="' + esc(p.email || '') + '"></div><div style="flex:0 0 auto"><button class="sm ghost" data-act="stuemail" data-pid="' + esc(p.id) + '">Save</button></div></div>'; }).join('') + '</details></div>';
+  }
+  /* Dec 14 (Nick): contest-day station screens (guides especially) open only on the phone of the person working the shift.
+   * Says who this phone is signed in as, and lets the family email each other station person their own sign-in link. */
+  function meCard() {
+    var st = (S.fam.me && S.fam.me.station) || []; if (!st.length) return '';
+    var mine = st.filter(function (p) { return p.me; }), others = st.filter(function (p) { return !p.me; });
+    return '<div class="card"><h2>Contest-day station screens</h2><p class="muted">The station screen (like Guide) opens only on the phone of the person working the shift, so each person signs in as themselves on their own phone.</p>' +
+      mine.map(function (p) { return '<div class="status-line"><div><div class="who">' + esc(p.name) + '</div><div class="whosub">This phone is signed in as ' + esc(p.first) + '</div></div><span class="pill done">✓</span></div>'; }).join('') +
+      others.map(function (p) {
+        return '<div class="status-line"><div><div class="who">' + esc(p.name) + '</div><div class="whosub">' + (p.email ? 'Opens on a phone signed in with ' + esc(p.email) + ' (' + esc(p.first) + '\'s own email)' :'No email of ' + esc(p.first) + '\'s own on file. ' + 'Add one under Sign-in emails below, or a coordinator can show ' + esc(p.first) + '\'s sign-in QR at the check-in table.') + '</div></div>' +
+          (p.email ? '<button class="sm ghost" data-act="sendme" data-pid="' + esc(p.id) + '">Email ' + esc(p.first) + ' the link</button>' : '') + '</div>';
+      }).join('') + '</div>';
   }
   function addCard() {
     var g = (S.fam.groups || []).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
@@ -289,7 +303,7 @@
     var html = header(S.fam.family.name) + banner();
     if (!S.fam.open) html += '<div class="banner info">Signups aren\'t open yet. You can look around; we\'ll email when they open.</div>';
     if (S.fam.units && (S.fam.units.board || S.fam.units.track)) html += '<div class="card unitlinks"><h2>Contest day</h2><div class="row" style="flex-wrap:wrap">' + (S.fam.units.board ? '<a class="cbtn alt" href="board.html">HQ board</a>' : '') + (S.fam.units.track ? '<a class="cbtn" href="track.html">My station screen</a>' : '') + '</div><p class="muted" style="margin-bottom:0">Sign in there with Google, or use your tracker link.</p></div>';
-    html += connCard() + shirtCard() + statusCard() + bgCard() + mineCard() + calCard() + mealCard();
+    html += meCard() + connCard() + shirtCard() + statusCard() + bgCard() + mineCard() + calCard() + mealCard();
     if (S.day && S.day.days.length) {
       html += tabs();
       if (S.day.draft) html += '<div class="banner warn">Times are a draft until the contest schedule is final. If your shift moves, we\'ll email you.</div>';
@@ -317,11 +331,12 @@
 
   // ---------- data
   function flash(kind, text) { S.msg = { kind: kind, text: text }; }
-  function loadFamily(code) {
+  function loadFamily(code, me) {
     S.busy = true;
-    return call({ action: 'family', code: code, withDay: 1, date: S.date || '' }).then(function (r) {
-      if (r.error) { if (r.badCode) { put(KEY, ''); S.code = ''; } flash('err', r.error); S.fam = null; return; }
-      S.code = code; put(KEY, code); takePage(r);
+    if (me !== undefined) S.me = me;   // a new sign-in says who this phone is (or nobody: a typed family code)
+    return call({ action: 'family', code: code, withDay: 1, date: S.date || '', me: S.me }).then(function (r) {
+      if (r.error) { if (r.badCode) { put(KEY, ''); put(KEYME, ''); S.code = S.me = ''; } flash('err', r.error); S.fam = null; return; }
+      S.code = code; put(KEY, code); put(KEYME, S.me); takePage(r);
       // contest day: volunteers with a station go straight to their screen (once a session, so Back returns here)
       if (r.units && r.units.track && r.units.today && !(function () { try { return sessionStorage.getItem('sosLaunched'); } catch (x) { return '1'; } })()) { try { sessionStorage.setItem('sosLaunched', '1'); } catch (x) {} location.href = 'track.html'; return; }
       if (!r.day) return loadDay(S.date);   // a server from before Dec 2026 doesn't send the day with the family
@@ -370,7 +385,7 @@
         render();
       });
     }
-    else if (act === 'usecode') { S.choose = null; loadFamily(b.getAttribute('data-code')); }
+    else if (act === 'usecode') { S.choose = null; loadFamily(b.getAttribute('data-code'), b.getAttribute('data-me') || ''); }
     else if (act === 'kidadd') { readRegister(); S.reg.kids.push({ first: '', last: '', group: '' }); render(); }
     else if (act === 'kidrm') { readRegister(); S.reg.kids.splice(+b.getAttribute('data-i'), 1); render(); }
     else if (act === 'regcancel') { S.reg = null; render(); }
@@ -380,13 +395,13 @@
         .then(function (r) {
           if (r.error) { flash('err', r.error); return render(); }
           S.reg = null;
-          if (r.code) { flash('ok', 'Your family is set up. Pick your shifts below.' + (r.note ? ' ' + r.note : '')); return loadFamily(r.code); }
+          if (r.code) { flash('ok', 'Your family is set up. Pick your shifts below.' + (r.note ? ' ' + r.note : '')); return loadFamily(r.code, r.me || ''); }
           flash('ok', r.msg); render();
         });
     }
-    else if (act === 'signin') { var c = document.getElementById('code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!c) return; lock(); loadFamily(c); }
+    else if (act === 'signin') { var c = document.getElementById('code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!c) return; lock(); loadFamily(c, c === get(KEY) ? S.me : ''); }
     else if (act === 'sendcode') { lock(); call({ action: 'sendCode', email: document.getElementById('em').value }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); render(); }); }
-    else if (act === 'signout') { put(KEY, ''); S.code = ''; S.fam = null; S.day = null; try { window.google && google.accounts.id.disableAutoSelect(); } catch (x) {} render(); }
+    else if (act === 'signout') { put(KEY, ''); put(KEYME, ''); S.code = S.me = ''; S.fam = null; S.day = null; try { window.google && google.accounts.id.disableAutoSelect(); } catch (x) {} render(); }
     else if (act === 'day') { S.picking = ''; loadDay(b.getAttribute('data-date')).then(render); }
     else if (act === 'calcopy') { var lk = b.getAttribute('data-link'); (navigator.clipboard ? navigator.clipboard.writeText(lk) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { prompt('Copy this calendar link:', lk); }); }
     else if (act === 'fchip') { var st = b.getAttribute('data-st'); if (S.filter[st]) delete S.filter[st]; else S.filter[st] = 1; saveView(); render(); }
@@ -396,7 +411,7 @@
     else if (act === 'hatpick') { S.hatPicking = id || ''; S.picking = ''; render(); }
     else if (act === 'hatadd') { var hp = b.getAttribute('data-pid'), nt = (document.getElementById('hatnote') || {}).value || ''; lock(); call({ action: 'hatAdd', code: S.code, shiftId: id, personId: hp, note: nt }).then(function (r) { S.hatPicking = ''; if (r.error) { flash('err', r.error); return refresh(); } return refresh(nameOf(hp) + '\'s name is in. The coordinators will let you know.'); }); }
     else if (act === 'hatout') { if (!confirm('Take this name out?')) return; lock(); call({ action: 'hatWithdraw', code: S.code, hatId: id }).then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : 'Name taken out.'); }); }
-    else if (act === 'claim') { lock(); var pid = b.getAttribute('data-pid'); call({ action: 'claim', code: S.code, shiftId: id, personId: pid }).then(function (r) { S.picking = ''; if (r.error) { flash('err', r.error); return refresh(); } return refresh(nameOf(pid) + ' is signed up. Thank you!'); }); }
+    else if (act === 'claim') { lock(); var pid = b.getAttribute('data-pid'); call({ action: 'claim', code: S.code, shiftId: id, personId: pid }).then(function (r) { S.picking = ''; if (r.needEmail) S.seOpen = true; if (r.error) { flash('err', r.error); return refresh(); } return refresh(nameOf(pid) + ' is signed up. Thank you!'); }); }   // needEmail (Dec 14): opens Student sign-in to add it
     else if (act === 'cancel' || act === 'xcancel') {
       if (!confirm('Cancel this shift?')) return; lock();
       call(act === 'cancel' ? { action: 'cancel', code: S.code, signupId: id } : { action: 'extraCancel', code: S.code, extraId: id }).then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : 'Cancelled.'); });
@@ -411,6 +426,7 @@
       call({ action: 'setConnection', code: S.code, personId: cp, connection: cv, detail: cdv.trim() })
         .then(function (r) { if (r.error) { flash('err', r.error); return render(); } return refresh('Thanks! You can sign up for shifts now.'); });
     }
+    else if (act === 'sendme') { lock(); call({ action: 'sendMe', code: S.code, personId: b.getAttribute('data-pid') }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); render(); }); }
     else if (act === 'stuemail') {
       var sid = b.getAttribute('data-pid'), sv = document.getElementById('se-' + sid).value.trim(); lock();
       call({ action: 'setStudentEmail', code: S.code, personId: sid, email: sv })
@@ -428,11 +444,13 @@
 
   // ---------- start: ?code= link from email, else the remembered code
   try { var v = JSON.parse(get('sosView') || '{}'); S.filter = v.filter || {}; S.onlyOpen = !!v.onlyOpen; } catch (e) {}
-  var q = (location.search.match(/[?&]code=([A-Za-z0-9]+)/) || [])[1];
+  var q = (location.search.match(/[?&]code=([A-Za-z0-9]+)/) || [])[1], qme = (location.search.match(/[?&]me=([A-Za-z0-9-]+)/) || [])[1];
   var mg = (location.search.match(/[?&]merge=([A-Za-z0-9]+)/) || [])[1];   // Dec 8: "combine your family" link from the email
   var home2 = /[?&]home=two\b/.test(location.search);   // Dec 14: "this is the student's other home" link
   if (q || mg) { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
   var start = (AS ? AS.code : q || get(KEY)).toUpperCase();
+  // Dec 14: a person's own sign-in link (or QR) has ?me=: who this phone is. A plain family link keeps who it was, same family only
+  S.me = (AS ? AS.me || '' : q ? (qme || (start === get(KEY) ? get(KEYME) : '')) : get(KEYME)).toUpperCase();
   if (mg && !AS) {
     // a combine link: confirm it first, then open the family it lands on
     call({ action: 'config' }).then(function (r) {
