@@ -150,7 +150,7 @@
         '<div class="whosub">Emails: ' + esc(f.emails.join(', ') || 'none') + (f.phones ? ' · Phones: ' + esc(f.phones) : '') + ' · Code: <b>' + esc(f.code) + '</b></div>' +
         '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="sm" style="flex:none" data-act="resend" data-fid="' + esc(f.id) + '">Email sign-in link</button><button class="sm" style="flex:none" data-act="phoneqr" data-fid="' + esc(f.id) + '">Sign in on their phone (QR)</button><a class="cbtn alt" target="_blank" href="' + esc(base + '?code=' + f.code) + '">Open as this family</a></div>' +
         '<h2 style="margin-top:14px">Required shifts</h2>' + S.fam.status.lines.map(function (l) { return '<div class="status-line"><div><div class="who">' + esc(l.who) + '</div><div class="whosub">' + esc((l.group ? l.group + ' · ' : '') + 'required ' + l.owed + ' · signed up ' + l.signed + ' · worked ' + l.worked) + '</div></div>' + (l.needSignup > 0 ? '<span class="pill need">' + l.needSignup + ' more</span>' : '<span class="pill done">✓</span>') + '</div>'; }).join('') +
-        '<h2 style="margin-top:14px">People</h2>' + S.fam.people.map(function (p) { return '<div class="status-line"><div><div class="who">' + esc(p.name) + '</div><div class="whosub">' + esc([p.type, p.group, p.phone, p.email, p.source].filter(String).join(' · ')) + '</div></div>' + (S.who.shirtsOn ? shirtCtl({ id: p.id, size: p.shirt }, S.fam.shirtSizes || []) : '') + bgCtl(p) + '</div>'; }).join('') +
+        '<h2 style="margin-top:14px">People</h2>' + S.fam.people.map(function (p) { return '<div class="status-line"><div><div class="who">' + esc(p.name) + '</div><div class="whosub">' + esc([p.type, p.group, p.phone, p.email, p.source].filter(String).join(' · ')) + '</div></div>' + (p.me ? '<button class="sm ghost" style="flex:none" data-act="personqr" data-pid="' + esc(p.id) + '" title="Signs this phone in as ' + esc(p.first) + ', for their contest-day station screen">' + esc(p.first) + '\'s QR</button>' : '') + (S.who.shirtsOn ? shirtCtl({ id: p.id, size: p.shirt }, S.fam.shirtSizes || []) : '') + bgCtl(p) + '</div>'; }).join('') +
         ((S.fam.adults || []).length ? '<h2 style="margin-top:14px">Connection to the program</h2>' + S.fam.adults.map(connLine).join('') : '') +
         mergeCard(f) + '<h2 style="margin-top:14px">Shifts</h2>' + (S.fam.mine.length ? S.fam.mine.map(function (m) { var p = dayParts(m.date); return '<div class="status-line"><div><div class="who">' + esc(m.person + ' · ' + m.station) + '</div><div class="whosub">' + esc(p.dow + ' ' + p.md + ', ' + m.label + ' · ' + m.status) + '</div></div>' + (m.status === 'Signed up' ? '<button class="chk ns" data-act="' + (m.extraId ? 'xcancel' : 'cancel') + '" ' + (m.extraId ? 'data-x="' + esc(m.extraId) : 'data-s="' + esc(m.signupId)) + '" data-refam="1">Remove</button>' : '') + '</div>'; }).join('') : '<p class="muted">None yet.</p>') +
         (S.who.canEdit === false || S.spot ? '' : '<details style="margin-top:14px"><summary>Delete this family</summary><p class="muted">For someone who shouldn\'t be here. Removes ' + esc(f.name) + ', everyone on it and their shift signups (the spots open up again). Their details are kept on the Log tab.</p><button class="sm ns" data-act="famdel" data-fid="' + esc(f.id) + '" data-name="' + esc(f.name) + '">Delete ' + esc(f.name) + '</button></details>') + '</div>';
@@ -220,7 +220,7 @@
       '<div class="row"><input id="asq" placeholder="Name, email, family, station or guard" value="' + esc(S.asq || '') + '"><button class="sm" style="flex:none" data-act="assearch">Search</button></div></div>' +
       (!r ? '<div class="card">' + spin() + '</div>' : '<div class="card">' + (r.results.length ? r.results.map(function (x) {
         return '<div class="status-line"><div><div class="who">' + esc(x.label) + ' <span class="pill tbd">' + esc(x.type) + '</span></div><div class="whosub">' + esc(x.sub || '') + '</div></div><div class="acts">' +
-          x.links.map(function (l) { return '<a class="cbtn alt" target="_blank" rel="noopener" href="' + esc(AS_PAGE[l.kind] + '?as=' + l.kind + ':' + l.code + '&asl=' + encodeURIComponent(x.label)) + '">' + esc(l.text) + '</a>'; }).join(' ') + '</div></div>';
+          x.links.map(function (l) { return '<a class="cbtn alt" target="_blank" rel="noopener" href="' + esc(AS_PAGE[l.kind] + '?as=' + l.kind + ':' + l.code + (l.me ? '&asme=' + l.me : '') + '&asl=' + encodeURIComponent(x.label)) + '">' + esc(l.text) + '</a>'; }).join(' ') + '</div></div>';
       }).join('') : '<p class="muted">Nothing found. Families: type at least 2 letters of a name or email.</p>') + '</div>');
   }
   function loadActAs(q) { S.asq = q; S.actas = null; render(); return call({ action: 'adminActAs', q: q }).then(function (r) { if (r.error) flash('err', r.error); else S.actas = r; render(); }); }
@@ -412,7 +412,7 @@
     var x = S.qr; if (!x) return '';
     return '<div class="askbg qrbg"><div class="askbox qrbox" role="dialog" aria-modal="true"><h3>' + esc(x.title) + '</h3><p>' + esc(x.sub) + '</p>' +
       qrSvg(x.url) +
-      '<p class="qrnote">' + (x.url.indexOf('?code=') > 0 ? 'Scan with the phone\'s camera. It\'s the family\'s own sign-in link, the same one in their email.' : 'Scan with the phone\'s camera, then sign up with an email.') + '</p>' +
+      '<p class="qrnote">' + (x.url.indexOf('&me=') > 0 ? 'Scan with the phone\'s camera. It\'s this person\'s own sign-in link: show it only to them.' : x.url.indexOf('?code=') > 0 ? 'Scan with the phone\'s camera. It\'s the family\'s own sign-in link, the same one in their email.' : 'Scan with the phone\'s camera, then sign up with an email.') + '</p>' +
       '<div class="askbtns">' + '<button class="link" data-act="qrclose">Done</button></div></div></div>';
   }
   function render() {
@@ -498,7 +498,12 @@
     else if (act === 'phoneqr') {
       // Dec 10 (Nick): no expiry and no one-time limit: the QR is the family's own sign-in link, the same one their email has
       var qf = S.fam && S.fam.family;
-      if (qf) { S.qr = { title: qf.name, sub: 'Scan to sign in on your own phone. No email or code needed.', url: location.href.replace(/admin\.html.*$/, '') + '?code=' + qf.code }; render(); }
+      if (qf) { S.qr = { title: qf.name, sub: 'Scan to sign in on your own phone. No email or code needed. (A contest-day station screen needs that person\'s own QR, by their name below.)', url: location.href.replace(/admin\.html.*$/, '') + '?code=' + qf.code }; render(); }
+    }
+    else if (act === 'personqr') {
+      // Dec 14 (Nick): station screens are per person. This QR signs the phone in as one person (their own link: ?code=&me=)
+      var pf = S.fam && S.fam.family, pp = S.fam && S.fam.people.filter(function (x) { return x.id === b.getAttribute('data-pid'); })[0];
+      if (pf && pp && pp.me) { S.qr = { title: pp.name, sub: 'Scan on ' + pp.first + '\'s own phone. It signs in as ' + pp.first + ' and opens their contest-day station screen.', url: location.href.replace(/admin\.html.*$/, '') + '?code=' + pf.code + '&me=' + pp.me }; render(); }
     }
     else if (act === 'qrclose') { S.qr = null; render(); }
     else if (act === 'assearch') { loadActAs((document.getElementById('asq') || {}).value || ''); }
