@@ -224,13 +224,15 @@
     return '<div class="appnote">' + PHONE_SVG + '<span>You\'ll use the SOS Crew app on your phone during this shift. Watch: ' +
       all.map(function (t) { return '<a href="help/contest-day/' + t[0] + '/" target="_blank" rel="noopener">' + esc(t[1]) + '</a> <span class="len">(' + t[2] + ')</span>'; }).join(' · ') + '</span></div>';
   }
+  /* Dec 14 (Nick): a pick is a preference, not a guarantee; coordinators may move people to cover every station. */
+  var PICK_NOTE = 'Your pick is a preference, not a guarantee. We\'re all volunteers, and the coordinators may need to move people to make sure every station is covered. If we move you, we\'ll let you know.';
   function station(s) {
     var app = appPos(s.station), full = s.open <= 0, yours = s.yours.map(function (y) { return nameOf(y.person); }).join(', ');
     var btn = '';
     if (S.fam.open && !full && s.can.length) btn = '<button class="sm" data-act="pick" data-id="' + esc(s.id) + '">Sign up</button>';
     else if (S.fam.hatOpen && s.hatFor && s.hatFor.length) btn = '<button class="sm ghost" data-act="hatpick" data-id="' + esc(s.id) + '">Put my name in</button>';
     else if ((!full || s.who === 'Assigned') && s.reason && !s.can.length) btn = '<span class="pill tbd">' + esc(s.reason) + '</span>';
-    var picker = S.picking === s.id ? '<div class="picker"><div class="muted" style="margin-bottom:6px">Who is working this?</div><div class="row">' +
+    var picker = S.picking === s.id ? '<div class="picker"><div class="muted" style="margin-bottom:6px">' + PICK_NOTE + '</div><div class="muted" style="margin-bottom:6px">Who is working this?</div><div class="row">' +
       s.can.map(function (pid) { return '<button class="sm" data-act="claim" data-id="' + esc(s.id) + '" data-pid="' + esc(pid) + '">' + esc(nameOf(pid)) + '</button>'; }).join('') +
       '<button class="sm ghost" data-act="pick" data-id="">Never mind</button></div></div>' : '';
     if (S.hatPicking === s.id) picker = '<div class="picker"><div class="muted" style="margin-bottom:6px">The coordinators fill this spot. Putting a name in doesn\'t hold it or count toward your shifts until they place you; we\'ll let you know either way.</div>' +
