@@ -94,6 +94,9 @@ details.block[open]>summary{margin-bottom:6px}
 .tog input{width:auto}
 .filter .row{flex-wrap:wrap}.filter .row button{flex:none}
 .legal{display:block;margin-top:6px;font-size:12px}
+.salesbig{font-size:46px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.salesamt{font-size:18px;white-space:nowrap}
+.num{text-align:right!important;white-space:nowrap}
 /* ---------- dark mode (html.dark, set by theme.js) */
 html.dark{--ink:#F4F4F5;--sub:#A1A1AA;--bg:#0B0B0C;--card:#18181B;--brand:#E5243B;--brand2:#F87171;--accent:#22A04B;--line:#2A2A2E;color-scheme:dark}
 html.dark header{background:linear-gradient(135deg,#000,#141416 60%,#1F1F22);border-bottom:3px solid #E11D48}

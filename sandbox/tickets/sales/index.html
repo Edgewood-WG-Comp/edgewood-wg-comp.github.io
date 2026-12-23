@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ticket sales – SOS Crew</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111113">
+<!-- Copyright (c) 2026 NE Prints & Design, LLC. All rights reserved. -->
+<link rel="icon" type="image/png" sizes="32x32" href="../../img/favicon-32.png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<script src="../../theme.js"></script>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div id="app">
+<header><img class="logo" src="../../img/logo-160.png" alt="" width="72" height="72"><h1>Ticket sales</h1><div class="hsub" id="when">Loading…</div></header>
+<div class="card"><a class="cbtn" href="../">← Back to selling tickets</a></div>
+<div id="out"></div>
+</div>
+<script src="../../config.js"></script>
+<script src="../../sales.js"></script>
+<script>
+/* For the treasurers at the ticket table and for admins. Uses the sign-in this phone already has; checks again every 30 seconds. */
+(function () {
+  var C = window.SOS || {}, P = C.ENV === 'LIVE' ? '' : 'sbx_', date = '', asked = 0, out = document.getElementById('out'), when = document.getElementById('when');
+  function get(k) { try { return localStorage.getItem(P + k) || sessionStorage.getItem(P + k) || ''; } catch (e) { return ''; } }
+  function load() {
+    var n = ++asked;
+    fetch(C.API, { method: 'POST', body: JSON.stringify({ action: 'ticketReport', famCode: get('sosCode'), meCode: get('sosMe'), idToken: get('sosAdminTok'), date: date }) }).then(function (r) { return r.json(); }).then(function (r) {
+      if (n !== asked) return;   // a newer request is on its way
+      if (r.noAccess) { when.textContent = 'Not signed in'; out.innerHTML = '<div class="card"><p>These numbers are for the people working the ticket table and for admins.</p><p style="margin-bottom:0"><a class="cbtn alt" href="../../">Sign in on your SOS Crew page</a></p></div>'; return; }
+      if (r.error) throw 0;
+      when.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      out.innerHTML = sosSales(r);
+    }).catch(function () { if (n === asked) when.textContent = 'Can\'t reach the server. Trying again…'; });
+  }
+  out.addEventListener('click', function (e) { var b = e.target.closest('[data-act="salesday"]'); if (b) { date = b.getAttribute('data-date'); load(); } });
+  setInterval(function () { if (!document.hidden) load(); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+  load();
+})();
+</script>
+</body>
+</html>

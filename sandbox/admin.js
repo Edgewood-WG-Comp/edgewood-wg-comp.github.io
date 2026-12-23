@@ -28,7 +28,7 @@
   function flash(kind, text) { S.msg = { kind: kind, text: text }; }
   /* Dec 2026 (from the Hub's lag fixes): admin screens are kept for 2 minutes, so going back to one is instant. A kept screen
    * shows at once and is checked with the server quietly behind it (redrawn only if something changed); any change clears them. */
-  var READS = /^(config|adminWho|adminDay|adminFamily|adminFamilies|adminShort|adminFlags|adminHat|adminShirts|adminBg|adminSetup|adminAccess|adminUnits|adminSearch|adminActAs|adminShortCsv|adminShirtsCsv)$/, KEPT = {};
+  var READS = /^(config|adminWho|adminDay|adminFamily|adminFamilies|adminShort|adminFlags|adminHat|adminShirts|adminSales|adminBg|adminSetup|adminAccess|adminUnits|adminSearch|adminActAs|adminShortCsv|adminShirtsCsv)$/, KEPT = {};
   function view(d, apply) {
     var k = JSON.stringify(d), hit = KEPT[k], fresh = hit && Date.now() - hit.t < 120000;
     if (fresh) { apply(JSON.parse(hit.s)); render(); d._bg = 1; }   // _bg: no spinner for the quiet check
@@ -48,8 +48,8 @@
     return (C.ENV !== 'LIVE' ? '<div class="sandbox">TEST SITE</div>' : '') +
       '<header class="adm"><img class=\"logo\" src=\"img/logo-160.png\" alt=\"SOS Crew – Edgewood Winter Guard\" width=\"72\" height=\"72\"><div class="eyebrow">' + esc(d.event || C.EVENT) + ' · Admin</div><h1>' + esc(d.app || C.NAME) + (S.who ? (S.who.canEdit === false ? ' <span class="adminpill spot">' + esc(S.who.role) + '</span>' : ' <span class="adminpill">' + esc(S.who.role || 'Admin') + '</span> <button class="adminpill spottog' + (S.spot ? ' spot' : '') + '" data-act="spot" title="Look around without being able to change anything">Spotter ' + (S.spot ? 'on' : 'off') + '</button>') : '') + '</h1>' +
       (S.who ? '<div class="hsub">' + esc(S.who.email) + '</div><div class="navpills">' +
-        [['grid', 'Day grid'], ['setup', 'Setup'], ['units', 'Units'], ['fam', 'Families'], ['short', 'Who\'s short'], ['hat', 'Hat']].concat(S.who.bgOn ? [['checks', 'Checks']] : []).concat(S.who.shirtsOn ? [['shirts', 'Shirts']] : []).concat([['review', 'Review']].concat(S.who.canEdit !== false ? [['actas', 'Act as']] : [])).concat(S.who.canManage ? [['access', 'Access']] : []).map(function (x) { return '<button class="np' + (S.view === x[0] ? ' on' : '') + '" data-act="view" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
-        '<a class="np" href="board.html">HQ board</a><a class="np" href="track.html">Station screens</a><a class="np" href="live.html">Public board</a><a class="np" href="lead.html">Point-person view</a><a class="np" href="help/admin/">Admin help</a><a class="np back" href="./">← My family page</a></div>' : '') + '</header>';
+        [['grid', 'Day grid'], ['setup', 'Setup'], ['units', 'Units'], ['fam', 'Families'], ['short', 'Who\'s short'], ['hat', 'Hat'], ['sales', 'Ticket sales']].concat(S.who.bgOn ? [['checks', 'Checks']] : []).concat(S.who.shirtsOn ? [['shirts', 'Shirts']] : []).concat([['review', 'Review']].concat(S.who.canEdit !== false ? [['actas', 'Act as']] : [])).concat(S.who.canManage ? [['access', 'Access']] : []).map(function (x) { return '<button class="np' + (S.view === x[0] ? ' on' : '') + '" data-act="view" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+        '<a class="np" href="board.html">HQ board</a><a class="np" href="tickets/">Ticket table</a><a class="np" href="track.html">Station screens</a><a class="np" href="live.html">Public board</a><a class="np" href="lead.html">Point-person view</a><a class="np" href="help/admin/">Admin help</a><a class="np back" href="./">← My family page</a></div>' : '') + '</header>';
   }
   function footer() {
     return '<footer><div class="pills"><a class="mappill" href="maps/"><svg class="mapico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8a7.2 7.2 0 0 0-7.2 7.2c0 5.3 7.2 13.2 7.2 13.2s7.2-7.9 7.2-13.2A7.2 7.2 0 0 0 12 1.8zm0 10a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/></svg><span>Event maps</span></a><a class="mappill" href="help/admin/"><svg class="mapico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8a10.2 10.2 0 1 0 0 20.4 10.2 10.2 0 0 0 0-20.4zm.1 16.4a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8zm1.6-6.1c-.8.5-1 .8-1 1.5v.4h-1.9v-.5c0-1.3.4-2 1.5-2.7.8-.5 1.1-.9 1.1-1.5 0-.7-.6-1.2-1.4-1.2-.9 0-1.5.5-1.6 1.4H8.5c.1-2 1.6-3.2 3.6-3.2 2.1 0 3.4 1.1 3.4 2.8 0 1.2-.6 2-1.8 2.7z"/></svg><span>Help</span></a></div><a href="./">Volunteer signup</a> · Site help? <a href="mailto:nick.ely@gmail.com">nick.ely@gmail.com</a>' + (S.who ? ' · <button class="link" data-act="out">Sign out</button>' : '') +
@@ -202,6 +202,10 @@
       '<div class="card"><h2>No size yet · ' + need.length + '</h2>' + (need.length ? need.map(line).join('') : '<p class="muted">Everyone has a size. 🎉</p>') + '</div>' +
       '<div class="card"><details><summary>Everyone with a size · ' + have.length + '</summary>' + have.map(line).join('') + '</details></div>';
   }
+  // ---------- ticket sales (Dec 23): totals from the Ticket Sales tab, checked again every 30 seconds while this screen is open
+  function renderSales() { return S.sales ? sosSales(S.sales) : '<div class="card">' + spin() + '</div>'; }
+  function loadSales() { return view({ action: 'adminSales', date: S.salesDate || '' }, function (r) { S.sales = r; }); }
+  setInterval(function () { if (S.who && S.view === 'sales' && !document.hidden) loadSales(); }, 30000);
   function loadShirts() { return view({ action: 'adminShirts' }, function (r) { S.shirts = r; }); }
   function loadChecks() { return view({ action: 'adminBg' }, function (r) { S.bg = r; }); }
   // ---------- who's short
@@ -418,7 +422,7 @@
   }
   function render() {
     if (!S.who) return renderSignIn();
-    var body = S.view === 'units' ? renderUnits() : S.view === 'access' ? renderAccess() + trackersCard() : S.view === 'setup' ? renderSetup() : S.view === 'fam' ? renderFam() : S.view === 'short' ? renderShort() : S.view === 'review' ? renderReview() : S.view === 'actas' ? renderActAs() : S.view === 'hat' ? renderHat() : S.view === 'checks' ? renderChecks() : S.view === 'shirts' ? renderShirts() : renderGrid();
+    var body = S.view === 'units' ? renderUnits() : S.view === 'access' ? renderAccess() + trackersCard() : S.view === 'setup' ? renderSetup() : S.view === 'fam' ? renderFam() : S.view === 'short' ? renderShort() : S.view === 'review' ? renderReview() : S.view === 'actas' ? renderActAs() : S.view === 'hat' ? renderHat() : S.view === 'checks' ? renderChecks() : S.view === 'shirts' ? renderShirts() : S.view === 'sales' ? renderSales() : renderGrid();
     var ro = S.who.canEdit === false || S.spot;
     app.innerHTML = header() + (ro ? '<div class="banner info">' + (S.who.canEdit === false ? 'View only. As ' + esc(S.who.role) + ' you see everything but can\'t change anything.' : 'Spotter mode is on: you can look around without changing anything. Tap SPOTTER ON in the title to edit again.') + '</div>' : '') + banner() + body + footer() + qrBox();
     if (ro) Array.prototype.forEach.call(app.querySelectorAll('.w, .postsel, .plc, [data-act=mark], [data-act=cancel], [data-act=xcancel], [data-act=place], [data-act=resend], [data-act=phoneqr], [data-act=newday], [data-act=editshift], [data-act=postadd], [data-act=postdel], [data-act=leadnew], [data-act=leadedit], [data-act=leademail], [data-act=leaddel]'), function (el) { el.remove(); });
@@ -432,11 +436,11 @@
   function loadFlags() { S.flags = null; render(); return view({ action: 'adminFlags' }, function (r) { S.flags = r; }); }
   function refresh() { return S.view === 'fam' && S.fam ? loadFam(S.fam.family.id) : loadDay(); }
   // Nov 21 (Nick): one place that opens a screen and loads only what that screen needs (nav pills and direct links both use it)
-  var VIEWS = ['grid', 'setup', 'units', 'fam', 'short', 'hat', 'checks', 'shirts', 'review', 'actas', 'access'];
+  var VIEWS = ['grid', 'setup', 'units', 'fam', 'short', 'hat', 'checks', 'shirts', 'sales', 'review', 'actas', 'access'];
   function goView(v) {
     S.view = v;
     if (v === 'units') loadUnits(); else if (v === 'access') { loadAccess(); loadUnits(); } else if (v === 'setup') loadSetup(); else if (v === 'short') loadShort();
-    else if (v === 'review') loadFlags(); else if (v === 'hat') loadHat(); else if (v === 'actas') loadActAs(S.asq || ''); else if (v === 'checks') loadChecks(); else if (v === 'shirts') loadShirts(); else if (v === 'grid') loadDay(); else render();
+    else if (v === 'review') loadFlags(); else if (v === 'hat') loadHat(); else if (v === 'actas') loadActAs(S.asq || ''); else if (v === 'checks') loadChecks(); else if (v === 'shirts') loadShirts(); else if (v === 'sales') loadSales(); else if (v === 'grid') loadDay(); else render();
   }
   // Direct links ("warp zones" from Nick's launcher): admin.html?v=short, ?v=fam&q=Smith (searches right away), ?date=YYYY-MM-DD (day grid).
   // Only the screen asked for loads; the day grid isn't fetched first. Sign-in and the server's access checks are unchanged.
@@ -532,6 +536,7 @@
     }
     else if (act === 'resend') { b.disabled = true; call({ action: 'adminSendCode', familyId: b.getAttribute('data-fid') }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); render(); }); }
     else if (act === 'which') { S.which = b.getAttribute('data-w'); loadShort(); }
+    else if (act === 'salesday') { S.salesDate = b.getAttribute('data-date'); loadSales(); }
     else if (act === 'shirtcsv') { call({ action: 'adminShirtsCsv' }).then(function (r) { if (r.error) { flash('err', r.error); return render(); } var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.csv], { type: 'text/csv' })); a.download = 'sos-crew-shirts.csv'; document.body.appendChild(a); a.click(); a.remove(); }); }
     else if (act === 'csv') { call({ action: 'adminShortCsv', which: S.which }).then(function (r) { if (r.error) { flash('err', r.error); return render(); } var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.csv], { type: 'text/csv' })); a.download = 'sos-crew-short-' + S.which + '.csv'; document.body.appendChild(a); a.click(); a.remove(); }); }
     else if (act === 'sday') { S.sdate = b.getAttribute('data-date'); S.edit = ''; S.newday = false; render(); }

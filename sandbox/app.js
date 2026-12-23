@@ -215,11 +215,13 @@
     [/gym door|performance door/i, [['inspection-door', 'Performance door', '0:26']]],
     [/prop in door|prop out door|prop staging/i, [['prop-crews', 'Prop crews', '1:00']]],
     [/^inspection/i, [['inspection-door', 'Inspection', '0:26']]],
-    [/contest hq/i, [['hq-board', 'HQ board', '1:16']]]
+    [/contest hq/i, [['hq-board', 'HQ board', '1:16']]],
+    [/ticket/i, []]   // Dec 23: the ticket screen; no tutorial yet
   ];
   function appPos(name) { for (var i = 0; i < APP_POS.length; i++) if (APP_POS[i][0].test(name || '')) return APP_POS[i][1]; return null; }
   var PHONE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
   function appNote(tut) {
+    if (!tut.length) return '<div class="appnote">' + PHONE_SVG + '<span>You\'ll use the SOS Crew app on your phone during this shift.</span></div>';
     var all = tut.concat([['how-tracking-works', 'How tracking works', '1:56']]);
     return '<div class="appnote">' + PHONE_SVG + '<span>You\'ll use the SOS Crew app on your phone during this shift. Watch: ' +
       all.map(function (t) { return '<a href="help/contest-day/' + t[0] + '/" target="_blank" rel="noopener">' + esc(t[1]) + '</a> <span class="len">(' + t[2] + ')</span>'; }).join(' · ') + '</span></div>';
@@ -304,7 +306,7 @@
     var dp = S.day && S.day.date ? dayParts(S.day.date) : null;
     var html = header(S.fam.family.name) + banner();
     if (!S.fam.open) html += '<div class="banner info">Signups aren\'t open yet. You can look around; we\'ll email when they open.</div>';
-    if (S.fam.units && (S.fam.units.board || S.fam.units.track)) html += '<div class="card unitlinks"><h2>Contest day</h2><div class="row" style="flex-wrap:wrap">' + (S.fam.units.board ? '<a class="cbtn alt" href="board.html">HQ board</a>' : '') + (S.fam.units.track ? '<a class="cbtn" href="track.html">My station screen</a>' : '') + '</div><p class="muted" style="margin-bottom:0">Sign in there with Google, or use your tracker link.</p></div>';
+    if (S.fam.units && (S.fam.units.board || S.fam.units.track || S.fam.units.tickets)) html += '<div class="card unitlinks"><h2>Contest day</h2><div class="row" style="flex-wrap:wrap">' + (S.fam.units.board ? '<a class="cbtn alt" href="board.html">HQ board</a>' : '') + (S.fam.units.track ? '<a class="cbtn" href="track.html">My station screen</a>' : '') + (S.fam.units.tickets ? '<a class="cbtn" href="tickets/">Ticket screen</a>' : '') + '</div>' + (S.fam.units.board || S.fam.units.track ? '<p class="muted" style="margin-bottom:0">Sign in there with Google, or use your tracker link.</p>' : '') + '</div>';
     html += meCard() + connCard() + shirtCard() + statusCard() + bgCard() + mineCard() + calCard() + mealCard();
     if (S.day && S.day.days.length) {
       html += tabs();
@@ -339,8 +341,8 @@
     return call({ action: 'family', code: code, withDay: 1, date: S.date || '', me: S.me }).then(function (r) {
       if (r.error) { if (r.badCode) { put(KEY, ''); put(KEYME, ''); S.code = S.me = ''; } flash('err', r.error); S.fam = null; return; }
       S.code = code; put(KEY, code); put(KEYME, S.me); takePage(r);
-      // contest day: volunteers with a station go straight to their screen (once a session, so Back returns here)
-      if (r.units && r.units.track && r.units.today && !(function () { try { return sessionStorage.getItem('sosLaunched'); } catch (x) { return '1'; } })()) { try { sessionStorage.setItem('sosLaunched', '1'); } catch (x) {} location.href = 'track.html'; return; }
+      // contest day: volunteers with a station go straight to their screen (once a session, so Back returns here); with both a unit station and the ticket table they pick
+      if (r.units && !r.units.track !== !r.units.tickets && r.units.today && !(function () { try { return sessionStorage.getItem('sosLaunched'); } catch (x) { return '1'; } })()) { try { sessionStorage.setItem('sosLaunched', '1'); } catch (x) {} location.href = r.units.tickets ? 'tickets/' : 'track.html'; return; }
       if (!r.day) return loadDay(S.date);   // a server from before Dec 2026 doesn't send the day with the family
     }).then(function () { S.busy = false; render(); });
   }
