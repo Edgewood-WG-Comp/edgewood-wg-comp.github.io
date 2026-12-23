@@ -36,9 +36,9 @@
     }).catch(function () { if (n === asked) when.textContent = 'Can\'t reach the server. Trying again…'; });
   }
   out.addEventListener('click', function (e) { var b = e.target.closest('[data-act="salesday"]'); if (b) { date = b.getAttribute('data-date'); load(); } });
-  setInterval(function () { if (!document.hidden) load(); }, 30000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
-  load();
+  setInterval(function () { if (C.TICKETS && !document.hidden) load(); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (C.TICKETS && !document.hidden) load(); });
+  if (C.TICKETS) load(); else when.textContent = 'Recording sales isn\'t turned on yet.';
 })();
 </script>
 </body>
