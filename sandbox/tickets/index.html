@@ -23,7 +23,10 @@ h1,.name,.price,.count,.amt,.clear{font-family:"Barlow Condensed","Arial Narrow"
 #app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 header{background:linear-gradient(115deg,#0C0C0D 0 50%,var(--red) 50% 57%,#0C0C0D 57% 59%,var(--red) 59% 60.5%,#0C0C0D 60.5%);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
 header img{display:block;width:44px;height:44px}
-h1{margin:0;flex:1;font-size:27px;font-weight:800;line-height:1}
+.title{flex:1;min-width:0}
+#who{font-size:14px;line-height:1.2;color:#D4D4D8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#who:empty{display:none}
+h1{margin:0;font-size:27px;font-weight:800;line-height:1}
 main{flex:1;width:100%;max-width:900px;margin:0 auto;padding:16px 14px 12px;display:flex;flex-direction:column;justify-content:center;gap:12px}
 #tickets{display:grid;gap:14px}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -56,11 +59,15 @@ button:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
 .undo{flex:none;min-height:48px;padding:0 20px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-weight:600;font-size:17px}
 .connect{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 2px 3px rgba(0,0,0,.18)}
 .connect label{display:block;font-weight:600}
+.connect a{color:inherit;font-weight:600}
+.connect p:empty{display:none}
 .connect p{margin:2px 0 10px;color:var(--sub);font-size:15px}
 .connect .bad{color:#B91C1C;font-weight:600}
 html.dark .connect .bad{color:#FCA5A5}
 .connect div{display:flex;gap:8px}
-.connect input{flex:1;min-width:0;height:48px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:600 18px Barlow,system-ui,sans-serif;text-transform:uppercase}
+.connect input{flex:1;min-width:0;height:48px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:600 18px Barlow,system-ui,sans-serif;}
+.connect #code{text-transform:uppercase}
+.connect div+label{margin-top:10px}
 .connect button{flex:none;padding:0 20px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:600}
 .note{margin:0;min-height:52px;display:grid;place-content:center;color:var(--sub);font-size:15px;text-align:center;text-wrap:balance}
 .pay{position:sticky;bottom:0;background:#0C0C0D;color:#fff;border-top:5px solid var(--red);padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
@@ -73,25 +80,30 @@ html.dark .connect .bad{color:#FCA5A5}
 .paid:disabled{background:#2B2B30;color:#B4B4BC;cursor:default}
 .amt{display:block;font-size:clamp(38px,12vw,64px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
 .how{display:block;font-size:15px;font-variant-numeric:tabular-nums}
-.clear{display:block;width:100%;min-height:52px;margin-top:10px;border:2px solid #6B6B74;border-radius:14px;background:transparent;color:#fff;font-weight:700;font-size:22px}
+.under{display:flex;gap:10px;margin-top:10px}
+.clear{flex:1;min-width:0;min-height:52px;display:grid;place-content:center;text-decoration:none;border:2px solid #6B6B74;border-radius:14px;background:transparent;color:#fff;font-weight:700;font-size:22px}
 .clear:active:not(:disabled){background:#2B2B30}
 .clear:disabled{border-color:#2B2B30;color:#8E8E97;cursor:default}
 @media (min-width:640px){#tickets{grid-template-columns:1fr 1fr}}
 @media (max-width:350px){.ticket{--stub:84px}.price{font-size:44px}.step{width:56px;height:56px}.name{font-size:22px}}
 @media (max-width:639px) and (max-height:620px){header{padding-block:6px}header img{width:32px;height:32px}main{padding-block:10px 8px;gap:8px}#tickets{gap:10px}.ticket{min-height:112px}.main{padding-block:8px;gap:2px}.step{width:54px;height:54px}.count{font-size:42px}.note{font-size:14px}
- .pay{padding-top:8px}.paid{padding-block:6px 8px}.clear{min-height:46px;margin-top:8px}.last,.note{min-height:44px}.undo{min-height:44px}}
+ .pay{padding-top:8px}.paid{padding-block:6px 8px}.clear{min-height:46px}.under{margin-top:8px}.last,.note{min-height:44px}.undo{min-height:44px}}
 @media (min-width:640px) and (max-height:480px){header{padding-block:4px}header img{width:30px;height:30px}h1{font-size:22px}main{padding-block:8px;gap:6px}.ticket{min-height:116px}.main{padding-block:8px;gap:4px}.step{width:52px;height:52px}
- .pay{display:grid;grid-template-columns:1fr 200px;gap:16px;align-items:center;padding-block:8px}.pay>*{margin:0}.amt{font-size:40px}}
+ .pay{display:grid;grid-template-columns:1fr 200px;gap:16px;align-items:center;padding-block:8px}.pay>*{margin:0}.under{flex-direction:column;gap:6px;margin:0}.clear{min-height:42px;font-size:19px}.amt{font-size:40px}}
 @media (prefers-reduced-motion:reduce){.step,.paid{transition:none}}
 </style>
 </head>
 <body>
 <div id="app">
-<header><img src="../img/logo-160.png" alt="" width="44" height="44"><h1>Tickets</h1><div class="sync" id="sync" role="status"><i></i><span></span></div></header>
+<header><img src="../img/logo-160.png" alt="" width="44" height="44"><div class="title"><h1>Tickets</h1><div id="who"></div></div><div class="sync" id="sync" role="status"><i></i><span></span></div></header>
 <main>
  <form class="connect" id="connect" hidden>
-  <label for="code">Ticket table code</label>
+  <b>Sign in to record sales</b>
   <p id="connectMsg"></p>
+  <p>Working the ticket table? Sign in on <a href="../">your SOS Crew page</a>, then open the ticket screen from there. On a shared tablet, enter the ticket table code.</p>
+  <label for="name">Your name (goes on every sale)</label>
+  <div><input id="name" autocomplete="name" maxlength="40"></div>
+  <label for="code">Ticket table code</label>
   <div><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="submit">Connect</button></div>
  </form>
  <div id="tickets"></div>
@@ -103,7 +115,7 @@ html.dark .connect .bad{color:#FCA5A5}
   <button class="paid" id="payCash" type="button"><b>Cash</b><span class="amt" id="cash"></span><span class="how">No fee</span></button>
   <button class="paid cc" id="payCard" type="button"><b>Credit card</b><span class="amt" id="card"></span><span class="how" id="fee"></span></button>
  </div>
- <button class="clear" id="clear" type="button">Clear</button>
+ <div class="under"><button class="clear" id="clear" type="button">Clear</button><a class="clear" id="links" href="sales/" hidden>See sales</a></div>
 </section>
 </div>
 <script src="../config.js"></script>
@@ -165,8 +177,8 @@ html.dark .connect .bad{color:#FCA5A5}
 
   // ---- Recording. Tapping Cash or Credit card saves the sale on this phone at once and clears the screen; sending it to the
   // sheet happens behind the scenes and retries until the sheet confirms. Each sale's ID is made here, so a resend never counts twice.
-  var C = window.SOS || {}, P = C.ENV === 'LIVE' ? '' : 'sbx_', KEYQ = P + 'sosTicketQueue', KEYC = P + 'sosTicketCode', KEYD = P + 'sosTicketPhone';
-  var mem = {}, stuck = {}, sending = false, timer = 0, wait = 0, badCode = false, last = null;
+  var C = window.SOS || {}, P = C.ENV === 'LIVE' ? '' : 'sbx_', KEYQ = P + 'sosTicketQueue', KEYC = P + 'sosTicketCode', KEYD = P + 'sosTicketPhone', KEYW = P + 'sosTicketWho', KEYN = P + 'sosTicketName';
+  var mem = {}, stuck = {}, sending = false, timer = 0, wait = 0, noAccess = false, triedCode = false, again = false, last = null;
   function get(k) { if (stuck[k]) return mem[k]; try { return localStorage.getItem(k); } catch (e) { return mem[k]; } }
   function put(k, v) { mem[k] = v; try { localStorage.setItem(k, v); stuck[k] = false; } catch (e) { stuck[k] = true; } }   // storage full or blocked: kept in memory while the page is open
   function queue() { try { return JSON.parse(get(KEYQ) || '[]'); } catch (e) { return []; } }
@@ -177,6 +189,16 @@ html.dark .connect .bad{color:#FCA5A5}
   }
   if (!get(KEYD)) put(KEYD, randomId(4));
 
+  // Who this phone is: signed in on the family page (sosCode + sosMe), signed in as an admin, or connected with the code.
+  function admin() { var t = get(P + 'sosAdminTok'); if (!t) try { t = sessionStorage.getItem(P + 'sosAdminTok'); } catch (e) {} return t || ''; }
+  function known() { return !!(get(KEYC) || get(P + 'sosMe') || admin()); }
+  function whoIs() { try { return JSON.parse(get(KEYW) || '{}'); } catch (e) { return {}; } }
+  /** A volunteer's sales count only on the day of their shift; any other day is practice. */
+  function practice() {
+    var days = whoIs().days, d = new Date(); if (!days) return '';
+    var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    return days.indexOf(today) < 0 ? 'Practice' : '';
+  }
   function add(entry) { entry.k = randomId(10); put(KEYQ, JSON.stringify(queue().concat(entry))); status(); send(); }
   function record(paid) {
     var sub = subtotal(); if (!sub) return;
@@ -184,6 +206,7 @@ html.dark .connect .bad{color:#FCA5A5}
     TICKETS.forEach(function (t, i) { sale[t.key] = counts[i]; });
     last = { id: sale.id, counts: counts.slice() };
     clear();
+    if (practice()) { last = null; return lastLine('Practice sale: ' + money(sub + fee) + ', not recorded', false); }
     lastLine((paid === 'CC' ? 'Credit card ' : 'Cash ') + money(sub + fee) + ' recorded', true);
     add(sale);
   }
@@ -199,40 +222,45 @@ html.dark .connect .bad{color:#FCA5A5}
   });
 
   function status() {
-    var n = queue().length, need = !get(KEYC) || badCode, s = $('sync');
-    s.className = 'sync' + (need ? ' off' : n ? ' wait' : '');
-    s.lastChild.textContent = need ? 'Not connected' : n ? n + ' to send' : 'All saved';
+    var n = queue().length, need = !known() || noAccess, p = need ? '' : practice(), s = $('sync');
+    s.className = 'sync' + (need ? ' off' : n || p ? ' wait' : '');
+    s.lastChild.textContent = need ? 'Not signed in' : n ? n + ' to send' : p || 'All saved';
     $('connect').hidden = !need;
-    $('connectMsg').className = badCode ? 'bad' : '';
-    $('connectMsg').textContent = (badCode ? 'That code didn\u2019t work. Check it and try again.' : 'Enter it once to record sales in the spreadsheet.') + (n ? ' ' + n + (n === 1 ? ' entry is' : ' entries are') + ' waiting on this phone.' : '');
+    $('who').textContent = need ? '' : whoIs().name || '';
+    $('links').hidden = need || !whoIs().sales;
+    $('connectMsg').className = triedCode && noAccess ? 'bad' : '';
+    $('connectMsg').textContent = (triedCode && noAccess ? 'That code didn\u2019t work. Check it and try again. ' : '') + (n ? n + (n === 1 ? ' entry is' : ' entries are') + ' waiting on this phone.' : '');
   }
   function later() { clearTimeout(timer); wait = Math.min(60000, wait ? wait * 2 : 3000); timer = setTimeout(send, wait); }
   function send(check) {
-    var code = get(KEYC), batch = queue().slice(0, 50);
-    if (sending || !code || badCode || (!batch.length && check !== true)) return;
+    var batch = queue().slice(0, 50);
+    if (sending) { if (check === true) again = true; return; }
+    if (!known() || (noAccess && check !== true) || (!batch.length && check !== true)) return;
     sending = true; clearTimeout(timer);
     var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 45000);
-    fetch(C.API, { method: 'POST', signal: stop.signal, body: JSON.stringify({ action: 'ticketSales', code: code, device: get(KEYD), entries: batch }) })
+    fetch(C.API, { method: 'POST', signal: stop.signal, body: JSON.stringify({ action: 'ticketSales', code: get(KEYC), seller: get(KEYN), famCode: get(P + 'sosCode'), meCode: get(P + 'sosMe'), idToken: admin(), device: get(KEYD), entries: batch }) })
       .then(function (r) { return r.json(); })
       .then(function (r) {
-        if (r.badCode) { if (get(KEYC) === code) badCode = true; return; }
+        if (r.noAccess) { noAccess = true; return; }
         if (!r.ok) throw new Error(r.error);
+        noAccess = triedCode = false; put(KEYW, JSON.stringify({ name: r.name, days: r.days, sales: r.sales }));
         var done = {}; r.done.forEach(function (k) { done[k] = 1; });
         put(KEYQ, JSON.stringify(queue().filter(function (e) { return !done[e.k]; })));   // read again: sales made while this was sending stay
         wait = 0;
       })
       .then(function () { finish(false); }, function () { finish(true); });
-    function finish(failed) { clearTimeout(t); sending = false; status(); if (failed) later(); else if (queue().length) send(); }
+    function finish(failed) { clearTimeout(t); sending = false; status(); if (failed) later(); else if (queue().length || again) { var c = again; again = false; send(c); } }
   }
-  function connect(code) { put(KEYC, code.trim().toUpperCase()); badCode = false; wait = 0; status(); send(true); }
-  $('connect').addEventListener('submit', function (e) { e.preventDefault(); if ($('code').value.trim()) connect($('code').value); });
-  function retryNow() { wait = 0; send(); }
+  function connect(code) { if (!get(KEYN)) return ask(code); put(KEYC, code.trim().toUpperCase()); triedCode = true; noAccess = false; wait = 0; status(); send(true); }
+  $('connect').addEventListener('submit', function (e) { e.preventDefault(); var n = $('name').value.trim(); if (n) put(KEYN, n); if (!get(KEYN)) return $('name').focus(); if ($('code').value.trim()) connect($('code').value); });
+  function ask(code) { $('code').value = code; status(); $('connect').hidden = false; $('name').focus(); }   // a code link: still ask who is selling
+  function retryNow() { wait = 0; status(); send(true); }   // also checks again who this phone is: they may have just signed in
   window.addEventListener('online', retryNow);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) retryNow(); });
 
   function fromLink() {   // the link from the sheet's menu carries the code: /tickets/#code=XXXXXXXX
     var m = /[#&]code=([A-Za-z0-9]+)/.exec(location.hash); if (!m) return false;
-    history.replaceState(null, '', location.pathname); connect(m[1]); return true;
+    history.replaceState(null, '', location.pathname); $('name').value = get(KEYN) || ''; connect(m[1]); return true;
   }
   window.addEventListener('hashchange', fromLink);
 
