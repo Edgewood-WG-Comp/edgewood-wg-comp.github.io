@@ -232,9 +232,13 @@ html.dark .cpill.done{background:transparent;color:#9CA3AF;border:1px solid #3F3
 .qrbg{align-items:center}
 /* ---------- admin: Assign board (Dec 23) */
 .asum{font-size:15px}.asum .w2t{color:var(--warn)}.ahow{margin:4px 0 12px}
-.aboard{display:grid;grid-template-columns:250px 1fr;gap:14px;align-items:start}
-.apool{position:sticky;top:10px;max-height:calc(100vh - 20px);display:flex;flex-direction:column;gap:8px}
-.apool .spills{overflow-y:auto;min-height:60px;align-content:flex-start}
+#app.wide.full{max-width:1900px}
+.aboard{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,24vw,360px);gap:14px;align-items:start}
+.apool{position:sticky;top:10px;height:calc(100vh - 20px);display:flex;flex-direction:column;gap:8px}
+.apool .spills{overflow-y:auto;align-content:flex-start;padding:3px}
+.apool .aqueue{flex:0 0 auto;max-height:45%;min-height:84px;border-radius:10px;background:rgba(127,127,140,.1);padding:8px;margin-bottom:6px}.apool .arest{flex:1 1 0;min-height:0}
+.ahint{font-size:13px;color:var(--sub);align-self:center}.spn.has{background:#FEF3C7;color:#92400E}
+.adragging .apool .aqueue{outline:2px dashed var(--brand2);outline-offset:-2px}
 .apool,.spot{border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
 .apool{border-style:dashed}
 .aspots{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:10px}
@@ -256,4 +260,4 @@ button.here{margin-top:8px;width:100%}.apool button.here{margin:0;flex:none}
 .abar.err{background:#7F1D1D}.abar.warn{background:#78350F}.abar button{flex:none;background:#fff;color:#18181B}
 html.dark .apill{background:#2E2E33;color:#F4F4F5}html.dark .apill.stu{background:#1E3A5F;color:#DBEAFE}html.dark .apill.two{border-color:#F59E0B}html.dark .apill i.w2{color:#FCD34D}
 html.dark .abar{background:#3F3F46}html.dark .abar.err{background:#7F1D1D}html.dark .abar.warn{background:#78350F}html.dark .abar button{background:#fff;color:#18181B}
-@media (max-width:760px){.aboard{grid-template-columns:1fr}.apool{position:static;max-height:none}.apool .spills{max-height:170px}.apill{min-height:38px}}
+@media (max-width:760px){.aboard{grid-template-columns:1fr}.apool{position:static;height:auto;order:-1}.apool .aqueue{max-height:none}.apool .arest{flex:none;max-height:170px}.apill{min-height:38px}}

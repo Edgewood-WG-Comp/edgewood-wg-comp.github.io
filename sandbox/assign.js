@@ -22,9 +22,9 @@
     function pill(p, s) {
       if (!p.uid) p.uid = ++uid; byUid[p.uid] = p;
       var two = s && counted(p) ? clashes(p, s) : [], fixed = !o.canEdit() || (s && !counted(p));
-      var tip = [p.type, p.group, p.family, two.length ? 'also on ' + two.map(function (x) { return x.station; }).join(', ') : '', s && p.status !== 'Signed up' ? p.status : ''].filter(String).join(' · ');
+      var tip = [p.type, p.group, p.family, !s && p.was ? 'was on ' + p.was : '', two.length ? 'also on ' + two.map(function (x) { return x.station; }).join(', ') : '', s && p.status !== 'Signed up' ? p.status : ''].filter(String).join(' · ');
       return '<button type="button" class="apill' + (p.type === 'Student' ? ' stu' : '') + (two.length ? ' two' : '') + (fixed ? ' fixed' : '') + (sel === p ? ' sel' : '') + (hit(p) ? '' : ' dim') + '" data-uid="' + p.uid + '" title="' + esc(tip) + '"' + (fixed ? ' tabindex="-1"' : ' aria-pressed="' + (sel === p) + '"') + '>' +
-        esc(p.name) + (p.type === 'Student' ? '<i>student</i>' : '') + (two.length ? '<i class="w2">' + (two.length + 1) + ' spots</i>' : '') + (s && p.status === 'Checked in' ? '<i>in ✓</i>' : '') + (s && p.status === 'No-show' ? '<i>no-show</i>' : '') + '</button>';
+        esc(p.name) + (p.type === 'Student' ? '<i>student</i>' : '') + (two.length ? '<i class="w2">' + (two.length + 1) + ' spots</i>' : '') + (s && p.status === 'Checked in' ? '<i>in ✓</i>' : '') + (s && p.status === 'No-show' ? '<i>no-show</i>' : '') + (!s && p.was ? '<i>was ' + esc(p.was) + '</i>' : '') + '</button>';
     }
     function hit(p) { return !q || p.name.toLowerCase().indexOf(q.toLowerCase()) >= 0; }
     function card(s, many) {
@@ -41,6 +41,7 @@
     }
     function inner() {
       var d = o.board(), all = {}, two = {}, open = 0, over = 0, count = {};
+      var queue = d.pool.filter(function (p) { return p.was; }), rest = d.pool.filter(function (p) { return !p.was; });
       byUid = {};
       d.shifts.forEach(function (s) {
         count[s.station] = (count[s.station] || 0) + 1;
@@ -50,11 +51,14 @@
       var twoN = Object.keys(two).length, list = d.shifts.slice().sort(function (a, b) { return a.station === b.station ? a.start - b.start : a.station < b.station ? -1 : 1; });
       return '<div class="asum"><b>' + plural(Object.keys(all).length, 'person').replace('persons', 'people') + '</b> signed up · <b>' + open + '</b> open · <b>' + over + '</b> too many' + (twoN ? ' · <b class="w2t">' + twoN + '</b> on two spots at once' : '') + '</div>' +
         (o.canEdit() ? '<p class="muted ahow">Drag a name to another spot, or tap it and then tap <b>Move here</b>. On a phone, press and hold to drag. Nobody is emailed.</p>' : '') +
-        '<div class="aboard"><aside class="apool" data-drop=""><div class="sphead"><h3>No spot yet</h3><b class="spn">' + d.pool.length + '</b></div>' +
+        '<div class="aboard"><div class="aspots">' + list.map(function (s) { return card(s, count[s.station] > 1); }).join('') + '</div>' +
+        '<aside class="apool" data-drop="">' +
         '<input id="aq" type="search" placeholder="Find a name" aria-label="Find a name" value="' + esc(q) + '">' +
         (sel && shiftOf(sel) ? '<button type="button" class="sm here" data-a="here">Take off their spot</button>' : '') +
-        '<div class="spills">' + (d.pool.length ? d.pool.map(function (p) { return pill(p, null); }).join('') : '<span class="muted">Everyone has a spot.</span>') + '</div></aside>' +
-        '<div class="aspots">' + list.map(function (s) { return card(s, count[s.station] > 1); }).join('') + '</div></div>' + bar();
+        '<div class="sphead"><h3>To place</h3><b class="spn' + (queue.length ? ' has' : '') + '">' + queue.length + '</b></div>' +
+        '<div class="spills aqueue">' + (queue.length ? queue.map(function (p) { return pill(p, null); }).join('') : '<span class="ahint">' + (o.canEdit() ? 'Drag someone here to take them off their spot. They wait here until you place them.' : 'Nobody is waiting.') + '</span>') + '</div>' +
+        '<div class="sphead"><h3>Not signed up</h3><b class="spn">' + rest.length + '</b></div>' +
+        '<div class="spills arest">' + (rest.length ? rest.map(function (p) { return pill(p, null); }).join('') : '<span class="muted">Everyone else has a spot.</span>') + '</div></aside></div>' + bar();
     }
     function bar() {
       if (sel) return '<div class="abar" role="status"><span>Moving <b>' + esc(sel.name) + '</b></span><button type="button" class="sm" data-a="cancel">Cancel</button></div>';
@@ -63,12 +67,12 @@
     }
     function draw() {
       var el = document.getElementById('assign'); if (!el || !o.board()) return;
-      var pool = el.querySelector('.apool .spills'), top = pool ? pool.scrollTop : 0, typing = document.activeElement && document.activeElement.id === 'aq';
+      var pool = el.querySelector('.arest'), top = pool ? pool.scrollTop : 0, typing = document.activeElement && document.activeElement.id === 'aq';
       el.innerHTML = inner();
-      pool = el.querySelector('.apool .spills'); if (pool) pool.scrollTop = top;
+      pool = el.querySelector('.arest'); if (pool) pool.scrollTop = top;
       if (typing) { var i = document.getElementById('aq'); i.focus(); i.setSelectionRange(q.length, q.length); }
     }
-    function say(text, kind, undo) { toast = { text: text, kind: kind, undo: undo }; clearTimeout(toastT); toastT = setTimeout(function () { toast = null; if (!drag) draw(); }, kind === 'err' ? 12000 : 8000); }
+    function say(text, kind, undo) { toast = { text: text, kind: kind, undo: undo }; clearTimeout(toastT); toastT = setTimeout(function () { toast = null; if (!drag) draw(); }, kind === 'err' ? 15000 : 12000); }
 
     // ---------- moving. to = a shift, or null for the no-spot list
     function send(job, after) {
@@ -86,8 +90,8 @@
       if (from === to) return draw();
       if (to && to.people.some(function (x) { return x.personId === p.personId; })) { say(p.name + ' is already on ' + to.station + '.', 'err'); return draw(); }
       if (from) from.people.splice(from.people.indexOf(p), 1); else d.pool.splice(d.pool.indexOf(p), 1);
-      if (to) { if (!from) p.status = 'Signed up'; to.people.push(p); to.hat = to.hat.filter(function (n) { return n !== p.name; }); }
-      else if (!spotsOf(p.personId).length) { d.pool.push(p); d.pool.sort(byName); }
+      if (to) { if (!from) p.status = 'Signed up'; p.was = ''; to.people.push(p); to.hat = to.hat.filter(function (n) { return n !== p.name; }); }
+      else if (!spotsOf(p.personId).length) { p.was = from.station; d.pool.push(p); d.pool.sort(byName); }
       // taking someone off one of two spots can't be undone by dragging back from the list, so there's no Undo for that
       var undo = undoing || (!to && d.pool.indexOf(p) < 0) ? null : function () { move(p, from, true); };
       say(undoing ? 'Put back.' : p.name + (to ? ' is on ' + to.station + '.' : ' is off ' + from.station + '.'), '', undo);
