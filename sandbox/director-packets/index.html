@@ -140,6 +140,17 @@ footer a{color:#ff8091}
 @media(max-width:700px){.bigmenu{grid-template-columns:1fr 1fr}.preorder{flex-direction:column}}
 .pin{width:1.1em;height:1.1em;vertical-align:-.2em}
 .price{font-weight:700;color:var(--redink)}
+.cheerwhere{margin:-2px 0 6px;font-weight:700;color:var(--redink)}
+.hmenu{margin:6px 0 0;padding:4px 10px;background:light-dark(#fff5f6,#22100f);border-left:4px solid var(--red)}
+.corral{display:flex;gap:22px;align-items:center;margin:0 0 18px;padding:16px 20px;background:#111;color:#f4f4f4;border-radius:14px;position:relative;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
+.corral::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 0 84%,#ff5a5a 84% 87%,transparent 87% 89%,#4fd6df 89% 92%,transparent 92% 94%,#ffb648 94% 97%,transparent 97%);opacity:.9}
+.corral>*{position:relative}.corral>div{padding-right:16%}.corral img{width:150px;height:150px;flex:none}
+.corral h3{margin:0 0 6px;font-size:30px;color:#fff;letter-spacing:.01em}.corral p{margin:0 0 8px;max-width:58ch}
+.ckick{font:700 14px/1 Barlow,sans-serif!important;text-transform:uppercase;letter-spacing:.08em;color:#4fd6df;margin-bottom:6px!important}
+.cchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.cchips span{background:#222;border:1px solid #444;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:600}
+.cprice b{color:#ffb648;font-size:1.15em}
+@media(max-width:700px){.corral>div{padding-right:0}.corral{flex-direction:column;text-align:center}.cchips{justify-content:center}.corral::before{opacity:.35}}
+@media print{.corral{padding:8px 14px;gap:14px;margin-bottom:8px}.corral img{width:1.05in;height:1.05in}.corral h3{font-size:18pt;margin-bottom:3px}.corral p{font-size:9.5pt;margin-bottom:5px}.cchips{margin-bottom:5px}.cchips span{font-size:8.5pt}.bigmenu{margin:6px 0 10px}.mtile{padding:8px}.preorder{padding:10px 14px}}
 .mprice{font:800 30px/1 "Barlow Condensed",sans-serif;color:var(--redink)}.mdesc{font-size:15px}
 .mlist{list-style:none;margin:2px 0 0;padding:0;width:100%;text-align:left}.mlist li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:3px 0}.mlist li:last-child{border:0}.mlist small{display:block;font-size:12px;color:var(--muted,#666)}.mlist i{font-style:normal;font-weight:800;color:var(--redink)}
 .menu{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;align-items:center}
@@ -194,9 +205,9 @@ table{break-inside:avoid}
   </div>
   <div class="facts">
    <div><span>Units arrive at</span><b>Stop 1, Door 3</b></div>
-   <div><span>Spectator doors open</span><b class="tbd">Time TBD</b></div>
+   <div><span>Spectator doors open</span><b>11:00 AM</b></div>
    <div><span>General admission</span><b>$10</b></div>
-   <div><span>Day-of contest number</span><b class="tbd">Number TBD</b></div>
+   <div><span>Day-of contest number</span><b>Sarah · <span class="tbd">number TBD</span></b></div>
   </div>
   <p class="share"><b>No outside food or drink through the main (spectator) entrance.</b> Units, directors and prop crews, who enter through the back entrance, may bring their own.</p>
   <div class="dl"><a class="btn" href="showcase-of-spins-director-packet.pdf">Download the packet (PDF)</a><a class="btn alt" href="#drivers">Driver sheet</a><a class="btn alt" href="../maps/">Event maps</a></div>
@@ -285,15 +296,16 @@ table{break-inside:avoid}
    </tbody>
   </table></div>
   <div>
-   <p>Doors open at <span class="tbd">time TBD</span>. Tickets at the door, cash or card (<span class="tbd">card fee TBD</span>), and online at <span class="tbd">ticket link TBD</span>.</p>
+   <p>Doors open at <b>11:00 AM</b>. Tickets at the door, cash or card (2.9% card fee).</p>
    <p>Accessible parking is lot <i class="lot">B</i>, second left, and accessible seating is <span class="tbd">location TBD</span>. Space is limited, so please save it for guests who can't use the bleachers.</p>
-   <p>Concessions are next to the gym; tickets and vendors are in the lobby.</p>
+   <p>Concessions are next to the gym, plus the student-run <b>Coffee Corral</b> (see Concessions). Tickets are in the lobby.</p>
   </div>
  </div>
  <div class="cheer">
   <h3>💐 Cheer on your guard! 💐</h3>
+  <p class="cheerwhere">Find us in the commons near the main entrance</p>
   <ul class="cheerlist">
-   <li><b>🌹 Wooden roses</b> for your favorite performer, in every color and they never wilt<br><span class="price">1 for $4 · 3 for $10 · 6 for $18</span> <span class="tbd">Location TBD</span></li>
+   <li><b>🌹 Wooden roses</b> for your favorite performer, in every color and they never wilt<br><span class="price">1 for $4 · 3 for $10 · 6 for $18</span></li>
    <li><b><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(35 12 12)"><rect x="7.2" y="1" width="4.3" height="22" rx="1.6" fill="#c9965b"/><rect x="12.5" y="1" width="4.3" height="22" rx="1.6" fill="#b07d45"/><rect x="6.3" y="10.2" width="11.4" height="3.6" rx="1.8" fill="#8a8f96"/></g></svg> Spirit clips</b><br>Buy them, decorate them at the booth, then clip them on to cheer for other guards! <span class="price">1 for $2 · 3 for $5</span></li>
    <li><b>📣 Shout-outs</b> <span class="price">$2 each</span><br>Announced as that guard gets ready to perform</li>
   </ul>
@@ -304,18 +316,29 @@ table{break-inside:avoid}
  </div>
  <div class="promo" style="margin-top:10px">
   <h3>👕 Guard apparel on site: 185 Promotions</h3>
-  <p style="margin:0">185 Promotions will be on site with color guard apparel, and they'll be making <b>custom apparel</b> right at the contest. Stop by and take home something to remember the day! <span class="tbd">Location TBD</span></p>
+  <p style="margin:0">185 Promotions will be on site with color guard apparel, and they'll be making <b>custom apparel</b> right at the contest. Find them in the commons near the main entrance and take home something to remember the day!</p>
  </div>
 </div></section>
 
 <section id="concessions"><div class="wrap">
  <h2 class="bighead">Concessions</h2>
- <p class="lead">Concessions are next to the gym and open all day. Cash or card (<span class="tbd">card fee TBD</span>). <span class="tbd">Hours TBD</span></p>
+ <p class="lead">Concessions are next to the gym and open all day. Cash or card (2.9% card fee).</p>
  <div class="bigmenu">
   <div class="mtile canes"><img src="img/raising-canes.png" alt="Raising Cane's Chicken Fingers"><b>Raising Cane's meal</b><span class="mprice">$10</span><span class="mdesc">3 chicken fingers, toast and Cane's sauce</span></div>
   <div class="mtile"><span class="emo">🌭</span><b>Hot food</b><ul class="mlist"><li><span>Hot dog meal<small>hot dog, chips, drink</small></span><i>$7</i></li><li><span>Hot dog</span><i>$3</i></li><li><span>Soft pretzel</span><i>$3</i></li><li><span>Nachos</span><i>$3</i></li></ul></div>
   <div class="mtile"><span class="emo">🍿</span><b>Snacks</b><ul class="mlist"><li><span>Popcorn</span><i>$2</i></li><li><span>Chips</span><i>$2</i></li><li><span>Candy</span><i>$2</i></li></ul></div>
   <div class="mtile"><span class="emo">🥤</span><b>Drinks</b><ul class="mlist"><li><span>Soda or Gatorade</span><i>$3</i></li><li><span>Water</span><i>$2</i></li></ul></div>
+ </div>
+
+ <div class="corral">
+  <img src="img/coffee-corral.png" alt="Coffee Corral, est. 2022">
+  <div>
+   <p class="ckick">☕ Student-run, right here at Edgewood</p>
+   <h3>Edgewood Coffee Corral</h3>
+   <p>Our students' own coffee shop is open for the contest! Warm up with a coffee, cool down with a frappuccino or a refresher, or try a seasonal special.</p>
+   <div class="cchips"><span>☕ Coffee</span><span>🧋 Frappuccinos</span><span>🍓 Refreshers</span><span>🍂 Seasonal specials</span></div>
+   <p class="cprice">Most drinks <b>$2.00 to $4.50</b> <span class="tbd">Full menu and location coming soon</span></p>
+  </div>
  </div>
  <!--meals--><div class="preorder" data-meals>
   <div>
@@ -344,7 +367,6 @@ table{break-inside:avoid}
    <li>Main entrance off Edgewood Dr, west along the drive, down the northwest lot's east aisle.</li>
    <li>Drop your guard at <b>Stop 1</b>, Door 3 (west doors).</li>
    <li>Park in <b>lot E</b>: back in with a spotter, fill in number order, keep the center lane clear.</li>
-   <li>You may need to bring the bus back to Stop 1 to load after the guard clears its homeroom.</li>
   </ul></div>
   <div class="card"><h3>Prop truck drivers</h3><ul class="tight">
    <li>Main entrance, around the west side to the south drive.</li>
@@ -354,8 +376,8 @@ table{break-inside:avoid}
   </ul></div>
  </div>
  <div class="cols" style="margin-top:10px">
-  <div class="card"><h3>Driver wristbands</h3><p>One wristband per steering wheel, up to 2 per guard (bus and prop truck), in your director packet or handed out at the curb by the parking crew, before anyone enters the building.</p><p style="margin:0">Your bus may need to come back to Stop 1 to load uniforms and equipment after your guard clears its homeroom. Please plan that with your driver.</p></div>
-  <div class="card"><h3>Driver hospitality</h3><p style="margin:0">Bus and prop truck drivers are welcome in the hospitality room in the <b>library</b>, shared with directors. Please wear your driver wristband. <span class="tbd">Menu TBD</span></p></div>
+  <div class="card"><h3>Driver meal tickets</h3><p style="margin:0">One meal ticket per steering wheel, up to 2 per guard (bus and prop truck), in your director packet or handed out at the curb by the parking crew. Bring it to hospitality for your meal.</p></div>
+  <div class="card"><h3>Driver hospitality</h3><p style="margin:0">Bus and prop truck drivers are welcome in the hospitality room in the <b>library</b>, shared with directors. Please bring your meal ticket.</p><p class="hmenu">🤠 <b>Texas Roadhouse</b> chili, potatoes and salad</p></div>
  </div>
 </div></section>
 
@@ -393,7 +415,7 @@ table{break-inside:avoid}
   <div>
    <h3>At check-in</h3>
    <ul class="tight">
-    <li>Please check in no earlier than <span class="tbd">2 hours?</span> before your performance time.</li>
+    <li>Please check in no earlier than <b>1 hour before your transit time to warm-up</b>. Check-in opens at 10:30 AM.</li>
     <li>The director comes in first to sign in. Your guard waits at the door, then enters single file.</li>
     <li>You receive wristbands for your performers, plus <b>8 backside</b> and <b>2 frontside</b> wristbands for staff, prop crew and chaperones. Those helpers sit backside only and come to check-in with you to get them.</li>
     <li>Extra helpers: <b>$3</b> backside or <b>$10</b> frontside, bought at check-in with the director.</li>
@@ -408,7 +430,6 @@ table{break-inside:avoid}
    <p>Homerooms are marked-off sections of the hallways at Stop <i class="n sm">5</i>, not classrooms. Changing rooms are designated at your homeroom, and all storage is in the homeroom hallway. Your guide will point out the nearest restrooms. Please don't leave valuables in homeroom areas; Edgewood is not responsible for missing items.</p>
   </div>
  </div>
- <div class="rule">Please clear your homeroom within <span class="tbd">1 hour? (may not be needed)</span> after your performance so later units can use it.</div>
 </div></section>
 
 <section id="flow"><div class="wrap">
@@ -426,12 +447,12 @@ table{break-inside:avoid}
    <li><i class="n">6</i><div><b>Meet your props, holding</b><p>Props are staged before you leave warm-up and travel with you.</p></div></li>
    <li><i class="n">6</i><div><b>Perform</b><p>Main gym, in through unit entry, out through unit exit.</p></div></li>
    <li><i class="n">3</i><div><b>Tarp out</b><p>Snake your tarp out unit exit into the south hallway and fold it onto your tarp cart. It goes straight out the prop exit to loading. There is no separate refolding area.</p></div></li>
-   <li><i class="n">5</i><div><b>Back to homeroom</b><p>With your guide. Clear it within the time above.</p></div></li>
+   <li><i class="n">5</i><div><b>Back to homeroom</b><p>With your guide.</p></div></li>
   </ol>
  </div>
  <div class="cols" style="margin-top:12px">
-  <div class="card"><h3>Warm-up, fieldhouse</h3><p style="margin:0">Two areas, A and B, side by side. Warm-up is double your class's performance interval (16 minutes for Class A, for example). Music during the <b>second half</b> only; bring your own speaker <span class="tbd">confirm</span>. Staff give 5, 3 and 1-minute warnings. <span class="tbd">Floor covering TBD</span></p></div>
-  <div class="card"><h3>Performance gym</h3><p style="margin:0"><b>Vertical</b> timeline (see <a class="mref" href="#map-4" data-map="4">Map 4</a>); please fold your tarp to match. Units enter at the southwest corner and exit straight off the floor to the east. <span class="tbd">Basketball goals up or down TBD</span>. <span class="tbd">Floor covering TBD</span>. No electrical power is available on the floor. Units sit on the back side. Your prop crew sits on the front side during your show so the timing and penalty judge can see them.</p></div>
+  <div class="card"><h3>Warm-up, fieldhouse</h3><p style="margin:0">Two areas, A and B, side by side. Warm-up is double your class's performance interval (16 minutes for Class A, for example). Music during the <b>second half</b> only, through our sound system by Bluetooth, so no speaker is needed. Staff give 5, 3 and 1-minute warnings.</p></div>
+  <div class="card"><h3>Performance gym</h3><p style="margin:0"><b>Vertical</b> timeline (see <a class="mref" href="#map-4" data-map="4">Map 4</a>); please fold your tarp to match. Units enter at the southwest corner and exit straight off the floor to the east. Basketball goals are <b>up</b>. The floor is covered with a <b>black tarp</b>. <b>Electrical power</b> hookup is available. Your prop crew sits on the front side during your show so the timing and penalty judge can see them.</p></div>
  </div>
 </div></section>
 
@@ -441,14 +462,15 @@ table{break-inside:avoid}
  <div class="cols">
   <div>
    <h3>Director and driver hospitality</h3>
-   <p>In the <b>library</b>, open all day through critique. For guard directors and instructors with IHSCGA badges, and bus and prop truck drivers with driver wristbands. <span class="tbd">Menu TBD</span></p>
+   <p>In the <b>library</b>, open all day through critique. For guard directors and instructors with IHSCGA badges, and bus and prop truck drivers with their meal ticket.</p>
+   <p class="hmenu">🤠 On the menu: <b>Texas Roadhouse</b> chili, potatoes and salad</p>
   </div>
   <div>
    <h3>Recaps, critique and awards</h3>
    <ul class="tight">
     <li>Recaps post to CompetitionSuite when scores are released.</li>
-    <li>Cadet, Festival and Regional A meet the mentor judge during the day (5 minutes) at <span class="tbd">critique room TBD</span>. AA, A, Open and World critique after awards.</li>
-    <li>Awards are in the main gym at <span class="tbd">times from the IHSCGA schedule</span>. <span class="tbd">Retreat rules (shoes, flowers, bags, lineup) TBD</span></li>
+    <li>Critique is in the <b>library</b> after the last guard performs, starting at <b>2:45 PM</b>.</li>
+    <li>Awards are in the main gym at <b>2:30 PM</b>. <span class="tbd">Retreat rules (shoes, flowers, bags, lineup) TBD</span></li>
    </ul>
   </div>
  </div>
@@ -458,15 +480,15 @@ table{break-inside:avoid}
  <h2>Good to know</h2>
  <div class="cols">
   <ul class="tight">
-   <li><b>First aid:</b> <span class="tbd">location TBD</span>. Any volunteer can call for help.</li>
-   <li><b>Lost and found:</b> at the ticket table in the lobby <span class="tbd">confirm</span>.</li>
+   <li><b>First aid:</b> outside unit exit, in the vending machine area. The AED is there too. Any volunteer can call for help.</li>
+   <li><b>Lost and found:</b> at the ticket table in the lobby.</li>
    <li><b>In the gym:</b> no flash photography, and enter or leave only between performances.</li>
    <li><b>Valuables:</b> please don't leave them in homeroom areas. Edgewood is not responsible for missing items.</li>
   </ul>
   <ul class="tight">
    <li><b>Glitter:</b> <span class="tbd">no glitter in the building? confirm</span></li>
    <li><b>Smoking and vaping:</b> Edgewood is a tobacco- and vape-free campus. No smoking or vaping anywhere on school grounds.</li>
-   <li><b>Wi-Fi:</b> <span class="tbd">guest network, if any</span></li>
+   <li><b>Wi-Fi:</b> guest network details come with your director packet at check-in and are posted on contest day.</li>
   </ul>
  </div>
  <div class="rule clip"><b>Clipping is encouraged!</b> Spirit clips are a fun way to cheer on other guards, so please follow a few ground rules:
@@ -481,15 +503,15 @@ table{break-inside:avoid}
 
 <section id="contacts"><div class="wrap">
  <h2>Contacts</h2>
- <p class="lead">On contest day, call the day-of number first. It's answered at Contest Headquarters all day.</p>
+ <p class="lead">On contest day, call the day-of number (Sarah) first.</p>
  <div class="scroll"><table class="stack">
   <thead><tr><th>Role</th><th>Name</th><th>Phone</th><th>Email</th></tr></thead>
   <tbody>
-   <tr><td>Contest host</td><td><span class="tbd">Name TBD</span></td><td><span class="tbd">Cell TBD</span></td><td><span class="tbd">Email TBD</span></td></tr>
-   <tr><td>Edgewood guard director</td><td><span class="tbd">Name TBD</span></td><td><span class="tbd">Phone TBD</span></td><td><span class="tbd">Email TBD</span></td></tr>
-   <tr><td>Contest Headquarters</td><td>Staffed all day</td><td><span class="tbd">Day-of number TBD</span></td><td>edgewood.wg.comp@gmail.com</td></tr>
+   <tr><td>Contest host</td><td>Sarah <span class="tbd">last name?</span></td><td><span class="tbd">Day-of number TBD</span></td><td>edgewood.wg.comp@gmail.com</td></tr>
+   <tr><td>Edgewood guard director</td><td>Derek Latham</td><td><span class="tbd">Phone TBD</span></td><td><span class="tbd">Email TBD</span></td></tr>
+   <tr><td>Contest Headquarters</td><td>Derek Latham</td><td><span class="tbd">Phone TBD</span></td><td>edgewood.wg.comp@gmail.com</td></tr>
    <tr><td>Parking and buses</td><td>Nick Ely</td><td><span class="tbd">Cell TBD</span></td><td>edgewood.wg.comp@gmail.com</td></tr>
-   <tr><td>Edgewood High School office</td><td></td><td><span class="tbd">Office number TBD</span></td><td></td></tr>
+   <tr><td>Edgewood High School office</td><td></td><td><a href="tel:+18128762277">812-876-2277</a></td><td></td></tr>
   </tbody>
  </table></div>
 </div></section>
@@ -498,11 +520,11 @@ table{break-inside:avoid}
  <h2 class="bighead">Contest Day</h2>
  <h2>Day at a glance</h2>
  <ol class="glance">
-  <li><b>Check-in opens</b><span class="tbd">Time TBD</span><em>No earlier than <span class="tbd">2 hours?</span> before you perform</em></li>
-  <li><b>Spectator doors</b><span class="tbd">Time TBD</span><em>East entrance, lot A</em></li>
-  <li><b>First performance</b><span class="tbd">Time TBD</span><em>Main gym, Stop 6</em></li>
-  <li><b>Awards</b><span class="tbd">Times TBD</span><em>Main gym, per the IHSCGA schedule</em></li>
-  <li><b>Critique</b><span class="tbd">Times TBD</span><em>After awards for AA, A, Open and World</em></li>
+  <li><b>Check-in opens</b><span>10:30 AM</span><em>No earlier than 1 hour before your transit to warm-up</em></li>
+  <li><b>Spectator doors</b><span>11:00 AM</span><em>East entrance, lot A</em></li>
+  <li><b>First performance</b><span>12:00 PM</span><em>Main gym, Stop 6</em></li>
+  <li><b>Awards</b><span>2:30 PM</span><em>Main gym</em></li>
+  <li><b>Critique</b><span>2:45 PM</span><em>Library, after the last guard performs</em></li>
  </ol>
  <h2>Contest schedule</h2>
  <p class="lead">The full performance schedule goes here once IHSCGA releases it. <span class="tbd">Schedule TBD</span></p>
@@ -516,10 +538,10 @@ table{break-inside:avoid}
  <p style="margin-top:12px">Also posted at <a href="https://www.ihscga.org">ihscga.org</a>. Your guide moves your unit on these times.</p>
  <div class="cols" style="margin-top:10px">
   <div class="card"><h3>⚠️ Emergencies and weather</h3><ul class="tight">
-   <li><b>Winter weather:</b> any change to the contest is posted at <a href="https://www.ihscga.org">ihscga.org</a> and on this packet's web page. Please check before you leave home. <span class="tbd">Who announces it TBD</span></li>
-   <li><b>Medical:</b> first aid is near the performance gym <span class="tbd">location TBD</span>. Any volunteer with a walkie can call for help. <span class="tbd">AED location TBD</span></li>
-   <li><b>Building emergency:</b> follow Edgewood staff and volunteers. Your homeroom guide leads your unit out to <span class="tbd">assembly area TBD</span>; directors, please take a headcount.</li>
-   <li><b>Need a hand or lost someone?</b> Any volunteer in an orange vest, or Contest Headquarters.</li>
+   <li><b>Winter weather:</b> any change to the contest is posted at <a href="https://www.ihscga.org">ihscga.org</a> and on this packet's web page. IHSCGA will announce any change. Please check before you leave home.</li>
+   <li><b>Medical:</b> first aid is by the performance gym's unit exit, in the vending machine area, and the AED is there too. Any volunteer with a walkie can call for help.</li>
+   <li><b>Building emergency:</b> follow Edgewood staff and volunteers. Your homeroom guide leads your unit out to the <b>front parking lot</b>; directors, please take a headcount.</li>
+   <li><b>Need a hand or lost someone?</b> Find any volunteer in a <b>red shirt</b>, or Contest Headquarters.</li>
   </ul></div>
   <div class="card quick"><h3>✂️ Quick reference</h3>
    <div class="qgrid">
@@ -530,7 +552,7 @@ table{break-inside:avoid}
      <dt>Directors</dt><dd>Park in lot C</dd>
      <dt>Spectators</dt><dd>Lot A, east entrance, $10</dd>
      <dt>Hospitality</dt><dd>Library, directors and drivers</dd>
-     <dt>Day-of number</dt><dd><span class="tbd">Number TBD</span></dd>
+     <dt>Day-of number</dt><dd>Sarah · <span class="tbd">number TBD</span></dd>
     </dl>
     <img src="img/qr-packet.svg" alt="QR code for the live director packet">
    </div>
