@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@500;600&display=swap">
-<!-- Styles and code are inline so an open page keeps working if the lobby loses signal. -->
+<!-- Styles and code are inline so an open page keeps working if the lobby loses signal. Sales wait on the phone until they reach the sheet. -->
 <style>
 :root{--ink:#111113;--sub:#5F5F68;--bg:#ECECEE;--card:#fff;--line:#C9C9CF;--red:#C8102E;--black:#17171A}
 html.dark{--ink:#F4F4F5;--sub:#B4B4BC;--bg:#0B0B0C;--card:#1E1E22;--line:#4A4A52;--black:#45454D;color-scheme:dark}
@@ -21,9 +21,9 @@ html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:500 16px/1.35 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 h1,.name,.price,.count,.amt,.clear{font-family:"Barlow Condensed","Arial Narrow",Barlow,system-ui,sans-serif}
 #app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-header{background:linear-gradient(115deg,#0C0C0D 0 72%,var(--red) 72% 82%,#0C0C0D 82% 85%,var(--red) 85% 87%,#0C0C0D 87%);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
+header{background:linear-gradient(115deg,#0C0C0D 0 50%,var(--red) 50% 57%,#0C0C0D 57% 59%,var(--red) 59% 60.5%,#0C0C0D 60.5%);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
 header img{display:block;width:44px;height:44px}
-h1{margin:0;font-size:27px;font-weight:800;line-height:1}
+h1{margin:0;flex:1;font-size:27px;font-weight:800;line-height:1}
 main{flex:1;width:100%;max-width:900px;margin:0 auto;padding:16px 14px 12px;display:flex;flex-direction:column;justify-content:center;gap:12px}
 #tickets{display:grid;gap:14px}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -47,48 +47,72 @@ button:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
 .step:disabled{opacity:.35;cursor:default}
 .count{flex:1;text-align:center;font-size:50px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .count.zero{color:var(--sub);opacity:.6}
-.note{margin:0;color:var(--sub);font-size:15px;text-align:center;text-wrap:balance}
+.sync{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;white-space:nowrap}
+.sync i{width:10px;height:10px;border-radius:50%;background:#4ADE80}
+.sync.wait i{background:#FBBF24}
+.sync.off i{background:#F87171}
+[hidden]{display:none!important}
+.last{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;font-size:17px;font-weight:600}
+.undo{flex:none;min-height:48px;padding:0 20px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-weight:600;font-size:17px}
+.connect{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 2px 3px rgba(0,0,0,.18)}
+.connect label{display:block;font-weight:600}
+.connect p{margin:2px 0 10px;color:var(--sub);font-size:15px}
+.connect .bad{color:#B91C1C;font-weight:600}
+html.dark .connect .bad{color:#FCA5A5}
+.connect div{display:flex;gap:8px}
+.connect input{flex:1;min-width:0;height:48px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:600 18px Barlow,system-ui,sans-serif;text-transform:uppercase}
+.connect button{flex:none;padding:0 20px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:600}
+.note{margin:0;min-height:52px;display:grid;place-content:center;color:var(--sub);font-size:15px;text-align:center;text-wrap:balance}
 .pay{position:sticky;bottom:0;background:#0C0C0D;color:#fff;border-top:5px solid var(--red);padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
 .pay>*{max-width:868px;margin-inline:auto}
-.totals{display:grid;grid-template-columns:1fr 1fr}
-.totals>div{padding-right:8px}
-.totals>div+div{border-left:1px solid #46464D;padding:0 0 0 16px}
-.totals h2{margin:0;font-size:18px;font-weight:600;line-height:1.2}
-.amt{font-size:clamp(38px,12.4vw,68px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
-.how{color:#C4C4CB;font-size:15px;font-variant-numeric:tabular-nums}
-.clear{display:block;width:100%;min-height:56px;margin-top:12px;border:0;border-radius:14px;background:#fff;color:#111113;font-weight:700;font-size:24px}
-.clear:active:not(:disabled){background:#D4D4D8}
-.clear:disabled{background:#2B2B30;color:#A1A1AA;cursor:default}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.paid{border:0;border-radius:14px;padding:10px 6px 12px;text-align:center;color:#fff;background:#15803D;transition:transform .1s}
+.paid.cc{background:#fff;color:#111113}
+.paid b{display:block;font-size:19px;font-weight:600;line-height:1.2}
+.paid:active:not(:disabled){transform:scale(.97)}
+.paid:disabled{background:#2B2B30;color:#B4B4BC;cursor:default}
+.amt{display:block;font-size:clamp(38px,12vw,64px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.how{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.clear{display:block;width:100%;min-height:52px;margin-top:10px;border:2px solid #6B6B74;border-radius:14px;background:transparent;color:#fff;font-weight:700;font-size:22px}
+.clear:active:not(:disabled){background:#2B2B30}
+.clear:disabled{border-color:#2B2B30;color:#8E8E97;cursor:default}
 @media (min-width:640px){#tickets{grid-template-columns:1fr 1fr}}
 @media (max-width:350px){.ticket{--stub:84px}.price{font-size:44px}.step{width:56px;height:56px}.name{font-size:22px}}
 @media (max-width:639px) and (max-height:620px){header{padding-block:6px}header img{width:32px;height:32px}main{padding-block:10px 8px;gap:8px}#tickets{gap:10px}.ticket{min-height:112px}.main{padding-block:8px;gap:2px}.step{width:54px;height:54px}.count{font-size:42px}.note{font-size:14px}
- .pay{padding-top:8px}.clear{min-height:48px;margin-top:8px}}
+ .pay{padding-top:8px}.paid{padding-block:6px 8px}.clear{min-height:46px;margin-top:8px}.last,.note{min-height:44px}.undo{min-height:44px}}
 @media (min-width:640px) and (max-height:480px){header{padding-block:4px}header img{width:30px;height:30px}h1{font-size:22px}main{padding-block:8px;gap:6px}.ticket{min-height:116px}.main{padding-block:8px;gap:4px}.step{width:52px;height:52px}
  .pay{display:grid;grid-template-columns:1fr 200px;gap:16px;align-items:center;padding-block:8px}.pay>*{margin:0}.amt{font-size:40px}}
-@media (prefers-reduced-motion:reduce){.step{transition:none}}
+@media (prefers-reduced-motion:reduce){.step,.paid{transition:none}}
 </style>
 </head>
 <body>
 <div id="app">
-<header><img src="../img/logo-160.png" alt="" width="44" height="44"><h1>Ticket total</h1></header>
+<header><img src="../img/logo-160.png" alt="" width="44" height="44"><h1>Tickets</h1><div class="sync" id="sync" role="status"><i></i><span></span></div></header>
 <main>
+ <form class="connect" id="connect" hidden>
+  <label for="code">Ticket table code</label>
+  <p id="connectMsg"></p>
+  <div><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="submit">Connect</button></div>
+ </form>
  <div id="tickets"></div>
- <p class="note">Lap children and principals with an IASP credential get in free.</p>
+ <div class="last" id="last" hidden><span role="status"></span><button class="undo" id="undo" type="button">Undo</button></div>
+ <p class="note" id="note">Lap children and principals with an IASP credential get in free.</p>
 </main>
-<section class="pay" aria-live="polite" aria-atomic="true">
+<section class="pay">
  <div class="totals">
-  <div><h2>Cash</h2><div class="amt" id="cash"></div><div class="how">No fee</div></div>
-  <div><h2>Card</h2><div class="amt" id="card"></div><div class="how" id="fee"></div></div>
+  <button class="paid" id="payCash" type="button"><b>Cash</b><span class="amt" id="cash"></span><span class="how">No fee</span></button>
+  <button class="paid cc" id="payCard" type="button"><b>Credit card</b><span class="amt" id="card"></span><span class="how" id="fee"></span></button>
  </div>
- <button class="clear" id="clear" type="button">Next customer</button>
+ <button class="clear" id="clear" type="button">Clear</button>
 </section>
 </div>
+<script src="../config.js"></script>
 <script>
 (function () {
   // ---- Prices and card fee: change them here. Money is in whole cents.
   var TICKETS = [
-    { name: 'General admission', cents: 1000 },
-    { name: 'Children 5 and under', cents: 300 }
+    { key: 'general', name: 'General admission', cents: 1000 },
+    { key: 'child', name: 'Children 5 and under', cents: 300 }
   ];
   var FEE_PER_THOUSAND = 29; // 2.9%
   var FEE_FLAT = 30;         // 30 cents, once per card transaction
@@ -117,7 +141,7 @@ button:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
     $('cash').textContent = money(sub);
     $('card').textContent = money(sub + fee);
     $('fee').textContent = fee ? 'Includes ' + money(fee) + ' fee' : (FEE_PER_THOUSAND / 10) + '% + ' + FEE_FLAT + '¢ fee';
-    $('clear').disabled = !any;
+    $('clear').disabled = $('payCash').disabled = $('payCard').disabled = !any;
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function step(i, by, label) {
@@ -135,8 +159,85 @@ button:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
     card.appendChild(stub); card.appendChild(main); wrap.appendChild(card);
     rows.push(r); $('tickets').appendChild(wrap);
   });
-  $('clear').addEventListener('click', function () { counts = counts.map(function () { return 0; }); show(); });
+  function subtotal() { return TICKETS.reduce(function (n, t, i) { return n + t.cents * counts[i]; }, 0); }
+  function clear() { counts = counts.map(function () { return 0; }); show(); }
+  $('clear').addEventListener('click', clear);
+
+  // ---- Recording. Tapping Cash or Credit card saves the sale on this phone at once and clears the screen; sending it to the
+  // sheet happens behind the scenes and retries until the sheet confirms. Each sale's ID is made here, so a resend never counts twice.
+  var C = window.SOS || {}, P = C.ENV === 'LIVE' ? '' : 'sbx_', KEYQ = P + 'sosTicketQueue', KEYC = P + 'sosTicketCode', KEYD = P + 'sosTicketPhone';
+  var mem = {}, stuck = {}, sending = false, timer = 0, wait = 0, badCode = false, last = null;
+  function get(k) { if (stuck[k]) return mem[k]; try { return localStorage.getItem(k); } catch (e) { return mem[k]; } }
+  function put(k, v) { mem[k] = v; try { localStorage.setItem(k, v); stuck[k] = false; } catch (e) { stuck[k] = true; } }   // storage full or blocked: kept in memory while the page is open
+  function queue() { try { return JSON.parse(get(KEYQ) || '[]'); } catch (e) { return []; } }
+  function randomId(n) {
+    var chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', a = new Uint8Array(n), out = ''; crypto.getRandomValues(a);
+    for (var i = 0; i < n; i++) out += chars.charAt(a[i] % chars.length);
+    return out;
+  }
+  if (!get(KEYD)) put(KEYD, randomId(4));
+
+  function add(entry) { entry.k = randomId(10); put(KEYQ, JSON.stringify(queue().concat(entry))); status(); send(); }
+  function record(paid) {
+    var sub = subtotal(); if (!sub) return;
+    var fee = paid === 'CC' ? cardFee(sub) : 0, sale = { type: 'sale', id: get(KEYD) + '-' + randomId(12), at: Date.now(), paid: paid, sub: sub, fee: fee };
+    TICKETS.forEach(function (t, i) { sale[t.key] = counts[i]; });
+    last = { id: sale.id, counts: counts.slice() };
+    clear();
+    lastLine((paid === 'CC' ? 'Credit card ' : 'Cash ') + money(sub + fee) + ' recorded', true);
+    add(sale);
+  }
+  function lastLine(text, canUndo) { $('last').hidden = false; $('note').hidden = true; $('last').firstChild.textContent = text; $('undo').hidden = !canUndo; }
+  $('payCash').addEventListener('click', function () { record('Cash'); });
+  $('payCard').addEventListener('click', function () { record('CC'); });
+  $('undo').addEventListener('click', function () {   // cancels that sale; its tickets come back unless the next customer has been started
+    if (!last) return;
+    var u = last; last = null;
+    if (!subtotal()) { counts = u.counts; show(); }
+    lastLine('Last sale cancelled', false);
+    add({ type: 'undo', id: u.id });
+  });
+
+  function status() {
+    var n = queue().length, need = !get(KEYC) || badCode, s = $('sync');
+    s.className = 'sync' + (need ? ' off' : n ? ' wait' : '');
+    s.lastChild.textContent = need ? 'Not connected' : n ? n + ' to send' : 'All saved';
+    $('connect').hidden = !need;
+    $('connectMsg').className = badCode ? 'bad' : '';
+    $('connectMsg').textContent = (badCode ? 'That code didn\u2019t work. Check it and try again.' : 'Enter it once to record sales in the spreadsheet.') + (n ? ' ' + n + (n === 1 ? ' entry is' : ' entries are') + ' waiting on this phone.' : '');
+  }
+  function later() { clearTimeout(timer); wait = Math.min(60000, wait ? wait * 2 : 3000); timer = setTimeout(send, wait); }
+  function send(check) {
+    var code = get(KEYC), batch = queue().slice(0, 50);
+    if (sending || !code || badCode || (!batch.length && check !== true)) return;
+    sending = true; clearTimeout(timer);
+    var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 45000);
+    fetch(C.API, { method: 'POST', signal: stop.signal, body: JSON.stringify({ action: 'ticketSales', code: code, device: get(KEYD), entries: batch }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r.badCode) { if (get(KEYC) === code) badCode = true; return; }
+        if (!r.ok) throw new Error(r.error);
+        var done = {}; r.done.forEach(function (k) { done[k] = 1; });
+        put(KEYQ, JSON.stringify(queue().filter(function (e) { return !done[e.k]; })));   // read again: sales made while this was sending stay
+        wait = 0;
+      })
+      .then(function () { finish(false); }, function () { finish(true); });
+    function finish(failed) { clearTimeout(t); sending = false; status(); if (failed) later(); else if (queue().length) send(); }
+  }
+  function connect(code) { put(KEYC, code.trim().toUpperCase()); badCode = false; wait = 0; status(); send(true); }
+  $('connect').addEventListener('submit', function (e) { e.preventDefault(); if ($('code').value.trim()) connect($('code').value); });
+  function retryNow() { wait = 0; send(); }
+  window.addEventListener('online', retryNow);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) retryNow(); });
+
+  function fromLink() {   // the link from the sheet's menu carries the code: /tickets/#code=XXXXXXXX
+    var m = /[#&]code=([A-Za-z0-9]+)/.exec(location.hash); if (!m) return false;
+    history.replaceState(null, '', location.pathname); connect(m[1]); return true;
+  }
+  window.addEventListener('hashchange', fromLink);
+
   show();
+  if (!fromLink()) { status(); send(true); }
 })();
 </script>
 </body>
