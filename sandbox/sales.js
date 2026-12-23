@@ -16,7 +16,7 @@
       '<div class="card"><h2>Ticket sales · ' + esc(day.dow + ' ' + day.md) + '</h2>';
     if (!a.sales && !r.cancelled) return html + '<p class="muted">No sales recorded yet. They show up here within about 30 seconds of a sale.</p></div>';
     html += '<div class="salesbig">' + usd(a.total) + '</div><p class="muted" style="margin-top:0">' + (a.general + a.child) + ' tickets in ' + a.sales + (a.sales === 1 ? ' sale' : ' sales') + (r.cancelled ? ' · ' + r.cancelled + ' cancelled, not counted' : '') + '</p>' +
-      line('Cash', 'Should be in the cash box, plus your starting change', usd(a.cash)) + line('Credit card', 'Includes ' + usd(a.fee) + ' in card fees', usd(a.cc)) + line('Ticket money without fees', '', usd(a.tickets)) +
+      line('Cash', 'Should be in the cash box, plus your starting change', usd(a.cash)) + line('Credit card', 'Ticket prices only. Any fee Square adds isn\'t in here', usd(a.cc)) +
       line('General admission', '', a.general) + line('Children 5 and under', '', a.child) + '</div>' +
       '<div class="card"><h2>By hour</h2>' + table('Hour', r.hours, function (x) { return esc(label(x.key * 60)); }) + '</div>' +
       '<div class="card"><h2>By seller</h2>' + table('Seller', r.sellers, function (x) { var k = x.key.split(' · phone '); return esc(k[0]) + (k[1] ? '<div class="whosub">Phone ' + esc(k[1]) + '</div>' : ''); }) + '</div>' +

@@ -215,9 +215,8 @@
     [/gym door|performance door/i, [['inspection-door', 'Performance door', '0:26']]],
     [/prop in door|prop out door|prop staging/i, [['prop-crews', 'Prop crews', '1:00']]],
     [/^inspection/i, [['inspection-door', 'Inspection', '0:26']]],
-    [/contest hq/i, [['hq-board', 'HQ board', '1:16']]],
-    [/ticket/i, []]   // Dec 23: the ticket screen; no tutorial yet
-  ];
+    [/contest hq/i, [['hq-board', 'HQ board', '1:16']]]
+  ].concat(C.TICKETS ? [[/ticket/i, []]] : []);   // Dec 23: the ticket screen; no tutorial yet
   function appPos(name) { for (var i = 0; i < APP_POS.length; i++) if (APP_POS[i][0].test(name || '')) return APP_POS[i][1]; return null; }
   var PHONE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
   function appNote(tut) {

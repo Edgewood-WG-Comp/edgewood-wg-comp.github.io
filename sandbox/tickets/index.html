@@ -73,6 +73,8 @@ html.dark .connect .bad{color:#FCA5A5}
 .pay{position:sticky;bottom:0;background:#0C0C0D;color:#fff;border-top:5px solid var(--red);padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
 .pay>*{max-width:868px;margin-inline:auto}
 .totals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plain{text-align:center}
+.plain b{font-size:19px;font-weight:600}
 .paid{border:0;border-radius:14px;padding:10px 6px 12px;text-align:center;color:#fff;background:#15803D;transition:transform .1s}
 .paid.cc{background:#fff;color:#111113}
 .paid b{display:block;font-size:19px;font-weight:600;line-height:1.2}
@@ -111,9 +113,10 @@ html.dark .connect .bad{color:#FCA5A5}
  <p class="note" id="note">Lap children and principals with an IASP credential get in free.</p>
 </main>
 <section class="pay">
- <div class="totals">
-  <button class="paid" id="payCash" type="button"><b>Cash</b><span class="amt" id="cash"></span><span class="how">No fee</span></button>
-  <button class="paid cc" id="payCard" type="button"><b>Credit card</b><span class="amt" id="card"></span><span class="how" id="fee"></span></button>
+ <div class="plain" id="plain" hidden><b>Total</b><span class="amt" id="total"></span><span class="how">Cash or card. Square adds its own fee on cards</span></div>
+ <div class="totals" id="totals">
+  <button class="paid" id="payCash" type="button"><b>Cash</b><span class="amt" id="cash"></span><span class="how">Exact price</span></button>
+  <button class="paid cc" id="payCard" type="button"><b>Credit card</b><span class="amt" id="card"></span><span class="how">Square adds its fee</span></button>
  </div>
  <div class="under"><button class="clear" id="clear" type="button">Clear</button><a class="clear" id="links" href="sales/" hidden>See sales</a></div>
 </section>
@@ -121,25 +124,14 @@ html.dark .connect .bad{color:#FCA5A5}
 <script src="../config.js"></script>
 <script>
 (function () {
-  // ---- Prices and card fee: change them here. Money is in whole cents.
+  // ---- Prices: change them here. Money is in whole cents. No card fee here: Square adds it.
   var TICKETS = [
     { key: 'general', name: 'General admission', cents: 1000 },
     { key: 'child', name: 'Children 5 and under', cents: 300 }
   ];
-  var FEE_PER_THOUSAND = 29; // 2.9%
-  var FEE_FLAT = 30;         // 30 cents, once per card transaction
-  // false: fee = 2.9% of the tickets + 30 cents. true: a few cents more, so that after the processor
-  // takes 2.9% of the whole charge + 30 cents, the full ticket price is left.
-  var COVER_FULL_COST = false;
-
   var MAX = 99, counts = TICKETS.map(function () { return 0; }), rows = [];
   var $ = function (id) { return document.getElementById(id); };
   function money(c) { return '$' + Math.floor(c / 100) + '.' + ('0' + c % 100).slice(-2); }
-  function cardFee(sub) {
-    if (!sub) return 0;
-    if (COVER_FULL_COST) return Math.round((sub + FEE_FLAT) * 1000 / (1000 - FEE_PER_THOUSAND)) - sub;
-    return Math.round(sub * FEE_PER_THOUSAND / 1000) + FEE_FLAT;
-  }
   function show() {
     var sub = 0, any = false;
     TICKETS.forEach(function (t, i) {
@@ -149,10 +141,8 @@ html.dark .connect .bad{color:#FCA5A5}
       rows[i].less.disabled = counts[i] === 0;
       rows[i].more.disabled = counts[i] === MAX;
     });
-    var fee = cardFee(sub);
     $('cash').textContent = money(sub);
-    $('card').textContent = money(sub + fee);
-    $('fee').textContent = fee ? 'Includes ' + money(fee) + ' fee' : (FEE_PER_THOUSAND / 10) + '% + ' + FEE_FLAT + '¢ fee';
+    $('card').textContent = $('total').textContent = money(sub);
     $('clear').disabled = $('payCash').disabled = $('payCard').disabled = !any;
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -202,12 +192,12 @@ html.dark .connect .bad{color:#FCA5A5}
   function add(entry) { entry.k = randomId(10); put(KEYQ, JSON.stringify(queue().concat(entry))); status(); send(); }
   function record(paid) {
     var sub = subtotal(); if (!sub) return;
-    var fee = paid === 'CC' ? cardFee(sub) : 0, sale = { type: 'sale', id: get(KEYD) + '-' + randomId(12), at: Date.now(), paid: paid, sub: sub, fee: fee };
+    var sale = { type: 'sale', id: get(KEYD) + '-' + randomId(12), at: Date.now(), paid: paid, sub: sub };
     TICKETS.forEach(function (t, i) { sale[t.key] = counts[i]; });
     last = { id: sale.id, counts: counts.slice() };
     clear();
-    if (practice()) { last = null; return lastLine('Practice sale: ' + money(sub + fee) + ', not recorded', false); }
-    lastLine((paid === 'CC' ? 'Credit card ' : 'Cash ') + money(sub + fee) + ' recorded', true);
+    if (practice()) { last = null; return lastLine('Practice sale: ' + money(sub) + ', not recorded', false); }
+    lastLine((paid === 'CC' ? 'Credit card ' : 'Cash ') + money(sub) + ' recorded', true);
     add(sale);
   }
   function lastLine(text, canUndo) { $('last').hidden = false; $('note').hidden = true; $('last').firstChild.textContent = text; $('undo').hidden = !canUndo; }
@@ -222,6 +212,7 @@ html.dark .connect .bad{color:#FCA5A5}
   });
 
   function status() {
+    if (!C.TICKETS) return;
     var n = queue().length, need = !known() || noAccess, p = need ? '' : practice(), s = $('sync');
     s.className = 'sync' + (need ? ' off' : n || p ? ' wait' : '');
     s.lastChild.textContent = need ? 'Not signed in' : n ? n + ' to send' : p || 'All saved';
@@ -233,6 +224,7 @@ html.dark .connect .bad{color:#FCA5A5}
   }
   function later() { clearTimeout(timer); wait = Math.min(60000, wait ? wait * 2 : 3000); timer = setTimeout(send, wait); }
   function send(check) {
+    if (!C.TICKETS) return;
     var batch = queue().slice(0, 50);
     if (sending) { if (check === true) again = true; return; }
     if (!known() || (noAccess && check !== true) || (!batch.length && check !== true)) return;
@@ -259,13 +251,15 @@ html.dark .connect .bad{color:#FCA5A5}
   document.addEventListener('visibilitychange', function () { if (!document.hidden) retryNow(); });
 
   function fromLink() {   // the link from the sheet's menu carries the code: /tickets/#code=XXXXXXXX
+    if (!C.TICKETS) return false;
     var m = /[#&]code=([A-Za-z0-9]+)/.exec(location.hash); if (!m) return false;
     history.replaceState(null, '', location.pathname); $('name').value = get(KEYN) || ''; connect(m[1]); return true;
   }
   window.addEventListener('hashchange', fromLink);
 
   show();
-  if (!fromLink()) { status(); send(true); }
+  if (!C.TICKETS) { $('plain').hidden = false; $('totals').hidden = $('sync').hidden = true; }   // recording is off: just the total
+  else if (!fromLink()) { status(); send(true); }
 })();
 </script>
 </body>
