@@ -356,6 +356,11 @@
   function loadAccess() { return view({ action: 'adminAccess' }, function (r) { S.access = r; }); }
 
   // ---------- units (contest-day tracking)
+  function uprevSummary() {
+    var n = function (k) { return S.uprev.filter(function (x) { return (x.note || '') === k; }).length; };
+    var gone = S.uprevMissing || [];
+    return n('new') + ' new, ' + n('changed') + ' changed, ' + n('') + ' the same as now.' + (gone.length ? ' Already in the list but not on this schedule (left as is): ' + gone.join(', ') + '.' : '');
+  }
   function renderUnits() {
     var u = S.units; if (!u) return '<div class="card">' + spin() + '</div>';
     var form = function (x) {
@@ -369,9 +374,9 @@
         '<label>Notes</label><input class="u-no" value="' + esc(x.notes || '') + '">' +
         '<div class="row" style="margin-top:8px"><button class="sm" data-act="usave" data-id="' + esc(x.id || '') + '">Save</button><button class="sm ghost" data-act="uedit" data-id="">Cancel</button></div></div>';
     };
-    var imp = '<div class="card"><h2>Import the IHSCGA schedule</h2><p class="muted">Copy the whole schedule table out of the IHSCGA PDF (or a sheet) and paste it here. Guards are matched by name, so re-importing a new version only changes times; everything already tapped stays. Break and Awards lines become markers on the board; "Exhibition - Name" lines become units.</p>' +
-      '<textarea class="u-imp" rows="6" style="width:100%;font:13px ui-monospace,monospace">' + esc(S.uimp || '') + '</textarea><div class="row" style="margin-top:8px"><button class="sm ghost" data-act="uimp">Preview</button>' + (S.uprev ? '<button class="sm" data-act="uimpgo">Import ' + S.uprev.length + ' rows</button>' : '') + '</div>' +
-      (S.uprev ? '<div style="margin-top:10px">' + S.uprev.map(function (x, i) { return '<div class="whosub">' + (i + 1) + '. <b>' + esc(x.name) + '</b> ' + (x.kind === 'marker' ? '<i>marker</i> ' + esc(x.perform) : esc([x.cls, x.toInsp && 'to insp ' + x.toInsp, x.insp && 'insp ' + x.insp, x.area && 'area ' + x.area, x.warmup && 'warm-up ' + x.warmup, x.toHold && 'to hold ' + x.toHold, x.hold && 'hold ' + x.hold, 'perform ' + x.perform].filter(Boolean).join(' · '))) + '</div>'; }).join('') + '</div>' : '') + '</div>';
+    var imp = '<div class="card"><h2>Import the IHSCGA schedule</h2><p class="muted">Paste the Competition Suite schedule link, or copy the whole table out of the IHSCGA PDF (or a sheet) and paste that. When the schedule changes, press Preview again to see what is different. Guards are matched by name, so re-importing a new version only changes times; everything already tapped stays. Break and Awards lines become markers on the board; "Exhibition - Name" lines become units.</p>' +
+      '<textarea class="u-imp" rows="6" style="width:100%;font:13px ui-monospace,monospace">' + esc(S.uimp === undefined ? u.scheduleLink || '' : S.uimp) + '</textarea><div class="row" style="margin-top:8px"><button class="sm ghost" data-act="uimp">Preview</button>' + (S.uprev ? '<button class="sm" data-act="uimpgo">Import ' + S.uprev.length + ' rows</button>' : '') + '</div>' +
+      (S.uprev ? '<div style="margin-top:10px"><div class="whosub"><b>' + esc(uprevSummary()) + '</b></div>' + S.uprev.map(function (x, i) { return '<div class="whosub">' + (i + 1) + '. <b>' + esc(x.name) + '</b> ' + (x.note ? '<b>(' + esc(x.note) + ')</b> ' : '') + (x.kind === 'marker' ? '<i>marker</i> ' + esc(x.perform) : esc([x.cls, x.toInsp && 'to insp ' + x.toInsp, x.insp && 'insp ' + x.insp, x.area && 'area ' + x.area, x.warmup && 'warm-up ' + x.warmup, x.toHold && 'to hold ' + x.toHold, x.hold && 'hold ' + x.hold, 'perform ' + x.perform].filter(Boolean).join(' · '))) + '</div>'; }).join('') + '</div>' : '') + '</div>';
     return imp + '<div class="card"><h2>Units · ' + u.units.length + '</h2><p class="muted">Order is performance order. Times are on ' + esc(u.date) + '. Home rooms come from the sheet\'s Areas tab (hallway sections; restrooms for changing).</p>' +
       '<div class="row" style="flex-wrap:wrap"><a class="cbtn alt" href="board.html">Open HQ board</a><a class="cbtn" href="track.html">Open station screens</a><a class="cbtn alt" href="live.html">Open public board</a></div>' +
       u.units.map(function (x) {
@@ -596,10 +601,11 @@
       call({ action: 'adminRoleDelete', row: b.getAttribute('data-row'), name: b.getAttribute('data-name') }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || 'Role removed.'); loadAccess(); }); }
     else if (act === 'uedit') { S.uedit = b.getAttribute('data-id') || ''; render(); }
     else if (act === 'uimp' || act === 'uimpgo') { var ta = document.querySelector('.u-imp'); S.uimp = ta ? ta.value : S.uimp; b.disabled = true;
-      call({ action: 'adminScheduleImport', text: S.uimp, apply: act === 'uimpgo' }).then(function (r) {
+      var go = act === 'uimpgo', same = S.uprevOf === S.uimp;   // import exactly what was previewed, unless the box changed since
+      call({ action: 'adminScheduleImport', text: go && same ? S.uprevText : S.uimp, link: go && same ? S.uprevLink : '', apply: go }).then(function (r) {
         if (r.error) { flash('err', r.error); S.uprev = null; render(); return; }
-        if (r.preview) { S.uprev = r.preview; render(); return; }
-        S.uprev = null; S.uimp = ''; flash('ok', 'Schedule imported: ' + r.updated + ' updated, ' + r.added + ' added.' + (r.missing.length ? ' Not in this schedule (left as is): ' + r.missing.join(', ') + '.' : '')); loadUnits(); }); }
+        if (r.preview) { S.uprev = r.preview; S.uprevMissing = r.missing || []; S.uprevText = r.text; S.uprevLink = r.link; S.uprevOf = S.uimp; render(); return; }
+        S.uprev = null; S.uimp = undefined; flash('ok', 'Schedule imported: ' + r.updated + ' updated, ' + r.added + ' added.' + (r.missing.length ? ' Not in this schedule (left as is): ' + r.missing.join(', ') + '.' : '')); loadUnits(); }); }
     else if (act === 'usave') { var ue = b.closest('.editrow'), uv = function (c) { return ue.querySelector(c).value.trim(); }; b.disabled = true;
       call({ action: 'adminUnitSave', id: b.getAttribute('data-id') || '', name: uv('.u-n'), cls: uv('.u-c'), order: uv('.u-o'), toInsp: uv('.u-ti'), insp: uv('.u-i'), warmup: uv('.u-w'), toHold: uv('.u-th'), hold: uv('.u-h'), perform: uv('.u-p'), area: uv('.u-a'), hr: uv('.u-hr'), director: uv('.u-d'), phone: S.units.contact ? uv('.u-dp') : '', email: S.units.contact ? uv('.u-de') : '', notes: uv('.u-no'), props: uv('.u-pr') })
         .then(function (r) { flash(r.error ? 'err' : 'ok', r.error || 'Unit saved.'); if (!r.error) S.uedit = ''; loadUnits(); }); }
