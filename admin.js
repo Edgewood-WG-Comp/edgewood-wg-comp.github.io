@@ -5,7 +5,7 @@
   'use strict';
   var C = window.SOS || {}, API = C.API, app = document.getElementById('app');
   var TOK = (C.ENV === 'LIVE' ? '' : 'sbx_') + 'sosAdminTok';
-  var S = { token: '', who: null, cfg: null, view: 'grid', date: '', day: null, cell: '', fam: null, famQ: '', famHits: null, short: null, which: 'signup', flags: null, msg: null, addQ: '', addHits: null };
+  var S = { boardDate: '2027-01-23', token: '', who: null, cfg: null, view: 'grid', date: '', day: null, cell: '', fam: null, famQ: '', famHits: null, short: null, which: 'signup', flags: null, msg: null, addQ: '', addHits: null };
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function getS(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -28,7 +28,7 @@
   function flash(kind, text) { S.msg = { kind: kind, text: text }; }
   /* Dec 2026 (from the Hub's lag fixes): admin screens are kept for 2 minutes, so going back to one is instant. A kept screen
    * shows at once and is checked with the server quietly behind it (redrawn only if something changed); any change clears them. */
-  var READS = /^(config|adminWho|adminDay|adminFamily|adminFamilies|adminShort|adminFlags|adminHat|adminShirts|adminSales|adminBg|adminSetup|adminAccess|adminUnits|adminSearch|adminActAs|adminShortCsv|adminShirtsCsv)$/, KEPT = {};
+  var READS = /^(config|adminWho|adminDay|adminBoard|adminFamily|adminFamilies|adminShort|adminFlags|adminHat|adminShirts|adminSales|adminBg|adminSetup|adminAccess|adminUnits|adminSearch|adminActAs|adminShortCsv|adminShirtsCsv)$/, KEPT = {};
   function view(d, apply) {
     var k = JSON.stringify(d), hit = KEPT[k], fresh = hit && Date.now() - hit.t < 120000;
     if (fresh) { apply(JSON.parse(hit.s)); render(); d._bg = 1; }   // _bg: no spinner for the quiet check
@@ -48,7 +48,7 @@
     return (C.ENV !== 'LIVE' ? '<div class="sandbox">TEST SITE</div>' : '') +
       '<header class="adm"><img class=\"logo\" src=\"img/logo-160.png\" alt=\"SOS Crew – Edgewood Winter Guard\" width=\"72\" height=\"72\"><div class="eyebrow">' + esc(d.event || C.EVENT) + ' · Admin</div><h1>' + esc(d.app || C.NAME) + (S.who ? (S.who.canEdit === false ? ' <span class="adminpill spot">' + esc(S.who.role) + '</span>' : ' <span class="adminpill">' + esc(S.who.role || 'Admin') + '</span> <button class="adminpill spottog' + (S.spot ? ' spot' : '') + '" data-act="spot" title="Look around without being able to change anything">Spotter ' + (S.spot ? 'on' : 'off') + '</button>') : '') + '</h1>' +
       (S.who ? '<div class="hsub">' + esc(S.who.email) + '</div><div class="navpills">' +
-        [['grid', 'Day grid'], ['setup', 'Setup'], ['units', 'Units'], ['fam', 'Families'], ['short', 'Who\'s short'], ['hat', 'Hat'], ['sales', 'Ticket sales']].concat(S.who.bgOn ? [['checks', 'Checks']] : []).concat(S.who.shirtsOn ? [['shirts', 'Shirts']] : []).concat([['review', 'Review']].concat(S.who.canEdit !== false ? [['actas', 'Act as']] : [])).concat(S.who.canManage ? [['access', 'Access']] : []).map(function (x) { return '<button class="np' + (S.view === x[0] ? ' on' : '') + '" data-act="view" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+        [['grid', 'Day grid'], ['assign', 'Assign'], ['setup', 'Setup'], ['units', 'Units'], ['fam', 'Families'], ['short', 'Who\'s short'], ['hat', 'Hat'], ['sales', 'Ticket sales']].concat(S.who.bgOn ? [['checks', 'Checks']] : []).concat(S.who.shirtsOn ? [['shirts', 'Shirts']] : []).concat([['review', 'Review']].concat(S.who.canEdit !== false ? [['actas', 'Act as']] : [])).concat(S.who.canManage ? [['access', 'Access']] : []).map(function (x) { return '<button class="np' + (S.view === x[0] ? ' on' : '') + '" data-act="view" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
         '<a class="np" href="board.html">HQ board</a><a class="np" href="tickets/">Ticket table</a><a class="np" href="track.html">Station screens</a><a class="np" href="live.html">Public board</a><a class="np" href="lead.html">Point-person view</a><a class="np" href="help/admin/">Admin help</a><a class="np back" href="./">← My family page</a></div>' : '') + '</header>';
   }
   function footer() {
@@ -356,6 +356,11 @@
   function loadAccess() { return view({ action: 'adminAccess' }, function (r) { S.access = r; }); }
 
   // ---------- units (contest-day tracking)
+  function uprevSummary() {
+    var n = function (k) { return S.uprev.filter(function (x) { return (x.note || '') === k; }).length; };
+    var gone = S.uprevMissing || [];
+    return n('new') + ' new, ' + n('changed') + ' changed, ' + n('') + ' the same as now.' + (gone.length ? ' Already in the list but not on this schedule (left as is): ' + gone.join(', ') + '.' : '');
+  }
   function renderUnits() {
     var u = S.units; if (!u) return '<div class="card">' + spin() + '</div>';
     var form = function (x) {
@@ -369,9 +374,9 @@
         '<label>Notes</label><input class="u-no" value="' + esc(x.notes || '') + '">' +
         '<div class="row" style="margin-top:8px"><button class="sm" data-act="usave" data-id="' + esc(x.id || '') + '">Save</button><button class="sm ghost" data-act="uedit" data-id="">Cancel</button></div></div>';
     };
-    var imp = '<div class="card"><h2>Import the IHSCGA schedule</h2><p class="muted">Copy the whole schedule table out of the IHSCGA PDF (or a sheet) and paste it here. Guards are matched by name, so re-importing a new version only changes times; everything already tapped stays. Break and Awards lines become markers on the board; "Exhibition - Name" lines become units.</p>' +
-      '<textarea class="u-imp" rows="6" style="width:100%;font:13px ui-monospace,monospace">' + esc(S.uimp || '') + '</textarea><div class="row" style="margin-top:8px"><button class="sm ghost" data-act="uimp">Preview</button>' + (S.uprev ? '<button class="sm" data-act="uimpgo">Import ' + S.uprev.length + ' rows</button>' : '') + '</div>' +
-      (S.uprev ? '<div style="margin-top:10px">' + S.uprev.map(function (x, i) { return '<div class="whosub">' + (i + 1) + '. <b>' + esc(x.name) + '</b> ' + (x.kind === 'marker' ? '<i>marker</i> ' + esc(x.perform) : esc([x.cls, x.toInsp && 'to insp ' + x.toInsp, x.insp && 'insp ' + x.insp, x.area && 'area ' + x.area, x.warmup && 'warm-up ' + x.warmup, x.toHold && 'to hold ' + x.toHold, x.hold && 'hold ' + x.hold, 'perform ' + x.perform].filter(Boolean).join(' · '))) + '</div>'; }).join('') + '</div>' : '') + '</div>';
+    var imp = '<div class="card"><h2>Import the IHSCGA schedule</h2><p class="muted">Paste the Competition Suite schedule link, or copy the whole table out of the IHSCGA PDF (or a sheet) and paste that. When the schedule changes, press Preview again to see what is different. Guards are matched by name, so re-importing a new version only changes times; everything already tapped stays. Break and Awards lines become markers on the board; "Exhibition - Name" lines become units.</p>' +
+      '<textarea class="u-imp" rows="6" style="width:100%;font:13px ui-monospace,monospace">' + esc(S.uimp === undefined ? u.scheduleLink || '' : S.uimp) + '</textarea><div class="row" style="margin-top:8px"><button class="sm ghost" data-act="uimp">Preview</button>' + (S.uprev ? '<button class="sm" data-act="uimpgo">Import ' + S.uprev.length + ' rows</button>' : '') + '</div>' +
+      (S.uprev ? '<div style="margin-top:10px"><div class="whosub"><b>' + esc(uprevSummary()) + '</b></div>' + S.uprev.map(function (x, i) { return '<div class="whosub">' + (i + 1) + '. <b>' + esc(x.name) + '</b> ' + (x.note ? '<b>(' + esc(x.note) + ')</b> ' : '') + (x.kind === 'marker' ? '<i>marker</i> ' + esc(x.perform) : esc([x.cls, x.toInsp && 'to insp ' + x.toInsp, x.insp && 'insp ' + x.insp, x.area && 'area ' + x.area, x.warmup && 'warm-up ' + x.warmup, x.toHold && 'to hold ' + x.toHold, x.hold && 'hold ' + x.hold, 'perform ' + x.perform].filter(Boolean).join(' · '))) + '</div>'; }).join('') + '</div>' : '') + '</div>';
     return imp + '<div class="card"><h2>Units · ' + u.units.length + '</h2><p class="muted">Order is performance order. Times are on ' + esc(u.date) + '. Home rooms come from the sheet\'s Areas tab (hallway sections; restrooms for changing).</p>' +
       '<div class="row" style="flex-wrap:wrap"><a class="cbtn alt" href="board.html">Open HQ board</a><a class="cbtn" href="track.html">Open station screens</a><a class="cbtn alt" href="live.html">Open public board</a></div>' +
       u.units.map(function (x) {
@@ -422,10 +427,24 @@
   }
   function render() {
     if (!S.who) return renderSignIn();
-    var body = S.view === 'units' ? renderUnits() : S.view === 'access' ? renderAccess() + trackersCard() : S.view === 'setup' ? renderSetup() : S.view === 'fam' ? renderFam() : S.view === 'short' ? renderShort() : S.view === 'review' ? renderReview() : S.view === 'actas' ? renderActAs() : S.view === 'hat' ? renderHat() : S.view === 'checks' ? renderChecks() : S.view === 'shirts' ? renderShirts() : S.view === 'sales' ? renderSales() : renderGrid();
+    if (S.view === 'assign' && BOARD.dragging()) { S.boardLate = true; return; }   // redrawn when the pill is let go
+    var body = S.view === 'units' ? renderUnits() : S.view === 'access' ? renderAccess() + trackersCard() : S.view === 'setup' ? renderSetup() : S.view === 'fam' ? renderFam() : S.view === 'short' ? renderShort() : S.view === 'review' ? renderReview() : S.view === 'actas' ? renderActAs() : S.view === 'hat' ? renderHat() : S.view === 'checks' ? renderChecks() : S.view === 'shirts' ? renderShirts() : S.view === 'sales' ? renderSales() : S.view === 'assign' ? renderAssign() : renderGrid();
+    app.classList.toggle('full', S.view === 'assign');   // the board uses the whole window on a computer
     var ro = S.who.canEdit === false || S.spot;
     app.innerHTML = header() + (ro ? '<div class="banner info">' + (S.who.canEdit === false ? 'View only. As ' + esc(S.who.role) + ' you see everything but can\'t change anything.' : 'Spotter mode is on: you can look around without changing anything. Tap SPOTTER ON in the title to edit again.') + '</div>' : '') + banner() + body + footer() + qrBox();
     if (ro) Array.prototype.forEach.call(app.querySelectorAll('.w, .postsel, .plc, [data-act=mark], [data-act=cancel], [data-act=xcancel], [data-act=place], [data-act=resend], [data-act=phoneqr], [data-act=newday], [data-act=editshift], [data-act=postadd], [data-act=postdel], [data-act=leadnew], [data-act=leadedit], [data-act=leademail], [data-act=leaddel]'), function (el) { el.remove(); });
+  }
+
+  // ---------- assign board (Dec 23): every spot with its people as pills to drag; drawn and moved by assign.js
+  var BOARD = window.sosAssign && sosAssign({ app: app, call: call, board: function () { return S.view === 'assign' ? S.board : null; }, canEdit: function () { return S.who && S.who.canEdit !== false && !S.spot; },
+    drawn: function () { if (S.boardLate) { S.boardLate = false; render(); } }, reload: function () { loadBoard(); } });
+  function renderAssign() {
+    var d = S.board; if (!d) return '<div class="card">' + spin() + '</div>';
+    return '<div class="tabs">' + d.days.map(function (x) { var p = dayParts(x.date); return '<button class="tab' + (x.date === d.date ? ' on' : '') + '" data-act="bday" data-date="' + x.date + '"><div class="d1">' + esc(p.dow) + '</div><div class="d2">' + esc(p.md) + '</div></button>'; }).join('') + '</div>' +
+      (d.canMerge ? '<div class="banner info w">This day still has AM and PM shifts. <button class="sm" data-act="oneshift" style="margin-left:6px">Merge into one shift</button></div>' : '') + BOARD.html();
+  }
+  function loadBoard(date) {
+    return view({ action: 'adminBoard', date: date || (S.board && S.board.date) || S.boardDate }, function (r) { if (!BOARD.busy()) { S.board = r; BOARD.loaded(); } });
   }
 
   // ---------- loading
@@ -436,11 +455,11 @@
   function loadFlags() { S.flags = null; render(); return view({ action: 'adminFlags' }, function (r) { S.flags = r; }); }
   function refresh() { return S.view === 'fam' && S.fam ? loadFam(S.fam.family.id) : loadDay(); }
   // Nov 21 (Nick): one place that opens a screen and loads only what that screen needs (nav pills and direct links both use it)
-  var VIEWS = ['grid', 'setup', 'units', 'fam', 'short', 'hat', 'checks', 'shirts', 'sales', 'review', 'actas', 'access'];
+  var VIEWS = ['grid', 'assign', 'setup', 'units', 'fam', 'short', 'hat', 'checks', 'shirts', 'sales', 'review', 'actas', 'access'];
   function goView(v) {
     S.view = v;
     if (v === 'units') loadUnits(); else if (v === 'access') { loadAccess(); loadUnits(); } else if (v === 'setup') loadSetup(); else if (v === 'short') loadShort();
-    else if (v === 'review') loadFlags(); else if (v === 'hat') loadHat(); else if (v === 'actas') loadActAs(S.asq || ''); else if (v === 'checks') loadChecks(); else if (v === 'shirts') loadShirts(); else if (v === 'sales') loadSales(); else if (v === 'grid') loadDay(); else render();
+    else if (v === 'review') loadFlags(); else if (v === 'hat') loadHat(); else if (v === 'actas') loadActAs(S.asq || ''); else if (v === 'checks') loadChecks(); else if (v === 'shirts') loadShirts(); else if (v === 'sales') loadSales(); else if (v === 'assign') { render(); loadBoard(); } else if (v === 'grid') loadDay(); else render();
   }
   // Direct links ("warp zones" from Nick's launcher): admin.html?v=short, ?v=fam&q=Smith (searches right away), ?date=YYYY-MM-DD (day grid).
   // Only the screen asked for loads; the day grid isn't fetched first. Sign-in and the server's access checks are unchanged.
@@ -481,7 +500,13 @@
   app.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
     var act = b.getAttribute('data-act'); S.msg = null;
-    if (act === 'view') goView(b.getAttribute('data-v'));
+    if (act === 'bday') { S.board = null; render(); loadBoard(b.getAttribute('data-date')); }
+    else if (act === 'oneshift') {
+      if (!confirm('Merge AM and PM into one shift for every station on this day? Anyone who had both halves stays on it once. Nobody is emailed.')) return;
+      b.disabled = true;
+      call({ action: 'adminOneShift', date: S.board.date }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || ('Merged: ' + r.stations + ' stations, one shift each.')); loadBoard(); render(); });
+    }
+    else if (act === 'view') goView(b.getAttribute('data-v'));
     else if (act === 'day') { S.cell = ''; S.addHits = null; loadDay(b.getAttribute('data-date')); }
     else if (act === 'cell') { S.cell = S.cell === b.getAttribute('data-id') ? '' : b.getAttribute('data-id'); S.addHits = null; S.addQ = ''; render(); var p = document.getElementById('panel'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     else if (act === 'addsearch') { S.addQ = document.getElementById('addq').value; call({ action: 'adminSearch', q: S.addQ }).then(function (r) { S.addHits = r.people || []; render(); }); }
@@ -596,10 +621,11 @@
       call({ action: 'adminRoleDelete', row: b.getAttribute('data-row'), name: b.getAttribute('data-name') }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || 'Role removed.'); loadAccess(); }); }
     else if (act === 'uedit') { S.uedit = b.getAttribute('data-id') || ''; render(); }
     else if (act === 'uimp' || act === 'uimpgo') { var ta = document.querySelector('.u-imp'); S.uimp = ta ? ta.value : S.uimp; b.disabled = true;
-      call({ action: 'adminScheduleImport', text: S.uimp, apply: act === 'uimpgo' }).then(function (r) {
+      var go = act === 'uimpgo', same = S.uprevOf === S.uimp;   // import exactly what was previewed, unless the box changed since
+      call({ action: 'adminScheduleImport', text: go && same ? S.uprevText : S.uimp, link: go && same ? S.uprevLink : '', apply: go }).then(function (r) {
         if (r.error) { flash('err', r.error); S.uprev = null; render(); return; }
-        if (r.preview) { S.uprev = r.preview; render(); return; }
-        S.uprev = null; S.uimp = ''; flash('ok', 'Schedule imported: ' + r.updated + ' updated, ' + r.added + ' added.' + (r.missing.length ? ' Not in this schedule (left as is): ' + r.missing.join(', ') + '.' : '')); loadUnits(); }); }
+        if (r.preview) { S.uprev = r.preview; S.uprevMissing = r.missing || []; S.uprevText = r.text; S.uprevLink = r.link; S.uprevOf = S.uimp; render(); return; }
+        S.uprev = null; S.uimp = undefined; flash('ok', 'Schedule imported: ' + r.updated + ' updated, ' + r.added + ' added.' + (r.missing.length ? ' Not in this schedule (left as is): ' + r.missing.join(', ') + '.' : '')); loadUnits(); }); }
     else if (act === 'usave') { var ue = b.closest('.editrow'), uv = function (c) { return ue.querySelector(c).value.trim(); }; b.disabled = true;
       call({ action: 'adminUnitSave', id: b.getAttribute('data-id') || '', name: uv('.u-n'), cls: uv('.u-c'), order: uv('.u-o'), toInsp: uv('.u-ti'), insp: uv('.u-i'), warmup: uv('.u-w'), toHold: uv('.u-th'), hold: uv('.u-h'), perform: uv('.u-p'), area: uv('.u-a'), hr: uv('.u-hr'), director: uv('.u-d'), phone: S.units.contact ? uv('.u-dp') : '', email: S.units.contact ? uv('.u-de') : '', notes: uv('.u-no'), props: uv('.u-pr') })
         .then(function (r) { flash(r.error ? 'err' : 'ok', r.error || 'Unit saved.'); if (!r.error) S.uedit = ''; loadUnits(); }); }
