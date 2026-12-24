@@ -4,7 +4,8 @@ window.SOS = {
   API: 'https://script.google.com/macros/s/AKfycbxa7heMnGVHLrt6Ux3axapfmfXvIzlehH4YXwMr3mgDpWXUEkD4bZisbcRWsAsYoo-x/exec',
   ENV: 'SANDBOX',
   MEALS: true,                    // Jimmy John's meal pre-orders: off on live for now (Nick, Dec 10); publish-site.sh turns it on in /sandbox/
-  TICKETS: true,                  // recording ticket sales: off on live until the live back end has it (needs Nick's OK); /tickets/ is a plain calculator meanwhile. publish-site.sh turns it on in /sandbox/
+  TICKETS: true,                   // ticket table sales go to the Ticket Sales tab (live since Dec 23); false makes /tickets/ a plain calculator
+  ASSIGN: true,                   // Admin > Assign board: sandbox only for now (Nick, Dec 23); publish-site.sh turns it on in /sandbox/
   NAME: 'SOS Crew',                // shown before sign-in; after sign-in the sheet's "App name" setting wins
   EVENT: 'Edgewood Showcase of Spins',
   CONTACT: 'edgewood.wg.comp@gmail.com',

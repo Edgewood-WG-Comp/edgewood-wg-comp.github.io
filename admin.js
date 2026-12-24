@@ -48,7 +48,7 @@
     return (C.ENV !== 'LIVE' ? '<div class="sandbox">TEST SITE</div>' : '') +
       '<header class="adm"><img class=\"logo\" src=\"img/logo-160.png\" alt=\"SOS Crew – Edgewood Winter Guard\" width=\"72\" height=\"72\"><div class="eyebrow">' + esc(d.event || C.EVENT) + ' · Admin</div><h1>' + esc(d.app || C.NAME) + (S.who ? (S.who.canEdit === false ? ' <span class="adminpill spot">' + esc(S.who.role) + '</span>' : ' <span class="adminpill">' + esc(S.who.role || 'Admin') + '</span> <button class="adminpill spottog' + (S.spot ? ' spot' : '') + '" data-act="spot" title="Look around without being able to change anything">Spotter ' + (S.spot ? 'on' : 'off') + '</button>') : '') + '</h1>' +
       (S.who ? '<div class="hsub">' + esc(S.who.email) + '</div><div class="navpills">' +
-        [['grid', 'Day grid'], ['assign', 'Assign'], ['setup', 'Setup'], ['units', 'Units'], ['fam', 'Families'], ['short', 'Who\'s short'], ['hat', 'Hat']].concat(C.TICKETS ? [['sales', 'Ticket sales']] : []).concat(S.who.bgOn ? [['checks', 'Checks']] : []).concat(S.who.shirtsOn ? [['shirts', 'Shirts']] : []).concat([['review', 'Review']].concat(S.who.canEdit !== false ? [['actas', 'Act as']] : [])).concat(S.who.canManage ? [['access', 'Access']] : []).map(function (x) { return '<button class="np' + (S.view === x[0] ? ' on' : '') + '" data-act="view" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+        [['grid', 'Day grid']].concat(C.ASSIGN ? [['assign', 'Assign']] : []).concat([['setup', 'Setup'], ['units', 'Units'], ['fam', 'Families'], ['short', 'Who\'s short'], ['hat', 'Hat']]).concat(C.TICKETS ? [['sales', 'Ticket sales']] : []).concat(S.who.bgOn ? [['checks', 'Checks']] : []).concat(S.who.shirtsOn ? [['shirts', 'Shirts']] : []).concat([['review', 'Review']].concat(S.who.canEdit !== false ? [['actas', 'Act as']] : [])).concat(S.who.canManage ? [['access', 'Access']] : []).map(function (x) { return '<button class="np' + (S.view === x[0] ? ' on' : '') + '" data-act="view" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
         '<a class="np" href="board.html">HQ board</a><a class="np" href="tickets/">Ticket table</a><a class="np" href="track.html">Station screens</a><a class="np" href="live.html">Public board</a><a class="np" href="lead.html">Point-person view</a><a class="np" href="help/admin/">Admin help</a><a class="np back" href="./">← My family page</a></div>' : '') + '</header>';
   }
   function footer() {
@@ -468,7 +468,7 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(q.date || '')) S.date = q.date;
     var v = VIEWS.indexOf(q.v) >= 0 ? q.v : 'grid';
     if (v === 'access' && !S.who.canManage) v = 'grid';
-    if (v === 'sales' && !C.TICKETS) v = 'grid';
+    if ((v === 'sales' && !C.TICKETS) || (v === 'assign' && !C.ASSIGN)) v = 'grid';
     if (v === 'checks' && !S.who.bgOn) v = 'grid';
     if (v === 'shirts' && !S.who.shirtsOn) v = 'grid';
     if (v === 'fam' && q.q) { S.view = 'fam'; S.famQ = q.q; S.famHits = null; render(); return call({ action: 'adminSearch', q: q.q }).then(function (r) { S.famHits = r.people || []; if (S.famHits.length === 1 && S.famHits[0].familyId) return loadFam(S.famHits[0].familyId); render(); }); }
