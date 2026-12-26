@@ -5,7 +5,7 @@
   'use strict';
   var C = window.SOS || {}, API = C.API, app = document.getElementById('app');
   var KEY = (C.ENV === 'LIVE' ? '' : 'sbx_') + 'sosCode', KEYME = (C.ENV === 'LIVE' ? '' : 'sbx_') + 'sosMe';   // sosMe (Dec 14): who this phone is signed in as, for station screens
-  var S = { code: '', me: '', fam: null, day: null, date: '', msg: null, picking: '', busy: false, open: {}, filter: {}, onlyOpen: false, fopen: false };
+  var S = { code: '', me: '', fam: null, day: null, date: '', msg: null, picking: '', busy: false, open: {}, filter: {}, onlyOpen: false, fopen: false, picks: {}, pickFor: '' };   // picks (Dec 26): { person: { shift: true/false } } checked or unchecked but not saved yet
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -23,7 +23,7 @@
 
   /* A change (sign up, cancel, add someone…) asks the server to send the refreshed page back with its answer, so the
    * page updates in one trip instead of three (Dec 2026, from the Hub's lag fixes). refresh() uses it. */
-  var CHANGES = /^(claim|cancel|extra|extraCancel|addMember|setShirt|setStudentEmail|hatAdd|hatWithdraw)$/;
+  var CHANGES = /^(interestSave|claim|cancel|extra|extraCancel|addMember|setShirt|setStudentEmail|hatAdd|hatWithdraw)$/;
   function call(d) {
     if (!API) return Promise.resolve({ error: 'This site is not connected yet.' });
     if (d.code && S.me && d.me === undefined) d.me = S.me;   // the family page shows station screens only for who this phone is signed in as
@@ -147,13 +147,19 @@
   /* Adults already signed up on their own who haven't answered: asked first; they can't sign up for a shift until they do */
   function connCard() {
     var ask = S.fam.connectionAsk || []; if (!ask.length || !conns().length) return '';
-    return '<div class="card"><h2>One quick question</h2><p class="muted">SOS Crew is for our students\' families, friends and alumni. Tell us how ' + (ask.length === 1 ? 'you\'re' : 'each person is') + ' connected to the program before signing up for a shift.</p>' +
+    return '<div class="card"><h2>One quick question</h2><p class="muted">SOS Crew is for our students\' families, friends and alumni. Tell us how ' + (ask.length === 1 ? 'you\'re' : 'each person is') + ' connected to the program before ' + (S.fam.interest ? 'checking spots' : 'signing up for a shift') + '.</p>' +
       ask.map(function (pid) { return '<div>' + (ask.length > 1 ? '<div class="who">' + esc(nameOf(pid)) + '</div>' : '') + connFields('cn-' + pid, '', '') +
         '<div style="margin-top:10px"><button data-act="connsave" data-pid="' + esc(pid) + '" style="width:100%">Save</button></div></div>'; }).join('<hr>') + '</div>';
   }
   function statusCard() {
-    var st = S.fam.status;
-    if (!st.decided) return '<div class="card"><h2>Your family</h2><p class="muted">The number of shifts required of each family and student will be posted soon. You can sign up now.</p></div>';
+    var st = S.fam.status, it = S.fam.interest;
+    if (!st.decided) return '<div class="card"><h2>Your family</h2><p class="muted">The number of shifts required of each family and student will be posted soon. You can ' + (it ? 'check spots' : 'sign up') + ' now.</p></div>';
+    if (it) return '<div class="card"><h2>Your family\'s required shifts</h2>' + st.lines.map(function (l) {   // Dec 26: checking spots doesn't fill a requirement; being assigned does
+      var n = (S.fam.people || []).filter(function (p) { return l.personId ? p.id === l.personId : p.type !== 'Student'; }).reduce(function (t, p) { return t + savedPicks(p.id).length; }, 0);
+      var sub = 'required ' + l.owed + (it.posted ? ' · assigned ' + l.signed + (l.worked ? ' · worked ' + l.worked : '') : n ? ' · ' + n + (n === 1 ? ' spot' : ' spots') + ' checked' : ' · no spots checked yet');
+      var pill = it.posted ? (l.needSignup <= 0 ? '<span class="pill done">Assigned ✓</span>' : '<span class="pill tbd">' + l.needSignup + ' not assigned yet</span>') : n ? '<span class="pill done">Spots checked ✓</span>' : l.owed > 0 ? '<span class="pill need">Check some spots</span>' : '';
+      return '<div class="status-line"><div><div class="who">' + esc(l.who) + '</div><div class="whosub">' + (l.group ? esc(l.group) + ' · ' : '') + sub + '</div></div>' + pill + '</div>';
+    }).join('') + '</div>';
     return '<div class="card"><h2>Your family\'s required shifts</h2>' + st.lines.map(function (l) {
       var pill = l.needSignup <= 0 ? '<span class="pill done">Signed up ✓</span>' : '<span class="pill need">' + l.needSignup + ' more</span>';
       return '<div class="status-line"><div><div class="who">' + esc(l.who) + '</div><div class="whosub">' + (l.group ? esc(l.group) + ' · ' : '') + 'required ' + l.owed + ' · signed up ' + l.signed + (l.worked ? ' · worked ' + l.worked : '') + '</div></div>' + pill + '</div>';
@@ -164,7 +170,7 @@
     if (!sizes().length) return '';
     var ppl = S.fam.people || [], need = ppl.filter(function (p) { return !p.shirt; });
     var rows = (need.length ? need : ppl).map(function (p) { return '<div class="status-line"><div><div class="who">' + esc(p.name) + '</div><div class="whosub">' + esc(p.type === 'Student' ? p.group || 'Student' : p.type) + '</div></div><select class="shsel" data-pid="' + esc(p.id) + '" style="width:auto">' + shirtOpts(p.shirt) + '</select></div>'; }).join('');
-    if (need.length) return '<div class="card"><h2>Shirt sizes</h2><p class="muted">Every volunteer gets an event shirt. Pick a size for ' + (need.length === 1 ? esc(need[0].first) : 'each person below') + ' (they can\'t sign up for a shift until it\'s picked).</p>' + rows + '</div>';
+    if (need.length) return '<div class="card"><h2>Shirt sizes</h2><p class="muted">Every volunteer gets an event shirt. Pick a size for ' + (need.length === 1 ? esc(need[0].first) : 'each person below') + ' (they can\'t ' + (S.fam.interest ? 'check spots' : 'sign up for a shift') + ' until it\'s picked).</p>' + rows + '</div>';
     return '<div class="card"><details' + (S.shOpen ? ' open' : '') + ' id="shdet"><summary>Shirt sizes</summary>' + rows + '</details></div>';
   }
   function bgCard() {
@@ -177,8 +183,8 @@
     var m = S.fam.mine || [], hat = S.fam.hat || [];
     if (!m.length && !hat.length) return '';
     var hl = hat.map(function (x) { var dp = dayParts(x.date); return '<li><div><div class="who">' + esc(x.person) + ' · ' + esc(x.station) + ' <span class="pill tbd">' + (x.status === 'Pending' ? 'Name in – pending' : 'Not picked') + '</span></div><div class="whosub">' + esc(dp.dow + ' ' + dp.md + ', ' + x.label) + (x.status === 'Pending' ? ' · doesn\'t count toward your shifts unless you\'re placed' : ' · thanks for offering') + '</div></div>' + (x.status === 'Pending' ? '<button class="sm ghost" data-act="hatout" data-id="' + esc(x.hatId) + '">Take name out</button>' : '') + '</li>'; }).join('');
-    return '<div class="card mine"><h2>Your shifts</h2><ul>' + m.map(function (x) {
-      var dp = dayParts(x.date), act = x.status === 'Signed up' ? '<button class="sm ghost" data-act="' + (x.extraId ? 'xcancel' : 'cancel') + '" data-id="' + esc(x.extraId || x.signupId) + '">Cancel</button>' : '<span class="pill done">' + esc(x.status) + '</span>';
+    return '<div class="card mine"><h2>' + (S.fam.interest && m.length ? 'Your assigned spots' : 'Your shifts') + '</h2><ul>' + m.map(function (x) {
+      var dp = dayParts(x.date), act = x.status === 'Signed up' ? '<button class="sm ghost" data-act="' + (x.extraId ? 'xcancel' : 'cancel') + '" data-id="' + esc(x.extraId || x.signupId) + '">' + (S.fam.interest && !x.extraId ? 'Can\'t make it' : 'Cancel') + '</button>' : '<span class="pill done">' + esc(x.status) + '</span>';
       var lead = '';
       if (x.lead) lead = '<div class="leadline">Point person: <b>' + esc(x.lead.name) + '</b>' + (x.lead.phone ? ' <a class="cbtn" href="tel:' + tel(x.lead.phone) + '">Call</a><a class="cbtn" href="' + smsHref([x.lead.phone], 'Hi ' + x.lead.name + ', this is ' + x.person + ' (' + x.station + ', ' + dp.dow + ' ' + x.label + '). ') + '">Text</a>' : '<div class="whosub">' + esc(x.lead.opens || '') + '</div>') + '</div>';
       return '<li><div><div class="who">' + esc(x.person) + ' · ' + esc(x.station) + (x.post ? ' <span class="pill tbd">' + esc(x.post) + '</span>' : '') + '</div><div class="whosub">' + esc(dp.dow + ' ' + dp.md + ', ' + x.label) + '</div>' + lead + '</div>' + act + '</li>';
@@ -246,6 +252,59 @@
       (s.counts !== 1 ? ' · counts as ' + s.counts : '') + (s.notes ? ' · ' + esc(s.notes) : '') + '</div>' +
       (yours ? '<div class="yours">You: ' + esc(yours) + '</div>' : '') + (s.hatIn && s.hatIn.length ? '<div class="yours">Name in: ' + esc(s.hatIn.map(function (h) { return nameOf(h.person); }).join(', ')) + ' · pending</div>' : '') + (s.names && s.names.length ? '<div class="names">' + esc(s.names.join(', ')) + '</div>' : '') + '</div>' + btn + '</div>' + picker;
   }
+  /* Dec 26 (Nick): people check the spots they're interested in; the coordinators assign them. One person at a time; checks
+   * are kept on the page until Save sends everyone's at once. */
+  var ANY = 'ANY';
+  function savedPicks(pid) { var it = S.fam.interest; return (it && it.picks[pid]) || []; }
+  function isPicked(pid, id) { var c = S.picks[pid] || {}; return id in c ? c[id] : savedPicks(pid).indexOf(id) >= 0; }
+  function pickCount(pid) { var c = S.picks[pid] || {}, n = savedPicks(pid).filter(function (id) { return !(id in c); }).length; Object.keys(c).forEach(function (id) { if (c[id]) n++; }); return n; }
+  function pickChanges() {
+    return (S.fam.people || []).map(function (p) {
+      var c = S.picks[p.id] || {}, was = savedPicks(p.id), ids = Object.keys(c).filter(function (id) { return c[id] !== (was.indexOf(id) >= 0); });
+      return { personId: p.id, add: ids.filter(function (id) { return c[id]; }), remove: ids.filter(function (id) { return !c[id]; }) };
+    }).filter(function (x) { return x.add.length || x.remove.length; });
+  }
+  function pickPerson() { var ppl = S.fam.people || []; return ppl.filter(function (p) { return p.id === S.pickFor; })[0] || ppl[0]; }
+  function pickBar() {
+    var ch = S.fam && S.fam.interest ? pickChanges() : []; if (!ch.length) return '';
+    return '<div class="pickbar" role="status"><span>Not saved yet: <b>' + esc(ch.map(function (x) { return nameOf(x.personId); }).join(', ')) + '</b></span><button data-act="picksave">Save</button></div>';
+  }
+  /** After a check: only the counts and the Save bar change, so the page doesn't jump. */
+  function pickSync() {
+    var bar = document.getElementById('pickbar'); if (bar) bar.innerHTML = pickBar();
+    Array.prototype.forEach.call(app.querySelectorAll('[data-count]'), function (el) { el.textContent = pickCount(el.getAttribute('data-count')) || ''; });
+  }
+  function pickBox(p, id, title, more) {
+    var bid = esc('pk-' + id);
+    return '<div class="pk"><input type="checkbox" id="' + bid + '" class="pkbox" data-id="' + esc(id) + '" data-pid="' + esc(p.id) + '"' + (isPicked(p.id, id) ? ' checked' : '') + (S.fam.open ? '' : ' disabled') + '><div class="pkt"><label class="nm" for="' + bid + '">' + title + '</label>' + more + '</div></div>';
+  }
+  function pickSpot(p, s) {
+    var app = appPos(s.station), others = (S.fam.people || []).filter(function (x) { return x.id !== p.id && isPicked(x.id, s.id); }).map(function (x) { return x.first; });
+    var meta = [s.counts !== 1 ? 'counts as ' + s.counts : '', s.notes].filter(String).join(' · ');
+    return pickBox(p, s.id, esc(s.station) + (app ? ' <span class="appflag" title="Uses the SOS Crew app">' + PHONE_SVG + 'Uses the app</span>' : ''),
+      (s.desc ? '<div class="desc">' + esc(s.desc) + '</div>' : '') + (app ? appNote(app) : '') + (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') + (others.length ? '<div class="names">Also checked by ' + esc(others.join(', ')) + '</div>' : ''));
+  }
+  function interestCards(dp) {
+    var ppl = S.fam.people || [], p = pickPerson(); if (!p) return '';
+    var html = '<div class="card" id="pickcard"><h2>Check the spots you\'re interested in</h2><p class="muted">Check as many as you like. The coordinators assign everyone a spot, using what you checked as much as they can. We\'re all volunteers and every station has to be covered, so it may be a spot you didn\'t check. ' +
+      (S.fam.interest.posted ? 'Assigned spots show at the top of this page.' : 'Your assigned spot will show on this page once it\'s set.') + '</p>' +
+      (ppl.length > 1 ? '<div class="who">Who are you checking spots for?</div><div class="chips">' + ppl.map(function (x) { return '<button class="chip' + (x.id === p.id ? ' on' : '') + '" aria-pressed="' + (x.id === p.id) + '" data-act="pickfor" data-pid="' + esc(x.id) + '">' + esc(x.first) + ' <b class="cnt" data-count="' + esc(x.id) + '">' + (pickCount(x.id) || '') + '</b></button>'; }).join('') + '</div>' : '') +
+      pickBox(p, ANY, 'Happy to help anywhere', '<div class="desc">Put ' + esc(p.first) + ' wherever help is needed most.</div>') + '</div>';
+    html += tabs();
+    if (S.day.draft) html += '<div class="banner warn">Times are a draft until the contest schedule is final.</div>';
+    html += '<div class="muted" style="margin:10px 16px 0">' + esc(dp.long) + (ppl.length > 1 ? ' · checking spots for <b>' + esc(p.first) + '</b>' : '') + '</div>';
+    var hidden = 0, hats = [];
+    html += S.day.blocks.map(function (b) {
+      var sts = b.stations.filter(function (s) { if (s.who === 'Assigned') { hats.push(s); return false; } if (s.can.indexOf(p.id) < 0) { hidden++; return false; } return true; });
+      return sts.length ? '<div class="card picks"><h2>' + esc(b.label) + '</h2>' + sts.map(function (s) { return pickSpot(p, s); }).join('') + '</div>' : '';
+    }).join('');
+    if (hidden) html += '<div class="muted" style="margin:10px 16px 0">' + hidden + (hidden === 1 ? ' spot isn\'t' : ' spots aren\'t') + ' listed because ' + (hidden === 1 ? 'it\'s' : 'they\'re') + ' not open to ' + esc(p.first) + ' (for example, adults only).</div>';
+    if (hats.length) {
+      var hk = S.day.date + '|hats', hopen = S.open[hk] || hats.some(function (s) { return s.id === S.hatPicking; });
+      html += '<details class="card block" data-key="' + esc(hk) + '"' + (hopen ? ' open' : '') + '><summary><span class="bl">Filled by the coordinators</span></summary>' + hats.map(station).join('') + '</details>';
+    }
+    return html;
+  }
   function keep(s) {
     if (S.onlyOpen && (s.open <= 0 || s.who === 'Assigned') && !s.yours.length) return false;
     var f = Object.keys(S.filter);
@@ -306,8 +365,10 @@
     var html = header(S.fam.family.name) + banner();
     if (!S.fam.open) html += '<div class="banner info">Signups aren\'t open yet. You can look around; we\'ll email when they open.</div>';
     if (S.fam.units && (S.fam.units.board || S.fam.units.track || S.fam.units.tickets)) html += '<div class="card unitlinks"><h2>Contest day</h2><div class="row" style="flex-wrap:wrap">' + (S.fam.units.board ? '<a class="cbtn alt" href="board.html">HQ board</a>' : '') + (S.fam.units.track ? '<a class="cbtn" href="track.html">My station screen</a>' : '') + (S.fam.units.tickets ? '<a class="cbtn" href="tickets/">Ticket screen</a>' : '') + '</div>' + (S.fam.units.board || S.fam.units.track ? '<p class="muted" style="margin-bottom:0">Sign in there with Google, or use your tracker link.</p>' : '') + '</div>';
-    html += meCard() + connCard() + shirtCard() + statusCard() + bgCard() + mineCard() + calCard() + mealCard();
-    if (S.day && S.day.days.length) {
+    var assigned = S.fam.interest && S.fam.interest.posted;   // Dec 26: assigned spots go first, since people didn't pick them themselves
+    html += (assigned ? mineCard() : '') + meCard() + connCard() + shirtCard() + statusCard() + bgCard() + (assigned ? '' : mineCard()) + calCard() + mealCard();
+    if (S.day && S.day.days.length && S.fam.interest) html += interestCards(dp);
+    else if (S.day && S.day.days.length) {
       html += tabs();
       if (S.day.draft) html += '<div class="banner warn">Times are a draft until the contest schedule is final. If your shift moves, we\'ll email you.</div>';
       html += '<div class="muted" style="margin:10px 16px 0">' + esc(dp.long) + '</div>';
@@ -329,7 +390,7 @@
       if (!shown) html += '<div class="card"><p class="muted">Nothing matches your filter this day. <button class="link" data-act="fclear">Show everything</button></p></div>';
       html += extraCard();
     } else html += '<div class="card"><p class="muted">No shifts posted yet.</p></div>';
-    app.innerHTML = html + stuCard() + addCard() + footer();
+    app.innerHTML = html + stuCard() + addCard() + footer() + '<div id="pickbar">' + pickBar() + '</div>';
   }
 
   // ---------- data
@@ -370,6 +431,7 @@
     var k = d.getAttribute('data-key'); if (k) S.open[k] = d.open;
   }, true);
   app.addEventListener('change', function (e) {
+    if (e.target.classList.contains('pkbox')) { var kp = e.target.getAttribute('data-pid'); (S.picks[kp] = S.picks[kp] || {})[e.target.getAttribute('data-id')] = e.target.checked; pickSync(); return; }
     if (e.target.classList.contains('shsel') && e.target.value) { var sp = e.target.getAttribute('data-pid'), sz = e.target.value; e.target.disabled = true; S.msg = null;
       call({ action: 'setShirt', code: S.code, personId: sp, size: sz }).then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : nameOf(sp) + ': ' + sz + ' saved.'); }); return; }
     if (e.target.id === 'rtype' || e.target.id === 'rc') { readRegister(); render(); return; }
@@ -398,25 +460,34 @@
         .then(function (r) {
           if (r.error) { flash('err', r.error); return render(); }
           S.reg = null;
-          if (r.code) { flash('ok', 'Your family is set up. Pick your shifts below.' + (r.note ? ' ' + r.note : '')); return loadFamily(r.code, r.me || ''); }
+          if (r.code) { flash('ok', 'Your family is set up. Pick your spots below.' + (r.note ? ' ' + r.note : '')); return loadFamily(r.code, r.me || ''); }
           flash('ok', r.msg); render();
         });
     }
     else if (act === 'signin') { var c = document.getElementById('code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!c) return; lock(); loadFamily(c, c === get(KEY) ? S.me : ''); }
     else if (act === 'sendcode') { lock(); call({ action: 'sendCode', email: document.getElementById('em').value }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); render(); }); }
-    else if (act === 'signout') { put(KEY, ''); put(KEYME, ''); S.code = S.me = ''; S.fam = null; S.day = null; try { window.google && google.accounts.id.disableAutoSelect(); } catch (x) {} render(); }
+    else if (act === 'signout') { put(KEY, ''); put(KEYME, ''); S.code = S.me = ''; S.fam = null; S.day = null; S.picks = {}; S.pickFor = ''; try { window.google && google.accounts.id.disableAutoSelect(); } catch (x) {} render(); }
     else if (act === 'day') { S.picking = ''; loadDay(b.getAttribute('data-date')).then(render); }
     else if (act === 'calcopy') { var lk = b.getAttribute('data-link'); (navigator.clipboard ? navigator.clipboard.writeText(lk) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { prompt('Copy this calendar link:', lk); }); }
     else if (act === 'fchip') { var st = b.getAttribute('data-st'); if (S.filter[st]) delete S.filter[st]; else S.filter[st] = 1; saveView(); render(); }
     else if (act === 'fclear') { S.filter = {}; S.onlyOpen = false; saveView(); render(); }
     else if (act === 'expand' || act === 'collapse') { S.day.blocks.forEach(function (bl) { S.open[S.day.date + '|' + bl.start] = act === 'expand'; }); render(); }
+    else if (act === 'pickfor') { S.pickFor = b.getAttribute('data-pid'); render(); }
+    else if (act === 'picksave') {
+      var chs = pickChanges(), who = chs.map(function (x) { return nameOf(x.personId); }); lock(); b.textContent = 'Saving…';
+      Array.prototype.forEach.call(app.querySelectorAll('.pkbox'), function (x) { x.disabled = true; });   // nothing can change under the save
+      call({ action: 'interestSave', code: S.code, changes: chs }).then(function (r) {
+        if (r.error) { flash('err', r.error); render(); window.scrollTo(0, 0); return; }   // what they checked stays checked, still unsaved
+        S.picks = {}; return refresh('Saved for ' + who.join(', ') + '. Thank you!').then(function () { window.scrollTo(0, 0); });
+      });
+    }
     else if (act === 'pick') { S.picking = id || ''; S.hatPicking = ''; render(); }
     else if (act === 'hatpick') { S.hatPicking = id || ''; S.picking = ''; render(); }
     else if (act === 'hatadd') { var hp = b.getAttribute('data-pid'), nt = (document.getElementById('hatnote') || {}).value || ''; lock(); call({ action: 'hatAdd', code: S.code, shiftId: id, personId: hp, note: nt }).then(function (r) { S.hatPicking = ''; if (r.error) { flash('err', r.error); return refresh(); } return refresh(nameOf(hp) + '\'s name is in. The coordinators will let you know.'); }); }
     else if (act === 'hatout') { if (!confirm('Take this name out?')) return; lock(); call({ action: 'hatWithdraw', code: S.code, hatId: id }).then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : 'Name taken out.'); }); }
     else if (act === 'claim') { lock(); var pid = b.getAttribute('data-pid'); call({ action: 'claim', code: S.code, shiftId: id, personId: pid }).then(function (r) { S.picking = ''; if (r.needEmail) S.seOpen = true; if (r.error) { flash('err', r.error); return refresh(); } return refresh(nameOf(pid) + ' is signed up. Thank you!'); }); }   // needEmail (Dec 14): opens Student sign-in to add it
     else if (act === 'cancel' || act === 'xcancel') {
-      if (!confirm('Cancel this shift?')) return; lock();
+      if (!confirm(S.fam.interest && act === 'cancel' ? 'Give up this spot? The coordinators will need to find someone else for it.' : 'Cancel this shift?')) return; lock();
       call(act === 'cancel' ? { action: 'cancel', code: S.code, signupId: id } : { action: 'extraCancel', code: S.code, extraId: id }).then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : 'Cancelled.'); });
     }
     else if (act === 'extra') {
@@ -427,7 +498,7 @@
     else if (act === 'connsave') {
       var cp = b.getAttribute('data-pid'), cid = 'cn-' + cp, cv = (document.getElementById(cid) || {}).value || '', cdv = (document.getElementById(cid + '-d') || {}).value || ''; lock();
       call({ action: 'setConnection', code: S.code, personId: cp, connection: cv, detail: cdv.trim() })
-        .then(function (r) { if (r.error) { flash('err', r.error); return render(); } return refresh('Thanks! You can sign up for shifts now.'); });
+        .then(function (r) { if (r.error) { flash('err', r.error); return render(); } return refresh('Thanks! You can ' + (S.fam.interest ? 'check spots' : 'sign up for shifts') + ' now.'); });
     }
     else if (act === 'sendme') { lock(); call({ action: 'sendMe', code: S.code, personId: b.getAttribute('data-pid') }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); render(); }); }
     else if (act === 'stuemail') {
@@ -441,6 +512,8 @@
         .then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : 'Added. The coordinators will double-check it.'); });
     }
   });
+
+  window.addEventListener('beforeunload', function (e) { if (S.fam && S.fam.interest && pickChanges().length) { e.preventDefault(); e.returnValue = ''; } });   // checks that aren't saved yet
 
   // phone swipe-back / browser Back = the Back / Never mind button that's showing
   if (window.sosBack) sosBack(['[data-act="regcancel"]', '[data-act="pick"][data-id=""]', '[data-act="hatpick"][data-id=""]']);
