@@ -8,7 +8,7 @@
   'use strict';
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   window.sosAssign = function (o) {
-    var app = o.app, q = '', sel = null, drag = null, press = null, byUid = {}, uid = 0, chain = Promise.resolve(), pending = 0, toast = null, toastT = 0, skipClick = false, stale = false;
+    var app = o.app, q = '', sel = null, drag = null, press = null, byUid = {}, uid = 0, chain = Promise.resolve(), pending = 0, toast = null, toastT = 0, skipClick = false, stale = false, asks = {};
 
     function counted(p) { return p.status === 'Signed up' || p.status === 'Checked in'; }
     function shiftOf(p) { return o.board().shifts.filter(function (s) { return s.people.indexOf(p) >= 0; })[0] || null; }
@@ -18,30 +18,47 @@
     function byName(a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; }
     function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
 
+    // ---------- spots people checked (Dec 26): ★ = on a spot they checked; "Anywhere" = happy to help anywhere
+    function wants(pid) { var w = o.board().wants; return (w && w[pid]) || []; }
+    function wantsIt(p, s) { return wants(p.personId).indexOf(s.id) >= 0; }
+    function wantNames(p) { var w = wants(p.personId), seen = {}, l = o.board().shifts.filter(function (s) { return w.indexOf(s.id) >= 0 && !seen[s.station] && (seen[s.station] = 1); }).map(function (s) { return s.station; }).sort(); return w.indexOf('ANY') >= 0 ? l.concat('Anywhere') : l; }
+    function brief(l, n) { return l.slice(0, n).join(', ') + (l.length > n ? ' +' + (l.length - n) : ''); }
+    /** Everyone who checked this spot and isn't on it: people with no spot that day first. */
+    function askers(s) {
+      var d = o.board(), seen = {}, out = [], add = function (p, placed) { if (seen[p.personId] || !wantsIt(p, s)) return; seen[p.personId] = 1; out.push({ name: p.name, placed: placed }); };
+      s.people.forEach(function (p) { if (counted(p)) seen[p.personId] = 1; });
+      d.pool.forEach(function (p) { add(p, ''); });
+      d.shifts.forEach(function (x) { if (x !== s) x.people.forEach(function (p) { if (counted(p)) add(p, x.station); }); });
+      return out;
+    }
     // ---------- drawing
     function pill(p, s) {
       if (!p.uid) p.uid = ++uid; byUid[p.uid] = p;
       var two = s && counted(p) ? clashes(p, s) : [], fixed = !o.canEdit() || (s && !counted(p));
-      var tip = [p.type, p.group, p.family, !s && p.was ? 'was on ' + p.was : '', two.length ? 'also on ' + two.map(function (x) { return x.station; }).join(', ') : '', s && p.status !== 'Signed up' ? p.status : ''].filter(String).join(' · ');
+      var wn = o.board().interest ? wantNames(p) : [], star = s && counted(p) && wantsIt(p, s);
+      var tip = [p.type, p.group, p.family, !s && p.was ? 'was on ' + p.was : '', two.length ? 'also on ' + two.map(function (x) { return x.station; }).join(', ') : '', s && p.status !== 'Signed up' ? p.status : '', wn.length ? 'checked: ' + wn.join(', ') : ''].filter(String).join(' · ');
       return '<button type="button" class="apill' + (p.type === 'Student' ? ' stu' : '') + (two.length ? ' two' : '') + (fixed ? ' fixed' : '') + (sel === p ? ' sel' : '') + (hit(p) ? '' : ' dim') + '" data-uid="' + p.uid + '" title="' + esc(tip) + '"' + (fixed ? ' tabindex="-1"' : ' aria-pressed="' + (sel === p) + '"') + '>' +
-        esc(p.name) + (p.type === 'Student' ? '<i>student</i>' : '') + (two.length ? '<i class="w2">' + (two.length + 1) + ' spots</i>' : '') + (s && p.status === 'Checked in' ? '<i>in ✓</i>' : '') + (s && p.status === 'No-show' ? '<i>no-show</i>' : '') + (!s && p.was ? '<i>was ' + esc(p.was) + '</i>' : '') + '</button>';
+        (star ? '<i class="star" aria-label="checked this spot">★</i>' : '') + esc(p.name) + (p.type === 'Student' ? '<i>student</i>' : '') + (two.length ? '<i class="w2">' + (two.length + 1) + ' spots</i>' : '') + (s && p.status === 'Checked in' ? '<i>in ✓</i>' : '') + (s && p.status === 'No-show' ? '<i>no-show</i>' : '') + (!s && p.was ? '<i>was ' + esc(p.was) + '</i>' : '') + (!s && wn.length ? '<i class="wn">★ ' + esc(brief(wn, 2)) + '</i>' : '') + '</button>';
     }
     function hit(p) { return !q || p.name.toLowerCase().indexOf(q.toLowerCase()) >= 0; }
     function card(s, many) {
       var n = s.people.filter(counted).length, open = s.spots - n, kids = s.people.filter(function (p) { return counted(p) && p.type === 'Student'; }).length;
       var rule = [many ? s.label : '', s.who === 'Anyone' ? '' : s.who === 'Assigned' ? 'Coordinators fill this' : s.who, s.adults ? 'at least ' + plural(s.adults, 'adult') : '', s.notes].filter(String).join(' · ');
       var short = s.adults && n - kids < s.adults && open < s.adults - (n - kids);
-      return '<section class="spot ' + (open < 0 ? 'over' : open === 0 ? 'full' : n ? 'part' : 'none') + '" data-drop="' + esc(s.id) + '"><div class="sphead"><h3>' + esc(s.station) + '</h3><b class="spn">' + n + '/' + s.spots + '</b></div>' +
+      var ask = o.board().interest ? askers(s) : [], free = ask.filter(function (x) { return !x.placed; });
+      return '<section class="spot ' + (sel && wantsIt(sel, s) ? 'want ' : '') + (open < 0 ? 'over' : open === 0 ? 'full' : n ? 'part' : 'none') + '" data-drop="' + esc(s.id) + '"><div class="sphead"><h3>' + esc(s.station) + '</h3><b class="spn">' + n + '/' + s.spots + '</b></div>' +
         (rule ? '<div class="sprule">' + esc(rule) + '</div>' : '') +
         '<div class="spills">' + s.people.slice().sort(byName).map(function (p) { return pill(p, s); }).join('') +
         (open > 0 ? '<span class="aopen">' + open + ' open</span>' : open < 0 ? '<span class="aover">' + -open + ' too many</span>' : '') + '</div>' +
         (short ? '<div class="sprule warn">Needs more adults</div>' : '') +
         (s.hat.length ? '<div class="sprule">In the hat: ' + esc(s.hat.join(', ')) + '</div>' : '') +
+        (ask.length ? '<details class="sprule ask"' + (asks[s.id] ? ' open' : '') + ' data-ask="' + esc(s.id) + '"><summary>★ ' + ask.length + ' more checked this' + (free.length ? ' · ' + free.length + ' without a spot' : '') + '</summary>' + ask.map(function (x) { return '<div>' + esc(x.name) + (x.placed ? ' <span>on ' + esc(x.placed) + '</span>' : ' <b>no spot</b>') + '</div>'; }).join('') + '</details>' : '') +
         (sel && s.people.indexOf(sel) < 0 ? '<button type="button" class="sm here" data-a="here">Move here</button>' : '') + '</section>';
     }
     function inner() {
       var d = o.board(), all = {}, two = {}, open = 0, over = 0, count = {};
       var queue = d.pool.filter(function (p) { return p.was; }), rest = d.pool.filter(function (p) { return !p.was; });
+      var keen = d.interest ? rest.filter(function (p) { return wantNames(p).length; }) : []; if (d.interest) rest = rest.filter(function (p) { return keen.indexOf(p) < 0; });
       byUid = {};
       d.shifts.forEach(function (s) {
         count[s.station] = (count[s.station] || 0) + 1;
@@ -49,15 +66,16 @@
         open += Math.max(0, s.spots - n); over += Math.max(0, n - s.spots);
       });
       var twoN = Object.keys(two).length, list = d.shifts.slice().sort(function (a, b) { return a.station === b.station ? a.start - b.start : a.station < b.station ? -1 : 1; });
-      return '<div class="asum"><b>' + plural(Object.keys(all).length, 'person').replace('persons', 'people') + '</b> signed up · <b>' + open + '</b> open · <b>' + over + '</b> too many' + (twoN ? ' · <b class="w2t">' + twoN + '</b> on two spots at once' : '') + '</div>' +
-        (o.canEdit() ? '<p class="muted ahow">Drag a name to another spot, or tap it and then tap <b>Move here</b>. On a phone, press and hold to drag. Nobody is emailed.</p>' : '') +
+      return '<div class="asum"><b>' + plural(Object.keys(all).length, 'person').replace('persons', 'people') + '</b> ' + (d.interest ? 'on a spot' : 'signed up') + ' · <b>' + open + '</b> open · <b>' + over + '</b> too many' + (twoN ? ' · <b class="w2t">' + twoN + '</b> on two spots at once' : '') + '</div>' +
+        (o.canEdit() ? '<p class="muted ahow">Drag a name to another spot, or tap it and then tap <b>Move here</b>. On a phone, press and hold to drag. Nobody is emailed.' + (d.interest ? ' <b>★</b> marks a spot the person checked. While you\'re moving someone, the spots they checked are outlined in green.' : '') + '</p>' : '') +
         '<div class="aboard"><div class="aspots">' + list.map(function (s) { return card(s, count[s.station] > 1); }).join('') + '</div>' +
         '<aside class="apool" data-drop="">' +
         '<input id="aq" type="search" placeholder="Find a name" aria-label="Find a name" value="' + esc(q) + '">' +
         (sel && shiftOf(sel) ? '<button type="button" class="sm here" data-a="here">Take off their spot</button>' : '') +
         '<div class="sphead"><h3>To place</h3><b class="spn' + (queue.length ? ' has' : '') + '">' + queue.length + '</b></div>' +
         '<div class="spills aqueue">' + (queue.length ? queue.map(function (p) { return pill(p, null); }).join('') : '<span class="ahint">' + (o.canEdit() ? 'Drag someone here to take them off their spot. They wait here until you place them.' : 'Nobody is waiting.') + '</span>') + '</div>' +
-        '<div class="sphead"><h3>Not signed up</h3><b class="spn">' + rest.length + '</b></div>' +
+        (d.interest ? '<div class="sphead"><h3>Checked spots, not assigned</h3><b class="spn' + (keen.length ? ' has' : '') + '">' + keen.length + '</b></div><div class="spills akeen">' + (keen.length ? keen.map(function (p) { return pill(p, null); }).join('') : '<span class="ahint">Everyone who checked a spot has one.</span>') + '</div>' : '') +
+        '<div class="sphead"><h3>' + (d.interest ? 'Haven\'t checked any' : 'Not signed up') + '</h3><b class="spn">' + rest.length + '</b></div>' +
         '<div class="spills arest">' + (rest.length ? rest.map(function (p) { return pill(p, null); }).join('') : '<span class="muted">Everyone else has a spot.</span>') + '</div></aside></div>' + bar();
     }
     function bar() {
@@ -67,9 +85,9 @@
     }
     function draw() {
       var el = document.getElementById('assign'); if (!el || !o.board()) return;
-      var pool = el.querySelector('.arest'), top = pool ? pool.scrollTop : 0, typing = document.activeElement && document.activeElement.id === 'aq';
+      var pools = ['.arest', '.akeen'], tops = pools.map(function (c) { var x = el.querySelector(c); return x ? x.scrollTop : 0; }), typing = document.activeElement && document.activeElement.id === 'aq';
       el.innerHTML = inner();
-      pool = el.querySelector('.arest'); if (pool) pool.scrollTop = top;
+      pools.forEach(function (c, i) { var x = el.querySelector(c); if (x) x.scrollTop = tops[i]; });
       if (typing) { var i = document.getElementById('aq'); i.focus(); i.setSelectionRange(q.length, q.length); }
     }
     function say(text, kind, undo) { toast = { text: text, kind: kind, undo: undo }; clearTimeout(toastT); toastT = setTimeout(function () { toast = null; if (!drag) draw(); }, kind === 'err' ? 15000 : 12000); }
@@ -107,6 +125,7 @@
       drag = { p: press.p, el: press.el, x: e.clientX, y: e.clientY, over: null }; clearTimeout(press.t); press = null; sel = null;
       var r = drag.el.getBoundingClientRect(), g = drag.ghost = drag.el.cloneNode(true);
       drag.dx = drag.x - r.left; drag.dy = drag.y - r.top; g.classList.add('ghost'); g.style.width = r.width + 'px'; document.body.appendChild(g);
+      Array.prototype.forEach.call(document.querySelectorAll('#assign .spot'), function (c) { if (wants(drag.p.personId).indexOf(c.getAttribute('data-drop')) >= 0) c.classList.add('want'); });
       drag.el.classList.add('lifted'); document.documentElement.classList.add('adragging');
       if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {}
       place(); requestAnimationFrame(scroll);
@@ -148,6 +167,7 @@
     app.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('.apill')) e.preventDefault(); });
 
     // ---------- tapping, and finding a name
+    app.addEventListener('toggle', function (e) { var id = e.target.getAttribute && e.target.getAttribute('data-ask'); if (id) asks[id] = e.target.open; }, true);
     app.addEventListener('click', function (e) {
       if (!o.board() || !e.target.closest('#assign')) return;
       if (skipClick) { skipClick = false; return; }
