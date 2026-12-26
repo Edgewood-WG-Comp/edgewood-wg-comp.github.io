@@ -284,23 +284,22 @@
     return pickBox(p, s.id, esc(s.station) + (app ? ' <span class="appflag" title="Uses the SOS Crew app">' + PHONE_SVG + 'Uses the app</span>' : ''),
       (s.desc ? '<div class="desc">' + esc(s.desc) + '</div>' : '') + (app ? appNote(app) : '') + (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') + (others.length ? '<div class="names">Also checked by ' + esc(others.join(', ')) + '</div>' : ''));
   }
-  function interestCards(dp) {
+  function interestCards() {   // one page: every day's spots, each card headed with its day (Nick, Dec 26)
     var ppl = S.fam.people || [], p = pickPerson(); if (!p) return '';
     var html = '<div class="card" id="pickcard"><h2>Check the spots you\'re interested in</h2><p class="muted">Check as many as you like. The coordinators assign everyone a spot, using what you checked as much as they can. We\'re all volunteers and every station has to be covered, so it may be a spot you didn\'t check. ' +
       (S.fam.interest.posted ? 'Assigned spots show at the top of this page.' : 'Your assigned spot will show on this page once it\'s set.') + '</p>' +
       (ppl.length > 1 ? '<div class="who">Who are you checking spots for?</div><div class="chips">' + ppl.map(function (x) { return '<button class="chip' + (x.id === p.id ? ' on' : '') + '" aria-pressed="' + (x.id === p.id) + '" data-act="pickfor" data-pid="' + esc(x.id) + '">' + esc(x.first) + ' <b class="cnt" data-count="' + esc(x.id) + '">' + (pickCount(x.id) || '') + '</b></button>'; }).join('') + '</div>' : '') +
       pickBox(p, ANY, 'Happy to help anywhere', '<div class="desc">Put ' + esc(p.first) + ' wherever help is needed most.</div>') + '</div>';
-    html += tabs();
     if (S.day.draft) html += '<div class="banner warn">Times are a draft until the contest schedule is final.</div>';
-    html += '<div class="muted" style="margin:10px 16px 0">' + esc(dp.long) + (ppl.length > 1 ? ' · checking spots for <b>' + esc(p.first) + '</b>' : '') + '</div>';
+    if (ppl.length > 1) html += '<div class="muted" style="margin:10px 16px 0">Checking spots for <b>' + esc(p.first) + '</b></div>';
     var hidden = 0, hats = [];
     html += S.day.blocks.map(function (b) {
       var sts = b.stations.filter(function (s) { if (s.who === 'Assigned') { hats.push(s); return false; } if (s.can.indexOf(p.id) < 0) { hidden++; return false; } return true; });
-      return sts.length ? '<div class="card picks"><h2>' + esc(b.label) + '</h2>' + sts.map(function (s) { return pickSpot(p, s); }).join('') + '</div>' : '';
+      return sts.length ? '<div class="card picks"><h2>' + esc(dayParts(b.date || S.day.date).long + (/^all day$/i.test(b.label) ? '' : ' · ' + b.label)) + '</h2>' + sts.map(function (s) { return pickSpot(p, s); }).join('') + '</div>' : '';
     }).join('');
     if (hidden) html += '<div class="muted" style="margin:10px 16px 0">' + hidden + (hidden === 1 ? ' spot isn\'t' : ' spots aren\'t') + ' listed because ' + (hidden === 1 ? 'it\'s' : 'they\'re') + ' not open to ' + esc(p.first) + ' (for example, adults only).</div>';
     if (hats.length) {
-      var hk = S.day.date + '|hats', hopen = S.open[hk] || hats.some(function (s) { return s.id === S.hatPicking; });
+      var hk = 'hats', hopen = S.open[hk] || hats.some(function (s) { return s.id === S.hatPicking; });
       html += '<details class="card block" data-key="' + esc(hk) + '"' + (hopen ? ' open' : '') + '><summary><span class="bl">Filled by the coordinators</span></summary>' + hats.map(station).join('') + '</details>';
     }
     return html;
@@ -367,7 +366,7 @@
     if (S.fam.units && (S.fam.units.board || S.fam.units.track || S.fam.units.tickets)) html += '<div class="card unitlinks"><h2>Contest day</h2><div class="row" style="flex-wrap:wrap">' + (S.fam.units.board ? '<a class="cbtn alt" href="board.html">HQ board</a>' : '') + (S.fam.units.track ? '<a class="cbtn" href="track.html">My station screen</a>' : '') + (S.fam.units.tickets ? '<a class="cbtn" href="tickets/">Ticket screen</a>' : '') + '</div>' + (S.fam.units.board || S.fam.units.track ? '<p class="muted" style="margin-bottom:0">Sign in there with Google, or use your tracker link.</p>' : '') + '</div>';
     var assigned = S.fam.interest && S.fam.interest.posted;   // Dec 26: assigned spots go first, since people didn't pick them themselves
     html += (assigned ? mineCard() : '') + meCard() + connCard() + shirtCard() + statusCard() + bgCard() + (assigned ? '' : mineCard()) + calCard() + mealCard();
-    if (S.day && S.day.days.length && S.fam.interest) html += interestCards(dp);
+    if (S.day && S.day.days.length && S.fam.interest) html += interestCards();
     else if (S.day && S.day.days.length) {
       html += tabs();
       if (S.day.draft) html += '<div class="banner warn">Times are a draft until the contest schedule is final. If your shift moves, we\'ll email you.</div>';
@@ -391,6 +390,13 @@
       html += extraCard();
     } else html += '<div class="card"><p class="muted">No shifts posted yet.</p></div>';
     app.innerHTML = html + stuCard() + addCard() + footer() + '<div id="pickbar">' + pickBar() + '</div>';
+    toSpots();
+  }
+  /** A ?spots= link opens at the checklist. Anyone who first has to answer something (shirt size, connection) sees that at the top, then lands here. */
+  function toSpots() {
+    var el = S.toSpots && document.getElementById('pickcard'), p = el && pickPerson(); if (!p) return;
+    if ((S.fam.connectionAsk || []).length || (sizes().length && !p.shirt)) return;
+    S.toSpots = false; el.scrollIntoView(); window.scrollBy(0, -12);
   }
 
   // ---------- data
@@ -523,7 +529,9 @@
   var q = (location.search.match(/[?&]code=([A-Za-z0-9]+)/) || [])[1], qme = (location.search.match(/[?&]me=([A-Za-z0-9-]+)/) || [])[1];
   var mg = (location.search.match(/[?&]merge=([A-Za-z0-9]+)/) || [])[1];   // Dec 8: "combine your family" link from the email
   var home2 = /[?&]home=two\b/.test(location.search);   // Dec 14: "this is the student's other home" link
-  if (q || mg) { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
+  var sp = (location.search.match(/[?&]spots=([A-Za-z0-9]+)/) || [])[1];   // Dec 26: ?code=…&spots=1 opens at the checklist; spots=P0012 with that person already picked
+  if (sp) { S.toSpots = true; S.pickFor = sp.toUpperCase(); }
+  if (q || mg || sp) { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
   var start = (AS ? AS.code : q || get(KEY)).toUpperCase();
   // Dec 14: a person's own sign-in link (or QR) has ?me=: who this phone is. A plain family link keeps who it was, same family only
   S.me = (AS ? AS.me || '' : q ? (qme || (start === get(KEY) ? get(KEYME) : '')) : get(KEYME)).toUpperCase();
