@@ -261,3 +261,6 @@ button.here{margin-top:8px;width:100%}.apool button.here{margin:0;flex:none}
 html.dark .apill{background:#2E2E33;color:#F4F4F5}html.dark .apill.stu{background:#1E3A5F;color:#DBEAFE}html.dark .apill.two{border-color:#F59E0B}html.dark .apill i.w2{color:#FCD34D}
 html.dark .abar{background:#3F3F46}html.dark .abar.err{background:#7F1D1D}html.dark .abar.warn{background:#78350F}html.dark .abar button{background:#fff;color:#18181B}
 @media (max-width:760px){.aboard{grid-template-columns:1fr}.apool{position:static;height:auto;order:-1}.apool .aqueue{max-height:none}.apool .arest{flex:none;max-height:170px}.apill{min-height:38px}}
+/* ---------- admin: People list (Dec 26) */
+table.plist th,table.plist td{white-space:normal;vertical-align:top;padding:8px 10px 8px 0}table.plist td>div+div{margin-top:3px}
+.plist .pname{color:var(--ink);text-align:left;text-decoration:none}.plist .pname:hover{text-decoration:underline}.plist th .link{color:var(--sub);text-decoration:none;font-size:13px}
