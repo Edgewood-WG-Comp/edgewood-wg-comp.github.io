@@ -28,7 +28,7 @@
   function flash(kind, text) { S.msg = { kind: kind, text: text }; }
   /* Dec 2026 (from the Hub's lag fixes): admin screens are kept for 2 minutes, so going back to one is instant. A kept screen
    * shows at once and is checked with the server quietly behind it (redrawn only if something changed); any change clears them. */
-  var READS = /^(config|adminWho|adminDay|adminBoard|adminFamily|adminFamilies|adminShort|adminFlags|adminHat|adminShirts|adminSales|adminBg|adminSetup|adminAccess|adminUnits|adminSearch|adminActAs|adminShortCsv|adminShirtsCsv)$/, KEPT = {};
+  var READS = /^(config|adminWho|adminDay|adminBoard|adminRoster|adminFamily|adminFamilies|adminShort|adminFlags|adminHat|adminShirts|adminSales|adminBg|adminSetup|adminAccess|adminUnits|adminSearch|adminActAs|adminShortCsv|adminShirtsCsv)$/, KEPT = {};
   function view(d, apply) {
     var k = JSON.stringify(d), hit = KEPT[k], fresh = hit && Date.now() - hit.t < 120000;
     if (fresh) { apply(JSON.parse(hit.s)); render(); d._bg = 1; }   // _bg: no spinner for the quiet check
@@ -48,7 +48,7 @@
     return (C.ENV !== 'LIVE' ? '<div class="sandbox">TEST SITE</div>' : '') +
       '<header class="adm"><img class=\"logo\" src=\"img/logo-160.png\" alt=\"SOS Crew – Edgewood Winter Guard\" width=\"72\" height=\"72\"><div class="eyebrow">' + esc(d.event || C.EVENT) + ' · Admin</div><h1>' + esc(d.app || C.NAME) + (S.who ? (S.who.canEdit === false ? ' <span class="adminpill spot">' + esc(S.who.role) + '</span>' : ' <span class="adminpill">' + esc(S.who.role || 'Admin') + '</span> <button class="adminpill spottog' + (S.spot ? ' spot' : '') + '" data-act="spot" title="Look around without being able to change anything">Spotter ' + (S.spot ? 'on' : 'off') + '</button>') : '') + '</h1>' +
       (S.who ? '<div class="hsub">' + esc(S.who.email) + '</div><div class="navpills">' +
-        [['grid', 'Day grid']].concat(C.ASSIGN ? [['assign', 'Assign']] : []).concat([['setup', 'Setup'], ['units', 'Units'], ['fam', 'Families'], ['short', 'Who\'s short'], ['hat', 'Hat']]).concat(C.TICKETS ? [['sales', 'Ticket sales']] : []).concat(S.who.bgOn ? [['checks', 'Checks']] : []).concat(S.who.shirtsOn ? [['shirts', 'Shirts']] : []).concat([['review', 'Review']].concat(S.who.canEdit !== false ? [['actas', 'Act as']] : [])).concat(S.who.canManage ? [['access', 'Access']] : []).map(function (x) { return '<button class="np' + (S.view === x[0] ? ' on' : '') + '" data-act="view" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+        [['grid', 'Day grid']].concat(C.ASSIGN ? [['assign', 'Assign'], ['people', 'People']] : []).concat([['setup', 'Setup'], ['units', 'Units'], ['fam', 'Families'], ['short', 'Who\'s short'], ['hat', 'Hat']]).concat(C.TICKETS ? [['sales', 'Ticket sales']] : []).concat(S.who.bgOn ? [['checks', 'Checks']] : []).concat(S.who.shirtsOn ? [['shirts', 'Shirts']] : []).concat([['review', 'Review']].concat(S.who.canEdit !== false ? [['actas', 'Act as']] : [])).concat(S.who.canManage ? [['access', 'Access']] : []).map(function (x) { return '<button class="np' + (S.view === x[0] ? ' on' : '') + '" data-act="view" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
         '<a class="np" href="board.html">HQ board</a><a class="np" href="tickets/">Ticket table</a><a class="np" href="track.html">Station screens</a><a class="np" href="live.html">Public board</a><a class="np" href="lead.html">Point-person view</a><a class="np" href="help/admin/">Admin help</a><a class="np back" href="./">← My family page</a></div>' : '') + '</header>';
   }
   function footer() {
@@ -90,7 +90,7 @@
     var d = S.day; if (!d) return '<div class="card">' + spin() + '</div>';
     var b = d.balance, html = '';
     html += '<div class="tabs">' + d.days.map(function (x) { var p = dayParts(x.date); return '<button class="tab' + (x.date === d.date ? ' on' : '') + '" data-act="day" data-date="' + x.date + '"><div class="d1">' + esc(p.dow) + '</div><div class="d2">' + esc(p.md) + '</div></button>'; }).join('') + '</div>';
-    html += '<div class="banner ' + (b.tight ? 'warn' : 'info') + '">All days: <b>' + b.openSpots + '</b> open spots families can take' + (b.assignedOpen ? ' (+' + b.assignedOpen + ' coordinator-assigned)' : '') + ' · <b>' + b.stillOwed + '</b> required shifts not signed up yet.' + (b.tight ? ' Not enough spots for the required shifts: add spots, or families will need Extra Help.' : '') + '</div>';
+    html += '<div class="banner ' + (b.tight ? 'warn' : 'info') + '">All days: <b>' + b.openSpots + '</b> open spots families can take' + (b.assignedOpen ? ' (+' + b.assignedOpen + ' coordinator-assigned)' : '') + ' · <b>' + b.stillOwed + '</b> required shifts not ' + (S.who && S.who.interest ? 'assigned' : 'signed up') + ' yet.' + (b.tight ? ' Not enough spots for the required shifts: add spots, or families will need Extra Help.' : '') + '</div>';
     var cols = {}, rows = {};
     d.shifts.forEach(function (s) { var k = s.block || s.start + '-' + s.end; cols[k] = { start: s.start, end: s.end, label: s.block ? s.label : '' }; (rows[s.station] = rows[s.station] || {})[k] = s; });
     var ck = Object.keys(cols).sort(function (a, b) { return cols[a].start - cols[b].start || cols[a].end - cols[b].end; }), rk = Object.keys(rows).sort();
@@ -150,10 +150,11 @@
       html += '<div class="card" id="famcard"><h2>' + esc(f.name) + ' · ' + esc(f.id) + '</h2>' + (f.notes ? '<div class="banner ' + (/check/i.test(f.notes) ? 'warn' : 'info') + '" style="margin:0 0 10px">' + esc(f.notes) + '</div>' : '') +
         '<div class="whosub">Emails: ' + esc(f.emails.join(', ') || 'none') + (f.phones ? ' · Phones: ' + esc(f.phones) : '') + ' · Code: <b>' + esc(f.code) + '</b></div>' +
         '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="sm" style="flex:none" data-act="resend" data-fid="' + esc(f.id) + '">Email sign-in link</button><button class="sm" style="flex:none" data-act="phoneqr" data-fid="' + esc(f.id) + '">Sign in on their phone (QR)</button><a class="cbtn alt" target="_blank" href="' + esc(base + '?code=' + f.code) + '">Open as this family</a></div>' +
-        '<h2 style="margin-top:14px">Required shifts</h2>' + S.fam.status.lines.map(function (l) { return '<div class="status-line"><div><div class="who">' + esc(l.who) + '</div><div class="whosub">' + esc((l.group ? l.group + ' · ' : '') + 'required ' + l.owed + ' · signed up ' + l.signed + ' · worked ' + l.worked) + '</div></div>' + (l.needSignup > 0 ? '<span class="pill need">' + l.needSignup + ' more</span>' : '<span class="pill done">✓</span>') + '</div>'; }).join('') +
+        '<h2 style="margin-top:14px">Required shifts</h2>' + S.fam.status.lines.map(function (l) { return '<div class="status-line"><div><div class="who">' + esc(l.who) + '</div><div class="whosub">' + esc((l.group ? l.group + ' · ' : '') + 'required ' + l.owed + ' · ' + (S.who.interest ? 'assigned ' : 'signed up ') + l.signed + ' · worked ' + l.worked) + '</div></div>' + (l.needSignup > 0 ? '<span class="pill need">' + l.needSignup + ' more</span>' : '<span class="pill done">✓</span>') + '</div>'; }).join('') +
         '<h2 style="margin-top:14px">People</h2>' + S.fam.people.map(function (p) { return '<div class="status-line"><div><div class="who">' + esc(p.name) + '</div><div class="whosub">' + esc([p.type, p.group, p.phone, p.email, p.source].filter(String).join(' · ')) + '</div></div>' + (p.me ? '<button class="sm ghost" style="flex:none" data-act="personqr" data-pid="' + esc(p.id) + '" title="Signs this phone in as ' + esc(p.first) + ', for their contest-day station screen">' + esc(p.first) + '\'s QR</button>' : '') + (S.who.shirtsOn ? shirtCtl({ id: p.id, size: p.shirt }, S.fam.shirtSizes || []) : '') + bgCtl(p) + '</div>'; }).join('') +
         ((S.fam.adults || []).length ? '<h2 style="margin-top:14px">Connection to the program</h2>' + S.fam.adults.map(connLine).join('') : '') +
-        mergeCard(f) + '<h2 style="margin-top:14px">Shifts</h2>' + (S.fam.mine.length ? S.fam.mine.map(function (m) { var p = dayParts(m.date); return '<div class="status-line"><div><div class="who">' + esc(m.person + ' · ' + m.station) + '</div><div class="whosub">' + esc(p.dow + ' ' + p.md + ', ' + m.label + ' · ' + m.status) + '</div></div>' + (m.status === 'Signed up' ? '<button class="chk ns" data-act="' + (m.extraId ? 'xcancel' : 'cancel') + '" ' + (m.extraId ? 'data-x="' + esc(m.extraId) : 'data-s="' + esc(m.signupId)) + '" data-refam="1">Remove</button>' : '') + '</div>'; }).join('') : '<p class="muted">None yet.</p>') +
+        ((S.fam.interest || []).length ? '<h2 style="margin-top:14px">Spots they checked</h2>' + S.fam.interest.map(function (x) { return '<div class="status-line"><div><div class="who">' + esc(x.name) + '</div><div class="whosub">' + esc(x.spots.join(', ') || 'None yet') + '</div></div></div>'; }).join('') : '') +
+        mergeCard(f) + '<h2 style="margin-top:14px">' + (S.who.interest ? 'Assigned shifts' : 'Shifts') + '</h2>' + (S.fam.mine.length ? S.fam.mine.map(function (m) { var p = dayParts(m.date); return '<div class="status-line"><div><div class="who">' + esc(m.person + ' · ' + m.station) + '</div><div class="whosub">' + esc(p.dow + ' ' + p.md + ', ' + m.label + ' · ' + m.status) + '</div></div>' + (m.status === 'Signed up' ? '<button class="chk ns" data-act="' + (m.extraId ? 'xcancel' : 'cancel') + '" ' + (m.extraId ? 'data-x="' + esc(m.extraId) : 'data-s="' + esc(m.signupId)) + '" data-refam="1">Remove</button>' : '') + '</div>'; }).join('') : '<p class="muted">None yet.</p>') +
         (S.who.canEdit === false || S.spot ? '' : '<details style="margin-top:14px"><summary>Delete this family</summary><p class="muted">For someone who shouldn\'t be here. Removes ' + esc(f.name) + ', everyone on it and their shift signups (the spots open up again). Their details are kept on the Log tab.</p><button class="sm ns" data-act="famdel" data-fid="' + esc(f.id) + '" data-name="' + esc(f.name) + '">Delete ' + esc(f.name) + '</button></details>') + '</div>';
     }
     return html;
@@ -210,11 +211,11 @@
   function loadChecks() { return view({ action: 'adminBg' }, function (r) { S.bg = r; }); }
   // ---------- who's short
   function renderShort() {
-    var r = S.short, html = '<div class="card"><h2>Who\'s short</h2><div class="row" style="flex-wrap:wrap"><button class="chip' + (S.which === 'signup' ? ' on' : '') + '" style="flex:none" data-act="which" data-w="signup">Not signed up enough</button><button class="chip' + (S.which === 'worked' ? ' on' : '') + '" style="flex:none" data-act="which" data-w="worked">Didn\'t work enough (after the event)</button><button class="sm ghost" style="flex:none" data-act="csv">Download CSV</button></div>';
+    var r = S.short, html = '<div class="card"><h2>Who\'s short</h2><div class="row" style="flex-wrap:wrap"><button class="chip' + (S.which === 'signup' ? ' on' : '') + '" style="flex:none" data-act="which" data-w="signup">Not ' + (S.who.interest ? 'assigned' : 'signed up') + ' enough</button><button class="chip' + (S.which === 'worked' ? ' on' : '') + '" style="flex:none" data-act="which" data-w="worked">Didn\'t work enough (after the event)</button><button class="sm ghost" style="flex:none" data-act="csv">Download CSV</button></div>';
     if (!r) return html + spin() + '</div>';
     if (!r.rows.length) return html + '<p class="muted">Nobody is short. 🎉</p></div>';
-    return html + '<div class="gridwrap"><table class="list"><thead><tr><th>Family</th><th>Who</th><th>Required</th><th>Signed</th><th>Worked</th><th>Short</th>' + (r.rows.some(function (x) { return x.fee !== ''; }) ? '<th>Fee</th>' : '') + '</tr></thead><tbody>' +
-      r.rows.map(function (x) { return '<tr><td><button class="link" data-act="openfam" data-fid="' + esc(x.familyId) + '">' + esc(x.family) + '</button></td><td>' + esc(x.who + (x.group ? ' (' + x.group + ')' : '')) + '</td><td>' + x.owed + '</td><td>' + x.signed + '</td><td>' + x.worked + '</td><td><b>' + x.gap + '</b></td>' + (x.fee !== '' ? '<td>$' + x.fee + '</td>' : '') + '</tr>'; }).join('') +
+    return html + '<div class="gridwrap"><table class="list"><thead><tr><th>Family</th><th>Who</th><th>Required</th>' + (S.who.interest ? '<th>Checked</th><th>Assigned</th>' : '<th>Signed</th>') + '<th>Worked</th><th>Short</th>' + (r.rows.some(function (x) { return x.fee !== ''; }) ? '<th>Fee</th>' : '') + '</tr></thead><tbody>' +
+      r.rows.map(function (x) { return '<tr><td><button class="link" data-act="openfam" data-fid="' + esc(x.familyId) + '">' + esc(x.family) + '</button></td><td>' + esc(x.who + (x.group ? ' (' + x.group + ')' : '')) + '</td><td>' + x.owed + (S.who.interest ? '</td><td>' + (x.checked || '<b>none</b>') : '') + '</td><td>' + x.signed + '</td><td>' + x.worked + '</td><td><b>' + x.gap + '</b></td>' + (x.fee !== '' ? '<td>$' + x.fee + '</td>' : '') + '</tr>'; }).join('') +
       '</tbody></table></div><p class="muted">' + r.rows.length + ' line(s).</p></div>';
   }
   // ---------- act as: open any page as someone else, in a new tab (simulation, troubleshooting)
@@ -428,7 +429,7 @@
   function render() {
     if (!S.who) return renderSignIn();
     if (S.view === 'assign' && BOARD.dragging()) { S.boardLate = true; return; }   // redrawn when the pill is let go
-    var body = S.view === 'units' ? renderUnits() : S.view === 'access' ? renderAccess() + trackersCard() : S.view === 'setup' ? renderSetup() : S.view === 'fam' ? renderFam() : S.view === 'short' ? renderShort() : S.view === 'review' ? renderReview() : S.view === 'actas' ? renderActAs() : S.view === 'hat' ? renderHat() : S.view === 'checks' ? renderChecks() : S.view === 'shirts' ? renderShirts() : S.view === 'sales' ? renderSales() : S.view === 'assign' ? renderAssign() : renderGrid();
+    var body = S.view === 'units' ? renderUnits() : S.view === 'access' ? renderAccess() + trackersCard() : S.view === 'setup' ? renderSetup() : S.view === 'fam' ? renderFam() : S.view === 'short' ? renderShort() : S.view === 'review' ? renderReview() : S.view === 'actas' ? renderActAs() : S.view === 'hat' ? renderHat() : S.view === 'checks' ? renderChecks() : S.view === 'shirts' ? renderShirts() : S.view === 'sales' ? renderSales() : S.view === 'assign' ? renderAssign() : S.view === 'people' ? renderPeople() : renderGrid();
     app.classList.toggle('full', S.view === 'assign');   // the board uses the whole window on a computer
     var ro = S.who.canEdit === false || S.spot;
     app.innerHTML = header() + (ro ? '<div class="banner info">' + (S.who.canEdit === false ? 'View only. As ' + esc(S.who.role) + ' you see everything but can\'t change anything.' : 'Spotter mode is on: you can look around without changing anything. Tap SPOTTER ON in the title to edit again.') + '</div>' : '') + banner() + body + footer() + qrBox();
@@ -441,11 +442,55 @@
   function renderAssign() {
     var d = S.board; if (!d) return '<div class="card">' + spin() + '</div>';
     return '<div class="tabs">' + d.days.map(function (x) { var p = dayParts(x.date); return '<button class="tab' + (x.date === d.date ? ' on' : '') + '" data-act="bday" data-date="' + x.date + '"><div class="d1">' + esc(p.dow) + '</div><div class="d2">' + esc(p.md) + '</div></button>'; }).join('') + '</div>' +
-      (d.canMerge ? '<div class="banner info w">This day still has AM and PM shifts. <button class="sm" data-act="oneshift" style="margin-left:6px">Merge into one shift</button></div>' : '') + BOARD.html();
+      (d.canMerge ? '<div class="banner info w">This day still has AM and PM shifts. <button class="sm" data-act="oneshift" style="margin-left:6px">Merge into one shift</button></div>' : '') +
+      (d.interest ? '<div class="banner ' + (d.posted ? 'ok' : 'info') + ' w">' + (d.posted ? 'Families can see their assigned spots.' : 'Families can\'t see assigned spots yet. They see only what they checked.') + ' <button class="sm" data-act="posted" data-on="' + (d.posted ? '' : '1') + '" style="margin-left:6px">' + (d.posted ? 'Hide them again' : 'Show families their spots') + '</button></div>' : '') + BOARD.html();
   }
   function loadBoard(date) {
     return view({ action: 'adminBoard', date: date || (S.board && S.board.date) || S.boardDate }, function (r) { if (!BOARD.busy()) { S.board = r; BOARD.loaded(); } });
   }
+
+  // ---------- people (Dec 26): everyone with what they're on each day; tap a heading to sort by it
+  var PQ = '', PSHOW = 'all', PSORT = 'name';
+  function lastFirst(p) { return (p.last + ' ' + p.first).trim().toLowerCase(); }
+  function onDay(p, date) { return p.spots.filter(function (s) { return s.date === date; }); }
+  function spotText(s) { return s.station + (s.post ? ' (' + s.post + ')' : '') + (/^(all day)?$/i.test(s.label) ? '' : ' · ' + s.label) + (s.status === 'Signed up' ? '' : ' · ' + s.status); }
+  function peopleRows() {
+    var q = PQ.toLowerCase();
+    var list = S.people.people.filter(function (p) {
+      if (PSHOW === 'has' && !p.spots.length || PSHOW === 'none' && p.spots.length) return false;
+      return !q || (p.first + ' ' + p.last + ' ' + p.family + ' ' + p.group + ' ' + p.spots.map(function (s) { return s.station; }).join(' ')).toLowerCase().indexOf(q) >= 0;
+    });
+    return list.sort(function (a, b) {
+      var x = PSORT === 'name' ? '' : (onDay(a, PSORT)[0] || {}).station || '\uffff', y = PSORT === 'name' ? '' : (onDay(b, PSORT)[0] || {}).station || '\uffff';   // nobody on that day: last
+      return x < y ? -1 : x > y ? 1 : lastFirst(a) < lastFirst(b) ? -1 : 1;
+    });
+  }
+  function peopleTable() {
+    var days = S.people.days, list = peopleRows();
+    var head = function (k, t) { return '<th aria-sort="' + (PSORT === k ? 'ascending' : 'none') + '"><button class="link" data-act="psort" data-k="' + k + '">' + esc(t) + (PSORT === k ? ' ↓' : '') + '</button></th>'; };
+    if (!list.length) return '<p class="muted">No one matches.</p>';
+    return '<p class="muted">Showing ' + list.length + '</p><table class="list plist"><thead><tr>' + head('name', 'Name') + days.map(function (d) { var x = dayParts(d.date); return head(d.date, x.dow + ' ' + x.md); }).join('') + '</tr></thead><tbody>' + list.map(function (p) {
+      return '<tr><td><button class="link pname" data-act="openfam" data-fid="' + esc(p.familyId) + '" title="Open their family">' + esc((p.last ? p.last + ', ' : '') + p.first) + '</button><div class="whosub">' + esc(p.type === 'Student' ? 'Student' + (p.group ? ' · ' + p.group : '') : p.type) + '</div></td>' + days.map(function (d) {
+        var on = onDay(p, d.date), two = on.some(function (a, i) { return on.some(function (b, j) { return j > i && a.start < b.end && b.start < a.end; }); });
+        return '<td>' + (on.length ? on.map(function (s) { return '<div>' + esc(spotText(s)) + '</div>'; }).join('') : '<span class="muted">—</span>') + (two ? '<span class="pill need">Two spots at once</span>' : '') + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+  }
+  function renderPeople() {
+    if (!S.people) return '<div class="card">' + spin() + '</div>';
+    var all = S.people.people, has = all.filter(function (p) { return p.spots.length; }).length;
+    return '<div class="card"><h2>People and their spots</h2><input id="pq" type="search" placeholder="Find a name or a spot" aria-label="Find a name or a spot" value="' + esc(PQ) + '"><div class="chips" style="margin:10px 0">' +
+      [['all', 'Everyone', all.length], ['has', 'Has a spot', has], ['none', 'No spot', all.length - has]].map(function (x) { return '<button class="chip' + (PSHOW === x[0] ? ' on' : '') + '" data-act="pshow" data-k="' + x[0] + '">' + x[1] + ' · ' + x[2] + '</button>'; }).join('') +
+      '<button class="sm ghost" data-act="pcsv">Download CSV</button></div><div id="plist">' + peopleTable() + '</div></div>';
+  }
+  function loadPeople() { return view({ action: 'adminRoster' }, function (r) { S.people = r; }); }
+  function peopleCsv() {
+    var days = S.people.days, q = function (v) { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };   // a name can't become a formula
+    return [['Last', 'First', 'Type', 'Group', 'Family'].concat(days.map(function (d) { var x = dayParts(d.date); return x.dow + ' ' + x.md; }))].concat(peopleRows().map(function (p) {
+      return [p.last, p.first, p.type, p.group, p.family].concat(days.map(function (d) { return onDay(p, d.date).map(spotText).join('; '); }));
+    })).map(function (r) { return r.map(q).join(','); }).join('\n');
+  }
+  app.addEventListener('input', function (e) { if (e.target.id === 'pq') { PQ = e.target.value.trim(); document.getElementById('plist').innerHTML = peopleTable(); } });
 
   // ---------- loading
   function spin() { return window.sosSpin ? sosSpin() : '<p class="muted">Loading…</p>'; }
@@ -455,11 +500,11 @@
   function loadFlags() { S.flags = null; render(); return view({ action: 'adminFlags' }, function (r) { S.flags = r; }); }
   function refresh() { return S.view === 'fam' && S.fam ? loadFam(S.fam.family.id) : loadDay(); }
   // Nov 21 (Nick): one place that opens a screen and loads only what that screen needs (nav pills and direct links both use it)
-  var VIEWS = ['grid', 'assign', 'setup', 'units', 'fam', 'short', 'hat', 'checks', 'shirts', 'sales', 'review', 'actas', 'access'];
+  var VIEWS = ['grid', 'assign', 'people', 'setup', 'units', 'fam', 'short', 'hat', 'checks', 'shirts', 'sales', 'review', 'actas', 'access'];
   function goView(v) {
     S.view = v;
     if (v === 'units') loadUnits(); else if (v === 'access') { loadAccess(); loadUnits(); } else if (v === 'setup') loadSetup(); else if (v === 'short') loadShort();
-    else if (v === 'review') loadFlags(); else if (v === 'hat') loadHat(); else if (v === 'actas') loadActAs(S.asq || ''); else if (v === 'checks') loadChecks(); else if (v === 'shirts') loadShirts(); else if (v === 'sales') loadSales(); else if (v === 'assign') { render(); loadBoard(); } else if (v === 'grid') loadDay(); else render();
+    else if (v === 'review') loadFlags(); else if (v === 'hat') loadHat(); else if (v === 'actas') loadActAs(S.asq || ''); else if (v === 'checks') loadChecks(); else if (v === 'shirts') loadShirts(); else if (v === 'sales') loadSales(); else if (v === 'assign') { render(); loadBoard(); } else if (v === 'people') { render(); loadPeople(); } else if (v === 'grid') loadDay(); else render();
   }
   // Direct links ("warp zones" from Nick's launcher): admin.html?v=short, ?v=fam&q=Smith (searches right away), ?date=YYYY-MM-DD (day grid).
   // Only the screen asked for loads; the day grid isn't fetched first. Sign-in and the server's access checks are unchanged.
@@ -468,7 +513,7 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(q.date || '')) S.date = q.date;
     var v = VIEWS.indexOf(q.v) >= 0 ? q.v : 'grid';
     if (v === 'access' && !S.who.canManage) v = 'grid';
-    if ((v === 'sales' && !C.TICKETS) || (v === 'assign' && !C.ASSIGN)) v = 'grid';
+    if ((v === 'sales' && !C.TICKETS) || ((v === 'assign' || v === 'people') && !C.ASSIGN)) v = 'grid';
     if (v === 'checks' && !S.who.bgOn) v = 'grid';
     if (v === 'shirts' && !S.who.shirtsOn) v = 'grid';
     if (v === 'fam' && q.q) { S.view = 'fam'; S.famQ = q.q; S.famHits = null; render(); return call({ action: 'adminSearch', q: q.q }).then(function (r) { S.famHits = r.people || []; if (S.famHits.length === 1 && S.famHits[0].familyId) return loadFam(S.famHits[0].familyId); render(); }); }
@@ -502,6 +547,10 @@
     var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
     var act = b.getAttribute('data-act'); S.msg = null;
     if (act === 'bday') { S.board = null; render(); loadBoard(b.getAttribute('data-date')); }
+    else if (act === 'posted') {
+      var pon = b.getAttribute('data-on') === '1'; if (!confirm(pon ? 'Show every family their assigned spots now? Nobody is emailed.' : 'Hide assigned spots from families again?')) return; b.disabled = true;
+      call({ action: 'adminPosted', on: pon }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || (r.posted ? 'Families can see their assigned spots now.' : 'Hidden. Families see only what they checked.')); return loadBoard(); });
+    }
     else if (act === 'oneshift') {
       if (!confirm('Merge AM and PM into one shift for every station on this day? Anyone who had both halves stays on it once. Nobody is emailed.')) return;
       b.disabled = true;
@@ -564,6 +613,9 @@
     else if (act === 'which') { S.which = b.getAttribute('data-w'); loadShort(); }
     else if (act === 'salesday') { S.salesDate = b.getAttribute('data-date'); loadSales(); }
     else if (act === 'shirtcsv') { call({ action: 'adminShirtsCsv' }).then(function (r) { if (r.error) { flash('err', r.error); return render(); } var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.csv], { type: 'text/csv' })); a.download = 'sos-crew-shirts.csv'; document.body.appendChild(a); a.click(); a.remove(); }); }
+    else if (act === 'psort') { PSORT = b.getAttribute('data-k'); render(); }
+    else if (act === 'pshow') { PSHOW = b.getAttribute('data-k'); render(); }
+    else if (act === 'pcsv') { var pa = document.createElement('a'); pa.href = URL.createObjectURL(new Blob(['\ufeff' + peopleCsv()], { type: 'text/csv' })); pa.download = 'sos-crew-people.csv'; document.body.appendChild(pa); pa.click(); pa.remove(); }
     else if (act === 'csv') { call({ action: 'adminShortCsv', which: S.which }).then(function (r) { if (r.error) { flash('err', r.error); return render(); } var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.csv], { type: 'text/csv' })); a.download = 'sos-crew-short-' + S.which + '.csv'; document.body.appendChild(a); a.click(); a.remove(); }); }
     else if (act === 'sday') { S.sdate = b.getAttribute('data-date'); S.edit = ''; S.newday = false; render(); }
     else if (act === 'newday') { S.newday = !S.newday; render(); }

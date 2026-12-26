@@ -23,6 +23,7 @@ button:disabled{opacity:.45;cursor:default}
 .status-line{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .status-line:first-of-type{border-top:0}
 .who{font-weight:600}.whosub{font-size:12px;color:var(--sub)}
+.status-line>.pill{white-space:nowrap;flex:none}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
 .pill.done{background:#DCFCE7;color:#166534}.pill.need{background:#FEF3C7;color:#92400E}.pill.tbd{background:#F1F1F3;color:#3F3F46}
 .mine li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);list-style:none}
@@ -261,3 +262,27 @@ button.here{margin-top:8px;width:100%}.apool button.here{margin:0;flex:none}
 html.dark .apill{background:#2E2E33;color:#F4F4F5}html.dark .apill.stu{background:#1E3A5F;color:#DBEAFE}html.dark .apill.two{border-color:#F59E0B}html.dark .apill i.w2{color:#FCD34D}
 html.dark .abar{background:#3F3F46}html.dark .abar.err{background:#7F1D1D}html.dark .abar.warn{background:#78350F}html.dark .abar button{background:#fff;color:#18181B}
 @media (max-width:760px){.aboard{grid-template-columns:1fr}.apool{position:static;height:auto;order:-1}.apool .aqueue{max-height:none}.apool .arest{flex:none;max-height:170px}.apill{min-height:38px}}
+/* ---------- admin: People list (Dec 26) */
+table.plist th,table.plist td{white-space:normal;vertical-align:top;padding:8px 10px 8px 0}table.plist td>div+div{margin-top:3px}
+.plist .pname{color:var(--ink);text-align:left;text-decoration:none}.plist .pname:hover{text-decoration:underline}.plist th .link{color:var(--sub);text-decoration:none;font-size:13px}
+/* ---------- spots of interest (Dec 26): the checklist, its Save bar, and the ★ marks on the Assign board */
+.pk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.picks .pk:first-of-type{border-top:0}#pickcard .pk{margin-top:12px;padding-bottom:0}
+.pk input.pkbox{flex:none;width:24px;height:24px;margin:0;min-height:0;padding:0;accent-color:var(--brand2);cursor:pointer}
+.pk .pkt{flex:1;min-width:0}.pk label.nm{display:block;margin:0;padding:1px 0;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer}
+.pk .desc{font-size:13px;margin:2px 0 3px;line-height:1.35}.pk .meta,.pk .names{font-size:12px;color:var(--sub)}
+.pk .appflag{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 8px 1px 6px;border-radius:99px;background:var(--brand2);color:#fff;font-size:11px;font-weight:700;vertical-align:2px;white-space:nowrap}
+.pk .appflag svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2}html.dark .pk .appflag{color:#0B0B0C}
+.pk .appnote{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;line-height:1.4;margin:2px 0 4px;padding:6px 9px;border-radius:10px;background:rgba(200,16,46,.07);border-left:3px solid var(--brand2);color:var(--ink)}
+.pk .appnote>svg{flex:0 0 14px;width:14px;height:14px;margin-top:2px;fill:none;stroke:var(--brand2);stroke-width:2.2}
+.pk .appnote a{color:var(--brand2);font-weight:700;text-decoration:underline;text-underline-offset:2px}.pk .appnote .len{color:var(--sub);font-size:11.5px}html.dark .pk .appnote{background:rgba(248,113,113,.1)}
+.chip .cnt:empty{display:none}.chip .cnt{margin-left:4px}
+.pickbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;justify-content:space-between;gap:14px;width:min(560px,calc(100vw - 24px));padding:10px 12px 10px 18px;border-radius:16px;background:#18181B;color:#fff;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.pickbar button{flex:none;background:#C8102E;color:#fff}html.dark .pickbar{background:#3F3F46}
+#pickbar:not(:empty){height:76px}
+.apill i.star{margin:0 5px 0 0;color:#15803D;opacity:1}.apill i.wn{color:#15803D;opacity:1}.apill.stu i.star,.apill.stu i.wn{color:#166534}
+html.dark .apill i.star,html.dark .apill i.wn{color:#86EFAC}
+.apool .akeen{flex:1 1 0;min-height:80px}
+.spot.want{border-color:#16A34A;box-shadow:0 0 0 2px rgba(22,163,74,.25)}
+.ask summary{cursor:pointer;color:#15803D;font-weight:600}html.dark .ask summary{color:#86EFAC}.ask div{padding:2px 0}.ask span{opacity:.8}
+@media (max-width:760px){.apool .akeen{flex:none;max-height:240px}}
