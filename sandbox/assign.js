@@ -7,6 +7,8 @@
 (function () {
   'use strict';
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  /** What a student is called on the admin screens: Guard or Percussion from their group, else Student. */
+  window.sosStudent = function (group) { return [/guard/i.test(group) && 'Guard', /percussion/i.test(group) && 'Percussion'].filter(Boolean).join(', ') || 'Student'; };
   window.sosAssign = function (o) {
     var app = o.app, q = '', sel = null, drag = null, press = null, byUid = {}, uid = 0, chain = Promise.resolve(), pending = 0, toast = null, toastT = 0, skipClick = false, stale = false, asks = {};
 
@@ -38,7 +40,7 @@
       var wn = o.board().interest ? wantNames(p) : [], star = s && counted(p) && wantsIt(p, s);
       var tip = [p.type, p.group, p.family, !s && p.was ? 'was on ' + p.was : '', two.length ? 'also on ' + two.map(function (x) { return x.station; }).join(', ') : '', s && p.status !== 'Signed up' ? p.status : '', wn.length ? 'checked: ' + wn.join(', ') : ''].filter(String).join(' · ');
       return '<button type="button" class="apill' + (p.type === 'Student' ? ' stu' : '') + (two.length ? ' two' : '') + (fixed ? ' fixed' : '') + (sel === p ? ' sel' : '') + (hit(p) ? '' : ' dim') + '" data-uid="' + p.uid + '" title="' + esc(tip) + '"' + (fixed ? ' tabindex="-1"' : ' aria-pressed="' + (sel === p) + '"') + '>' +
-        (star ? '<i class="star" aria-label="checked this spot">★</i>' : '') + esc(p.name) + (p.type === 'Student' ? '<i>student</i>' : '') + (two.length ? '<i class="w2">' + (two.length + 1) + ' spots</i>' : '') + (s && p.status === 'Checked in' ? '<i>in ✓</i>' : '') + (s && p.status === 'No-show' ? '<i>no-show</i>' : '') + (!s && p.was ? '<i>was ' + esc(p.was) + '</i>' : '') + (!s && wn.length ? '<i class="wn">★ ' + esc(brief(wn, 2)) + '</i>' : '') + '</button>';
+        (star ? '<i class="star" aria-label="checked this spot">★</i>' : '') + esc(p.name) + (p.type === 'Student' ? '<i>' + sosStudent(p.group) + '</i>' : '') + (two.length ? '<i class="w2">' + (two.length + 1) + ' spots</i>' : '') + (s && p.status === 'Checked in' ? '<i>in ✓</i>' : '') + (s && p.status === 'No-show' ? '<i>no-show</i>' : '') + (!s && p.was ? '<i>was ' + esc(p.was) + '</i>' : '') + (!s && wn.length ? '<i class="wn">★ ' + esc(brief(wn, 2)) + '</i>' : '') + '</button>';
     }
     function hit(p) { return !q || p.name.toLowerCase().indexOf(q.toLowerCase()) >= 0; }
     function card(s, many) {

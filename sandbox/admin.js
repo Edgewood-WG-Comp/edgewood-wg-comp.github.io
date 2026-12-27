@@ -477,7 +477,7 @@
     var head = function (k, t) { return '<th aria-sort="' + (PSORT === k ? 'ascending' : 'none') + '"><button class="link" data-act="psort" data-k="' + k + '">' + esc(t) + (PSORT === k ? ' ↓' : '') + '</button></th>'; };
     if (!list.length) return '<p class="muted">No one matches.</p>';
     return '<p class="muted">Showing ' + list.length + '</p><table class="list plist"><thead><tr>' + head('name', 'Name') + days.map(function (d) { var x = dayParts(d.date); return head(d.date, x.dow + ' ' + x.md); }).join('') + '</tr></thead><tbody>' + list.map(function (p) {
-      return '<tr><td><button class="link pname" data-act="openfam" data-fid="' + esc(p.familyId) + '" title="Open their family">' + esc((p.last ? p.last + ', ' : '') + p.first) + '</button><div class="whosub">' + esc(p.type === 'Student' ? 'Student' + (p.group ? ' · ' + p.group : '') : p.type) + '</div></td>' + days.map(function (d) {
+      return '<tr><td><button class="link pname" data-act="openfam" data-fid="' + esc(p.familyId) + '" title="Open their family">' + esc((p.last ? p.last + ', ' : '') + p.first) + '</button><div class="whosub">' + esc(p.type !== 'Student' ? p.type : sosStudent(p.group) === 'Student' && p.group ? 'Student · ' + p.group : sosStudent(p.group)) + '</div></td>' + days.map(function (d) {
         var on = onDay(p, d.date), two = on.some(function (a, i) { return on.some(function (b, j) { return j > i && a.start < b.end && b.start < a.end; }); });
         return '<td>' + (on.length ? on.map(function (s) { return '<div>' + esc(spotText(s)) + '</div>'; }).join('') : '<span class="muted">—</span>') + (two ? '<span class="pill need">Two spots at once</span>' : '') + '</td>';
       }).join('') + '</tr>';
