@@ -163,8 +163,14 @@
   // both becomes one; every signup is kept (a repeat of the same spot is dropped; two spots at once are flagged).
   function mergeCard(f) {
     var ro = S.who.canEdit === false || S.spot, lk = S.fam.lookalikes || [];
-    if (ro && !lk.length) return '';
-    return '<h2 style="margin-top:14px">Same family?</h2>' + (lk.length ? lk.map(function (x) {
+    // Dec 28: people who said they're part of this family when they signed up, waiting for someone on it (or an admin) to let them in
+    var asks = (S.fam.joins || []).map(function (j) {
+      return '<div class="status-line"><div><div class="who">' + esc(j.people[0]) + '</div><div class="whosub">' + esc(j.email + ' · asked ' + j.asked + (j.people.length > 1 ? ' · also listed ' + j.people.slice(1).join(', ') : '')) + '</div></div>' +
+        (ro ? '' : '<div class="row" style="flex:none;gap:6px"><button class="chk" style="white-space:nowrap" data-act="joinyes" data-tok="' + esc(j.token) + '">Let them in</button><button class="chk ns" style="white-space:nowrap" data-act="joinno" data-tok="' + esc(j.token) + '">Not them</button></div>') + '</div>';
+    }).join('');
+    if (asks) asks = '<h2 style="margin-top:14px">Asked to join this family</h2>' + asks;
+    if (ro && !lk.length) return asks;
+    return asks + '<h2 style="margin-top:14px">Same family?</h2>' + (lk.length ? lk.map(function (x) {
       return '<div class="status-line"><div><div class="who"><button class="link" data-act="openfam" data-fid="' + esc(x.id) + '">' + esc(x.name + ' · ' + x.id) + '</button></div><div class="whosub">' + esc(x.why + (x.added ? ' · added ' + x.added : '') + ' · ' + x.people.join(', ')) + '</div></div>' +
         (ro ? '' : '<div class="row" style="flex:none;gap:6px">' + (/student/.test(x.why) ? '<button class="chk" data-act="link" data-keep="' + esc(f.id) + '" data-from="' + esc(x.id) + '">Same student, other home</button>' : '') +
           '<button class="chk" data-act="merge" data-keep="' + esc(f.id) + '" data-from="' + esc(x.id) + '">Combine into this one</button></div>') + '</div>';
@@ -603,6 +609,12 @@
       if (!confirm('Combine ' + from + ' into ' + keep + '? Everyone and every signup on ' + from + ' moves to ' + keep + '. This can\'t be undone from here.')) return;
       b.disabled = true;
       call({ action: 'adminMerge', keepId: keep, fromId: from }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); loadFam(keep); });
+    }
+    else if (act === 'joinyes' || act === 'joinno') {   // Dec 28: someone asked to join this family (34_join.js)
+      var jy = act === 'joinyes', jf = S.fam.family.id;
+      if (!confirm(jy ? 'Let them in? They\'ll share this family\'s page and get a sign-in link by email.' : 'Remove this request? Nobody is emailed.')) return;
+      b.disabled = true;
+      call({ action: 'adminJoin', token: b.getAttribute('data-tok'), yes: jy }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); loadFam(jf); });
     }
     else if (act === 'link') {   // Dec 14: one student, two homes (both families stay)
       var lf = b.getAttribute('data-from'), lk = b.getAttribute('data-keep');
