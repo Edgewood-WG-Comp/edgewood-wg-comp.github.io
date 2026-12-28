@@ -22,12 +22,13 @@
 
     // ---------- spots people checked (Dec 26): ★ = on a spot they checked; "Anywhere" = happy to help anywhere
     function wants(pid) { var w = o.board().wants; return (w && w[pid]) || []; }
+    function saidOn(pid, s) { var m = o.board().said; return ((m && m[pid]) || {})[s.id] || ''; }   // Dec 28: the comment they left with a checked spot
     function wantsIt(p, s) { return wants(p.personId).indexOf(s.id) >= 0; }
     function wantNames(p) { var w = wants(p.personId), seen = {}, l = o.board().shifts.filter(function (s) { return w.indexOf(s.id) >= 0 && !seen[s.station] && (seen[s.station] = 1); }).map(function (s) { return s.station; }).sort(); return w.indexOf('ANY') >= 0 ? l.concat('Anywhere') : l; }
     function brief(l, n) { return l.slice(0, n).join(', ') + (l.length > n ? ' +' + (l.length - n) : ''); }
     /** Everyone who checked this spot and isn't on it: people with no spot that day first. */
     function askers(s) {
-      var d = o.board(), seen = {}, out = [], add = function (p, placed) { if (seen[p.personId] || !wantsIt(p, s)) return; seen[p.personId] = 1; out.push({ name: p.name, placed: placed }); };
+      var d = o.board(), seen = {}, out = [], add = function (p, placed) { if (seen[p.personId] || !wantsIt(p, s)) return; seen[p.personId] = 1; out.push({ name: p.name, placed: placed, said: saidOn(p.personId, s) }); };
       s.people.forEach(function (p) { if (counted(p)) seen[p.personId] = 1; });
       d.pool.forEach(function (p) { add(p, ''); });
       d.shifts.forEach(function (x) { if (x !== s) x.people.forEach(function (p) { if (counted(p)) add(p, x.station); }); });
@@ -52,9 +53,10 @@
         (rule ? '<div class="sprule">' + esc(rule) + '</div>' : '') +
         '<div class="spills">' + s.people.slice().sort(byName).map(function (p) { return pill(p, s); }).join('') +
         (open > 0 ? '<span class="aopen">' + open + ' open</span>' : open < 0 ? '<span class="aover">' + -open + ' too many</span>' : '') + '</div>' +
+        s.people.filter(function (p) { return counted(p) && saidOn(p.personId, s); }).map(function (p) { return '<div class="sprule said">' + esc(p.name) + ': “' + esc(saidOn(p.personId, s)) + '”</div>'; }).join('') +
         (short ? '<div class="sprule warn">Needs more adults</div>' : '') +
         (s.hat.length ? '<div class="sprule">In the hat: ' + esc(s.hat.join(', ')) + '</div>' : '') +
-        (ask.length ? '<details class="sprule ask"' + (asks[s.id] ? ' open' : '') + ' data-ask="' + esc(s.id) + '"><summary>★ ' + ask.length + ' more checked this' + (free.length ? ' · ' + free.length + ' without a spot' : '') + '</summary>' + ask.map(function (x) { return '<div>' + esc(x.name) + (x.placed ? ' <span>on ' + esc(x.placed) + '</span>' : ' <b>no spot</b>') + '</div>'; }).join('') + '</details>' : '') +
+        (ask.length ? '<details class="sprule ask"' + (asks[s.id] ? ' open' : '') + ' data-ask="' + esc(s.id) + '"><summary>★ ' + ask.length + ' more checked this' + (free.length ? ' · ' + free.length + ' without a spot' : '') + (ask.some(function (x) { return x.said; }) ? ' · ' + plural(ask.filter(function (x) { return x.said; }).length, 'comment') : '') + '</summary>' + ask.map(function (x) { return '<div>' + esc(x.name) + (x.placed ? ' <span>on ' + esc(x.placed) + '</span>' : ' <b>no spot</b>') + (x.said ? '<div class="said">“' + esc(x.said) + '”</div>' : '') + '</div>'; }).join('') + '</details>' : '') +
         (sel && s.people.indexOf(sel) < 0 ? '<button type="button" class="sm here" data-a="here">Move here</button>' : '') + '</section>';
     }
     /** The cards, grouped under whoever is in charge of them once the tree has someone in it (Admin › In charge). */
