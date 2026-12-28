@@ -5,7 +5,7 @@
   'use strict';
   var C = window.SOS || {}, API = C.API, app = document.getElementById('app');
   var KEY = (C.ENV === 'LIVE' ? '' : 'sbx_') + 'sosCode', KEYME = (C.ENV === 'LIVE' ? '' : 'sbx_') + 'sosMe';   // sosMe (Dec 14): who this phone is signed in as, for station screens
-  var S = { code: '', me: '', fam: null, day: null, date: '', msg: null, picking: '', busy: false, open: {}, filter: {}, onlyOpen: false, fopen: false, picks: {}, pickFor: '' };   // picks (Dec 26): { person: { shift: true/false } } checked or unchecked but not saved yet
+  var S = { code: '', me: '', fam: null, day: null, date: '', msg: null, picking: '', busy: false, open: {}, filter: {}, onlyOpen: false, fopen: false, picks: {}, says: {}, pickFor: '' };   // picks (Dec 26): { person: { shift: true/false } } checked or unchecked but not saved yet; says (Dec 28): { person: { shift: comment } }
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -287,8 +287,15 @@
   function pickChanges() {
     return (S.fam.people || []).map(function (p) {
       var c = S.picks[p.id] || {}, was = savedPicks(p.id), ids = Object.keys(c).filter(function (id) { return c[id] !== (was.indexOf(id) >= 0); });
-      return { personId: p.id, add: ids.filter(function (id) { return c[id]; }), remove: ids.filter(function (id) { return !c[id]; }) };
-    }).filter(function (x) { return x.add.length || x.remove.length; });
+      var d = S.says[p.id] || {}, notes = {}; Object.keys(d).forEach(function (id) { if (isPicked(p.id, id) && d[id].trim() !== savedSay(p.id, id)) notes[id] = d[id].trim(); });
+      return { personId: p.id, add: ids.filter(function (id) { return c[id]; }), remove: ids.filter(function (id) { return !c[id]; }), notes: notes };
+    }).filter(function (x) { return x.add.length || x.remove.length || Object.keys(x.notes).length; });
+  }
+  /* Dec 28 (Nick): checking a spot the coordinators fill opens a comment box, as the hat had. Saved with the checks. */
+  function savedSay(pid, id) { var it = S.fam.interest; return ((it && it.notes && it.notes[pid]) || {})[id] || ''; }
+  function sayBox(p, s) {
+    var d = S.says[p.id] || {}, sid = esc('sy-' + s.id);
+    return '<div class="say"' + (isPicked(p.id, s.id) ? '' : ' hidden') + '><label for="' + sid + '">Anything the coordinators should know? (optional)</label><input id="' + sid + '" class="saybox" maxlength="300" data-id="' + esc(s.id) + '" data-pid="' + esc(p.id) + '" value="' + esc(s.id in d ? d[s.id] : savedSay(p.id, s.id)) + '" placeholder="e.g. I did this last year"' + (S.fam.open ? '' : ' disabled') + '></div>';
   }
   function pickPerson() { var ppl = S.fam.people || []; return ppl.filter(function (p) { return p.id === S.pickFor; })[0] || ppl[0]; }
   function pickBar() {
@@ -308,7 +315,7 @@
     var app = appPos(s.station), others = (S.fam.people || []).filter(function (x) { return x.id !== p.id && isPicked(x.id, s.id); }).map(function (x) { return x.first; });
     var meta = [s.counts !== 1 ? 'counts as ' + s.counts : '', s.notes].filter(String).join(' · ');
     return pickBox(p, s.id, esc(s.station) + (app ? ' <span class="appflag" title="Uses the SOS Crew app">' + PHONE_SVG + 'Uses the app</span>' : ''),
-      (s.desc ? '<div class="desc">' + esc(s.desc) + '</div>' : '') + (app ? appNote(app) : '') + (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') + (others.length ? '<div class="names">Also checked by ' + esc(others.join(', ')) + '</div>' : ''));
+      (s.desc ? '<div class="desc">' + esc(s.desc) + '</div>' : '') + (app ? appNote(app) : '') + (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') + (others.length ? '<div class="names">Also checked by ' + esc(others.join(', ')) + '</div>' : '') + (s.ask ? sayBox(p, s) : ''));
   }
   function interestCards() {   // one page: every day's spots, each card headed with its day (Nick, Dec 26)
     var ppl = S.fam.people || [], p = pickPerson(); if (!p) return '';
@@ -463,11 +470,15 @@
     var k = d.getAttribute('data-key'); if (k) S.open[k] = d.open;
   }, true);
   app.addEventListener('change', function (e) {
-    if (e.target.classList.contains('pkbox')) { var kp = e.target.getAttribute('data-pid'); (S.picks[kp] = S.picks[kp] || {})[e.target.getAttribute('data-id')] = e.target.checked; pickSync(); return; }
+    if (e.target.classList.contains('pkbox')) { var kp = e.target.getAttribute('data-pid'); (S.picks[kp] = S.picks[kp] || {})[e.target.getAttribute('data-id')] = e.target.checked; var say = e.target.closest('.pk').querySelector('.say'); if (say) say.hidden = !e.target.checked; pickSync(); return; }
     if (e.target.classList.contains('shsel') && e.target.value) { var sp = e.target.getAttribute('data-pid'), sz = e.target.value; e.target.disabled = true; S.msg = null;
       call({ action: 'setShirt', code: S.code, personId: sp, size: sz }).then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : nameOf(sp) + ': ' + sz + ' saved.'); }); return; }
     if (e.target.id === 'rtype' || e.target.id === 'rc') { readRegister(); render(); return; }
     if (e.target.classList.contains('connsel')) { var cd = document.getElementById(e.target.id + '-dw'), cdef = conns().filter(function (c) { return c.key === e.target.value; })[0]; if (cd) cd.outerHTML = connDetail(e.target.id, cdef, ''); return; } if (e.target.id === 'fopen') { S.onlyOpen = e.target.checked; saveView(); render(); } });
+  app.addEventListener('input', function (e) {
+    if (!e.target.classList.contains('saybox')) return;
+    var sp = e.target.getAttribute('data-pid'); (S.says[sp] = S.says[sp] || {})[e.target.getAttribute('data-id')] = e.target.value; pickSync();
+  });
   app.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
     var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
@@ -496,7 +507,7 @@
     else if (act === 'regedit') { S.reg.match = null; render(); }
     else if (act === 'signin') { var c = document.getElementById('code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!c) return; lock(); loadFamily(c, c === get(KEY) ? S.me : ''); }
     else if (act === 'sendcode') { lock(); call({ action: 'sendCode', email: document.getElementById('em').value }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); render(); }); }
-    else if (act === 'signout') { put(KEY, ''); put(KEYME, ''); S.code = S.me = ''; S.fam = null; S.day = null; S.picks = {}; S.pickFor = ''; try { window.google && google.accounts.id.disableAutoSelect(); } catch (x) {} render(); }
+    else if (act === 'signout') { put(KEY, ''); put(KEYME, ''); S.code = S.me = ''; S.fam = null; S.day = null; S.picks = {}; S.says = {}; S.pickFor = ''; try { window.google && google.accounts.id.disableAutoSelect(); } catch (x) {} render(); }
     else if (act === 'day') { S.picking = ''; loadDay(b.getAttribute('data-date')).then(render); }
     else if (act === 'calcopy') { var lk = b.getAttribute('data-link'); (navigator.clipboard ? navigator.clipboard.writeText(lk) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { prompt('Copy this calendar link:', lk); }); }
     else if (act === 'fchip') { var st = b.getAttribute('data-st'); if (S.filter[st]) delete S.filter[st]; else S.filter[st] = 1; saveView(); render(); }
@@ -505,10 +516,10 @@
     else if (act === 'pickfor') { S.pickFor = b.getAttribute('data-pid'); render(); }
     else if (act === 'picksave') {
       var chs = pickChanges(), who = chs.map(function (x) { return nameOf(x.personId); }); lock(); b.textContent = 'Saving…';
-      Array.prototype.forEach.call(app.querySelectorAll('.pkbox'), function (x) { x.disabled = true; });   // nothing can change under the save
+      Array.prototype.forEach.call(app.querySelectorAll('.pkbox,.saybox'), function (x) { x.disabled = true; });   // nothing can change under the save
       call({ action: 'interestSave', code: S.code, changes: chs }).then(function (r) {
         if (r.error) { flash('err', r.error); render(); window.scrollTo(0, 0); return; }   // what they checked stays checked, still unsaved
-        S.picks = {}; return refresh('Saved for ' + who.join(', ') + '. Thank you!').then(function () { window.scrollTo(0, 0); });
+        S.picks = {}; S.says = {}; return refresh('Saved for ' + who.join(', ') + '. Thank you!').then(function () { window.scrollTo(0, 0); });
       });
     }
     else if (act === 'pick') { S.picking = id || ''; S.hatPicking = ''; render(); }
