@@ -5,7 +5,7 @@ window.SOS = {
   ENV: 'SANDBOX',
   MEALS: true,                    // Jimmy John's meal pre-orders: off on live for now (Nick, Dec 10); publish-site.sh turns it on in /sandbox/
   TICKETS: true,                   // ticket table sales go to the Ticket Sales tab (live since Dec 23); false makes /tickets/ a plain calculator
-  ASSIGN: true,                   // Admin > Assign board: sandbox only for now (Nick, Dec 23); publish-site.sh turns it on in /sandbox/
+  ASSIGN: true,                    // Admin > Assign, People and In charge (live since Dec 28); false hides the three screens
   NAME: 'SOS Crew',                // shown before sign-in; after sign-in the sheet's "App name" setting wins
   EVENT: 'Edgewood Showcase of Spins',
   CONTACT: 'edgewood.wg.comp@gmail.com',
