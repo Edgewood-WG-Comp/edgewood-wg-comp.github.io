@@ -7,6 +7,8 @@
 (function () {
   'use strict';
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  /** What a student is called on the admin screens: Guard or Percussion from their group, else Student. */
+  window.sosStudent = function (group) { return [/guard/i.test(group) && 'Guard', /percussion/i.test(group) && 'Percussion'].filter(Boolean).join(', ') || 'Student'; };
   window.sosAssign = function (o) {
     var app = o.app, q = '', sel = null, drag = null, press = null, byUid = {}, uid = 0, chain = Promise.resolve(), pending = 0, toast = null, toastT = 0, skipClick = false, stale = false, asks = {};
 
@@ -38,7 +40,7 @@
       var wn = o.board().interest ? wantNames(p) : [], star = s && counted(p) && wantsIt(p, s);
       var tip = [p.type, p.group, p.family, !s && p.was ? 'was on ' + p.was : '', two.length ? 'also on ' + two.map(function (x) { return x.station; }).join(', ') : '', s && p.status !== 'Signed up' ? p.status : '', wn.length ? 'checked: ' + wn.join(', ') : ''].filter(String).join(' · ');
       return '<button type="button" class="apill' + (p.type === 'Student' ? ' stu' : '') + (two.length ? ' two' : '') + (fixed ? ' fixed' : '') + (sel === p ? ' sel' : '') + (hit(p) ? '' : ' dim') + '" data-uid="' + p.uid + '" title="' + esc(tip) + '"' + (fixed ? ' tabindex="-1"' : ' aria-pressed="' + (sel === p) + '"') + '>' +
-        (star ? '<i class="star" aria-label="checked this spot">★</i>' : '') + esc(p.name) + (p.type === 'Student' ? '<i>student</i>' : '') + (two.length ? '<i class="w2">' + (two.length + 1) + ' spots</i>' : '') + (s && p.status === 'Checked in' ? '<i>in ✓</i>' : '') + (s && p.status === 'No-show' ? '<i>no-show</i>' : '') + (!s && p.was ? '<i>was ' + esc(p.was) + '</i>' : '') + (!s && wn.length ? '<i class="wn">★ ' + esc(brief(wn, 2)) + '</i>' : '') + '</button>';
+        (star ? '<i class="star" aria-label="checked this spot">★</i>' : '') + esc(p.name) + (p.type === 'Student' ? '<i>' + sosStudent(p.group) + '</i>' : '') + (two.length ? '<i class="w2">' + (two.length + 1) + ' spots</i>' : '') + (s && p.status === 'Checked in' ? '<i>in ✓</i>' : '') + (s && p.status === 'No-show' ? '<i>no-show</i>' : '') + (!s && p.was ? '<i>was ' + esc(p.was) + '</i>' : '') + (!s && wn.length ? '<i class="wn">★ ' + esc(brief(wn, 2)) + '</i>' : '') + '</button>';
     }
     function hit(p) { return !q || p.name.toLowerCase().indexOf(q.toLowerCase()) >= 0; }
     function card(s, many) {
@@ -55,6 +57,17 @@
         (ask.length ? '<details class="sprule ask"' + (asks[s.id] ? ' open' : '') + ' data-ask="' + esc(s.id) + '"><summary>★ ' + ask.length + ' more checked this' + (free.length ? ' · ' + free.length + ' without a spot' : '') + '</summary>' + ask.map(function (x) { return '<div>' + esc(x.name) + (x.placed ? ' <span>on ' + esc(x.placed) + '</span>' : ' <b>no spot</b>') + '</div>'; }).join('') + '</details>' : '') +
         (sel && s.people.indexOf(sel) < 0 ? '<button type="button" class="sm here" data-a="here">Move here</button>' : '') + '</section>';
     }
+    /** The cards, grouped under whoever is in charge of them once the tree has someone in it (Admin › In charge). */
+    function spots(list, draw) {
+      var g = o.board().groups || [], used = [], grid = function (l, more) { return '<div class="aspots">' + l.map(draw).join('') + (more || '') + '</div>'; };
+      if (!g.length) return grid(list);
+      var parts = g.map(function (x) {
+        var l = [], own = Object.keys(x.notes || {}).map(function (st) { return '<section class="spot own"><div class="sphead"><h3>' + esc(st) + '</h3><b class="spn">no volunteers</b></div><div class="sprule">' + esc(x.notes[st]) + '</div></section>'; }).join('');
+        x.stations.forEach(function (st) { list.forEach(function (s) { if (s.station.trim().toLowerCase() === st.trim().toLowerCase() && used.indexOf(s) < 0) { l.push(s); used.push(s); } }); });
+        return l.length || own ? '<section class="agroup' + (x.depth > 1 ? ' deep' : '') + '"><h2>' + esc(x.name) + (x.up ? '<small>reports to ' + esc(x.up) + '</small>' : '') + '</h2>' + grid(l, own) + '</section>' : '';
+      }).join(''), left = list.filter(function (s) { return used.indexOf(s) < 0; });
+      return '<div class="agroups">' + parts + (left.length ? '<section class="agroup nobody"><h2>Nobody in charge yet</h2>' + grid(left) + '</section>' : '') + '</div>';
+    }
     function inner() {
       var d = o.board(), all = {}, two = {}, open = 0, over = 0, count = {};
       var queue = d.pool.filter(function (p) { return p.was; }), rest = d.pool.filter(function (p) { return !p.was; });
@@ -68,7 +81,7 @@
       var twoN = Object.keys(two).length, list = d.shifts.slice().sort(function (a, b) { return a.station === b.station ? a.start - b.start : a.station < b.station ? -1 : 1; });
       return '<div class="asum"><b>' + plural(Object.keys(all).length, 'person').replace('persons', 'people') + '</b> ' + (d.interest ? 'on a spot' : 'signed up') + ' · <b>' + open + '</b> open · <b>' + over + '</b> too many' + (twoN ? ' · <b class="w2t">' + twoN + '</b> on two spots at once' : '') + '</div>' +
         (o.canEdit() ? '<p class="muted ahow">Drag a name to another spot, or tap it and then tap <b>Move here</b>. On a phone, press and hold to drag. Nobody is emailed.' + (d.interest ? ' <b>★</b> marks a spot the person checked. While you\'re moving someone, the spots they checked are outlined in green.' : '') + '</p>' : '') +
-        '<div class="aboard"><div class="aspots">' + list.map(function (s) { return card(s, count[s.station] > 1); }).join('') + '</div>' +
+        '<div class="aboard">' + spots(list, function (s) { return card(s, count[s.station] > 1); }) +
         '<aside class="apool" data-drop="">' +
         '<input id="aq" type="search" placeholder="Find a name" aria-label="Find a name" value="' + esc(q) + '">' +
         (sel && shiftOf(sel) ? '<button type="button" class="sm here" data-a="here">Take off their spot</button>' : '') +
@@ -149,7 +162,7 @@
       o.drawn();
     }
     app.addEventListener('pointerdown', function (e) {
-      var el = e.target.closest('.apill'); if (!el || el.classList.contains('fixed') || e.button > 0 || !e.isPrimary || drag) return;
+      var el = o.board() && e.target.closest('#assign .apill'); if (!el || el.classList.contains('fixed') || e.button > 0 || !e.isPrimary || drag) return;
       press = { el: el, p: byUid[el.getAttribute('data-uid')], x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse' };
       if (press.touch) press.t = setTimeout(function () { if (press) start({ clientX: press.x, clientY: press.y }); }, 280);
     });

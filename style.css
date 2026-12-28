@@ -286,3 +286,34 @@ html.dark .apill i.star,html.dark .apill i.wn{color:#86EFAC}
 .spot.want{border-color:#16A34A;box-shadow:0 0 0 2px rgba(22,163,74,.25)}
 .ask summary{cursor:pointer;color:#15803D;font-weight:600}html.dark .ask summary{color:#86EFAC}.ask div{padding:2px 0}.ask span{opacity:.8}
 @media (max-width:760px){.apool .akeen{flex:none;max-height:240px}}
+/* Admin › In charge (Dec 27): the tree of who runs which position; .spn, .abar, .ghost and .lifted are the Assign board's */
+.ttop{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.ttop h2{margin:0}.tbar{display:flex;gap:8px}.tbar button{width:auto}.tbar button:disabled{opacity:.45}
+.troot{max-width:520px;margin:12px auto 0;background:#111113;color:#fff;border-radius:14px;padding:12px}
+.thd{display:flex;align-items:center;justify-content:space-between;gap:8px}.thd h3{margin:0;font-size:19px;line-height:1.2;overflow-wrap:anywhere}.thd small{display:block;font-size:13px;font-weight:500;opacity:.8}
+.tlink,html.dark .tlink{width:auto;min-height:40px;padding:0 8px;border:0;background:none;color:inherit;font:600 14px/1.2 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.tlink.add,html.dark .tlink.add{color:var(--ink);text-align:left}
+.tstem{width:3px;height:20px;background:var(--sub);margin:0 auto}
+.trow{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.tcol{position:relative;padding:20px 6px 10px;min-width:0}.tcol::before,.tcol::after{content:"";position:absolute;top:0;background:var(--sub)}
+.tcol::before{left:0;right:0;height:3px}.tcol:first-child::before{left:50%}.tcol:last-child::before{right:50%}.tcol:only-child::before{display:none}.tcol::after{left:calc(50% - 1.5px);width:3px;height:20px}
+.tcol>.thd{background:#C8102E;color:#fff;border-radius:12px 12px 0 0;padding:8px 6px 8px 12px;min-height:58px}
+.tsub{margin-top:10px;padding-left:10px;border-left:3px solid #C8102E}.tsub>.thd{background:#4A4A52;color:#fff;border-radius:12px 12px 0 0;padding:3px 4px 3px 10px}.tsub>.thd h3{font-size:16px}
+.tzone{display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:8px;min-height:62px}
+.tzone .ahint{margin:auto;text-align:center}.troot .tzone{margin-top:8px;border:2px dashed #71717A;border-radius:10px;min-height:52px}.troot .ahint{color:#D4D4D8}
+.tzone.hot{border-color:var(--brand2);background:rgba(200,16,46,.09)}.tslot{height:5px;border-radius:3px;background:#C8102E}
+.tpos{border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}.tpos.on{border-color:var(--sub)}
+.tbtn,html.dark .tbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border:0;border-radius:9px;background:none;color:inherit;font:600 14px/1.25 system-ui,sans-serif;text-align:left;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.tbtn span{flex:1;min-width:0}.tarr{flex:none;width:8px;height:8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.tpos.on .tarr{transform:rotate(225deg) translate(-2px,-2px)}
+.tpos .spn.none{background:#FEE2E2;color:#991B1B}.tpos .spn.part{background:#FEF3C7;color:#92400E}.tpos .spn.full{background:#DCFCE7;color:#166534}.tpos .spn.over{background:#C8102E;color:#fff}
+.tppl{padding:0 10px 10px;font-size:14px}.tppl ul{list-style:none;margin:0;padding:0}.tppl li{padding:5px 0;border-top:1px solid var(--line)}.tppl p{margin:0;padding:6px 0;color:var(--sub);border-top:1px solid var(--line)}.tppl i{color:var(--sub);font-size:12px}
+.tmain{min-width:0}.tppl .spills{margin-top:4px}.tshift.hot,.tpos.hot{outline:3px solid var(--brand2);outline-offset:1px;border-radius:10px}.apool.hot{border-color:var(--brand2)}.tpos.want{border-color:#16A34A;box-shadow:0 0 0 2px rgba(22,163,74,.25)}
+.tpos>.here{width:calc(100% - 16px);margin:0 8px 8px}.spn.own,.spot.own .spn{background:none;color:var(--sub);font-size:12px;font-weight:600}.tdays{display:flex;flex-wrap:wrap;gap:6px}.tdays button{flex:1}
+.tlab{font-size:12px;font-weight:700;color:var(--sub);padding-top:6px}.tppl label{margin:8px 0 0;font-size:12px}.tppl select{margin-top:3px}
+.tpos.lifted{opacity:.3}.tpos.ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.3);margin:0}
+.ttray{position:sticky;bottom:0;z-index:5;margin:18px -4px 0;padding:10px;border:2px dashed var(--line);border-radius:14px;background:var(--bg)}.ttray h3{margin:0 0 8px;font-size:15px}
+.ttray .tzone{flex-flow:row wrap;border:0;padding:2px;min-height:44px;max-height:min(30vh,calc(50vh - 150px));overflow-y:auto;border-radius:10px;align-items:flex-start}.ttray .tpos{max-width:100%}.ttray .tpos.on{width:260px}
+@media (max-width:600px){.tstem{display:none}.trow{grid-template-columns:1fr;margin-left:10px;border-left:3px solid var(--sub)}.tcol{padding:12px 0 0 14px}.tcol::before,.tcol:first-child::before,.tcol:last-child::before,.tcol:only-child::before{display:block;left:0;right:auto;width:14px;top:40px}.tcol::after{display:none}.ttray .tzone{max-height:24vh}}
+/* the Assign board, grouped like the tree */
+.agroups{min-width:0;display:flex;flex-direction:column;gap:18px}.agroup.deep{margin-left:14px;padding-left:12px;border-left:3px solid #C8102E}
+.agroup>h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#C8102E;color:#fff;font-size:18px;text-transform:none;letter-spacing:0}.agroup>h2 small{font-size:13px;font-weight:500;opacity:.9}
+.agroup.deep>h2,.agroup.nobody>h2{background:#4A4A52}
+@media (max-width:600px){.agroup.deep{margin-left:4px;padding-left:8px}}

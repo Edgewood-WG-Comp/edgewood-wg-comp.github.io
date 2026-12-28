@@ -72,7 +72,33 @@
   function sizes() { return (S.fam && S.fam.shirtSizes) || (S.cfg && S.cfg.shirtSizes) || []; }
   function shirtOpts(sel) { return '<option value="">Shirt size…</option>' + sizes().map(function (x) { return '<option' + (x === sel ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
   function groupOpts(sel) { return '<option value="">Group…</option>' + ((S.cfg && S.cfg.groups) || []).map(function (g) { return '<option' + (g === sel ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join(''); }
+  /* Dec 28 (Nick): the server found a student who's already signed up, and saved nothing. Join that family, or register anyway. */
+  function andList(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function renderMatch() {
+    var m = S.reg.match, who = andList(m.students), many = m.students.length > 1, one = m.families.length === 1;
+    app.innerHTML = header('Set up your family') + banner() +
+      '<div class="card"><h2>' + esc(who) + (many ? ' are' : ' is') + ' already signed up</h2><p class="muted">Someone in your family may have registered already. Nothing has been saved yet.</p>' +
+      m.families.map(function (f) {
+        return '<button data-act="regjoin" data-id="' + esc(f.id) + '" style="width:100%;margin-top:8px">Join ' + (one ? 'that family' : 'the family at ' + esc(f.emails[0] || f.id)) + '</button>' +
+          '<div class="whosub" style="margin-top:6px">' + (f.emails.length ? 'We\'ll email ' + esc(andList(f.emails)) + ' to let you in. You\'ll share one family page.' : 'A coordinator will add you. You\'ll share one family page.') + '</div>';
+      }).join('') +
+      '<button class="ghost" data-act="reghome" style="width:100%;margin-top:16px">This is ' + (many ? 'their' : esc(who) + '\'s') + ' other home</button><div class="whosub" style="margin-top:6px">For two households. You get your own family page, and we\'ll ask the other home to share ' + (many ? 'the students' : esc(who)) + ' with you.</div>' +
+      '<div style="text-align:center;margin-top:16px"><button class="link" data-act="regother">' + (many ? 'They\'re different students' : 'It\'s a different student') + ' with the same name</button></div>' +
+      '<div style="text-align:center;margin-top:10px"><button class="link" data-act="regedit">Back</button></div></div>' + footer();
+  }
+  function sendRegister(choice, joinId) {
+    var r0 = S.reg;
+    return call({ action: 'register', choice: choice || '', joinId: joinId || '', email: r0.email, idToken: r0.idToken || '', first: r0.first, last: r0.last, phone: r0.phone, students: r0.type === 'Adult' ? [] : r0.kids, type: r0.type || 'Parent', connection: r0.type === 'Adult' ? r0.conn || '' : '', connectionDetail: r0.type === 'Adult' ? r0.connDetail || '' : '', isStudent: r0.isStudent, group: r0.group, shirt: r0.shirt, parent2: r0.type === 'Adult' ? {} : { first: r0.p2first, last: r0.p2last, email: r0.p2email, phone: r0.p2phone, shirt: r0.p2shirt } })
+      .then(function (r) {
+        if (r.error) { flash('err', r.error); render(); window.scrollTo(0, 0); return; }
+        if (r.match) { S.reg.match = r.match; render(); window.scrollTo(0, 0); return; }
+        S.reg = null;
+        if (r.code) { flash('ok', 'Your family is set up. Pick your spots below.' + (r.note ? ' ' + r.note : '')); return loadFamily(r.code, r.me || ''); }
+        flash('ok', r.msg); render(); window.scrollTo(0, 0);
+      });
+  }
   function renderRegister() {
+    if (S.reg.match) return renderMatch();
     var r = S.reg;
     var kid = function (k, i) {
       return '<div class="kid" data-i="' + i + '"><div class="row"><div><label>Student first name</label><input class="kf" value="' + esc(k.first) + '"></div><div><label>Last name</label><input class="kl" value="' + esc(k.last) + '" placeholder="' + esc(r.last || '') + '"></div></div>' +
@@ -96,7 +122,7 @@
       '<div class="card"><details' + (r.p2open ? ' open' : '') + '><summary>' + (r.isStudent ? 'Add a parent (optional)' : 'Add a second parent (optional)') + '</summary>' +
       '<div class="row"><div><label for="p2f">First name</label><input id="p2f" value="' + esc(r.p2first || '') + '"></div><div><label for="p2l">Last name</label><input id="p2l" value="' + esc(r.p2last || '') + '"></div></div>' +
       '<label for="p2e">Email (they can sign in too)</label><input id="p2e" type="email" value="' + esc(r.p2email || '') + '">' +
-      '<label for="p2p">Cell phone (for texts)</label><input id="p2p" type="tel" value="' + esc(r.p2phone || '') + '">' +
+      '<label for="p2p">Cell phone (for texts, optional)</label><input id="p2p" type="tel" value="' + esc(r.p2phone || '') + '">' +
       (sizes().length ? '<label for="p2s">Shirt size (they can pick it later)</label><select id="p2s">' + shirtOpts(r.p2shirt) + '</select>' : '') + '</details></div>') +
       '<div class="card"><button data-act="register" style="width:100%">' + (r.type === 'Adult' ? 'Sign me up' : 'Create my family') + '</button>' +
       '<div style="text-align:center;margin-top:10px"><button class="link" data-act="regcancel">Back</button></div></div>' + footer();
@@ -461,15 +487,13 @@
     else if (act === 'kidrm') { readRegister(); S.reg.kids.splice(+b.getAttribute('data-i'), 1); render(); }
     else if (act === 'regcancel') { S.reg = null; render(); }
     else if (act === 'register') {
-      readRegister(); var r0 = S.reg; lock();
-      call({ action: 'register', email: r0.email, idToken: r0.idToken || '', first: r0.first, last: r0.last, phone: r0.phone, students: r0.type === 'Adult' ? [] : r0.kids, type: r0.type || 'Parent', connection: r0.type === 'Adult' ? r0.conn || '' : '', connectionDetail: r0.type === 'Adult' ? r0.connDetail || '' : '', isStudent: r0.isStudent, group: r0.group, shirt: r0.shirt, parent2: r0.type === 'Adult' ? {} : { first: r0.p2first, last: r0.p2last, email: r0.p2email, phone: r0.p2phone, shirt: r0.p2shirt } })
-        .then(function (r) {
-          if (r.error) { flash('err', r.error); return render(); }
-          S.reg = null;
-          if (r.code) { flash('ok', 'Your family is set up. Pick your spots below.' + (r.note ? ' ' + r.note : '')); return loadFamily(r.code, r.me || ''); }
-          flash('ok', r.msg); render();
-        });
+      readRegister(); lock(); sendRegister();
     }
+    else if (act === 'regjoin' || act === 'reghome' || act === 'regother') {
+      Array.prototype.forEach.call(app.querySelectorAll('[data-act^="reg"]'), function (x) { x.disabled = true; });
+      sendRegister(act.slice(3), id);
+    }
+    else if (act === 'regedit') { S.reg.match = null; render(); }
     else if (act === 'signin') { var c = document.getElementById('code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!c) return; lock(); loadFamily(c, c === get(KEY) ? S.me : ''); }
     else if (act === 'sendcode') { lock(); call({ action: 'sendCode', email: document.getElementById('em').value }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || r.msg); render(); }); }
     else if (act === 'signout') { put(KEY, ''); put(KEYME, ''); S.code = S.me = ''; S.fam = null; S.day = null; S.picks = {}; S.pickFor = ''; try { window.google && google.accounts.id.disableAutoSelect(); } catch (x) {} render(); }
@@ -522,7 +546,7 @@
   window.addEventListener('beforeunload', function (e) { if (S.fam && S.fam.interest && pickChanges().length) { e.preventDefault(); e.returnValue = ''; } });   // checks that aren't saved yet
 
   // phone swipe-back / browser Back = the Back / Never mind button that's showing
-  if (window.sosBack) sosBack(['[data-act="regcancel"]', '[data-act="pick"][data-id=""]', '[data-act="hatpick"][data-id=""]']);
+  if (window.sosBack) sosBack(['[data-act="regedit"]', '[data-act="regcancel"]', '[data-act="pick"][data-id=""]', '[data-act="hatpick"][data-id=""]']);
 
   // ---------- start: ?code= link from email, else the remembered code
   try { var v = JSON.parse(get('sosView') || '{}'); S.filter = v.filter || {}; S.onlyOpen = !!v.onlyOpen; } catch (e) {}
