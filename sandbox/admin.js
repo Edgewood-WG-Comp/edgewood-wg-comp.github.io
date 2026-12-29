@@ -28,7 +28,7 @@
   function flash(kind, text) { S.msg = { kind: kind, text: text }; }
   /* Dec 2026 (from the Hub's lag fixes): admin screens are kept for 2 minutes, so going back to one is instant. A kept screen
    * shows at once and is checked with the server quietly behind it (redrawn only if something changed); any change clears them. */
-  var READS = /^(config|adminWho|adminDay|adminBoard|adminRoster|adminTree|adminFamily|adminFamilies|adminShort|adminFlags|adminHat|adminShirts|adminSales|adminBg|adminSetup|adminAccess|adminUnits|adminSearch|adminActAs|adminShortCsv|adminShirtsCsv)$/, KEPT = {};
+  var READS = /^(config|adminWho|adminAway|adminDay|adminBoard|adminRoster|adminTree|adminFamily|adminFamilies|adminShort|adminFlags|adminHat|adminShirts|adminSales|adminBg|adminSetup|adminAccess|adminUnits|adminSearch|adminActAs|adminShortCsv|adminShirtsCsv)$/, KEPT = {};
   function view(d, apply) {
     var k = JSON.stringify(d), hit = KEPT[k], fresh = hit && Date.now() - hit.t < 120000;
     if (fresh) { apply(JSON.parse(hit.s)); render(); d._bg = 1; }   // _bg: no spinner for the quiet check
@@ -446,6 +446,15 @@
       '<p class="qrnote">' + (x.url.indexOf('&me=') > 0 ? 'Scan with the phone\'s camera. It\'s this person\'s own sign-in link: show it only to them.' : x.url.indexOf('?code=') > 0 ? 'Scan with the phone\'s camera. It\'s the family\'s own sign-in link, the same one in their email.' : 'Scan with the phone\'s camera, then sign up with an email.') + '</p>' +
       '<div class="askbtns">' + '<button class="link" data-act="qrclose">Done</button></div></div></div>';
   }
+  /* Dec 29 (Nick): an adult who's on a spot asked to come off the list. On top of every screen until one of the approvers decides. */
+  function awayCard() {
+    var l = (S.away && S.away.waiting) || []; if (!l.length) return '';
+    return '<div class="card" id="awaywait"><h2>Can\'t help this year: needs an OK</h2>' + l.map(function (p) {
+      return '<div class="status-line"><div><div class="who">' + esc(p.name) + '</div><div class="whosub">' + esc(p.family) + ' · ' + (p.spots.length ? 'on ' + esc(p.spots.join('; ')) : 'no spot now') + '</div></div>' +
+        (S.away.mine ? '<div class="row w" style="flex:0 0 auto"><button class="sm" data-act="awayok" data-pid="' + esc(p.id) + '">Approve</button><button class="sm ghost" data-act="awaykeep" data-pid="' + esc(p.id) + '">Keep</button></div>' : '<span class="pill tbd">Waiting</span>') + '</div>';
+    }).join('') + '<p class="muted" style="margin-bottom:0">Approve opens the spot up. Keep leaves the person on it. Neither one emails the family, so call or text if you keep someone.</p></div>';
+  }
+  function loadAway() { return call({ action: 'adminAway', _bg: 1 }).then(function (r) { var was = JSON.stringify(S.away || {}); S.away = r.error ? null : r; if (S.who && JSON.stringify(S.away || {}) !== was) { var f = document.activeElement; if (!(f && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName) && app.contains(f))) render(); } }); }
   function render() {
     if (!S.who) return renderSignIn();
     if (S.view === 'tree' && (TREE.dragging() || TREE.editing())) { S.boardLate = TREE.dragging(); return; }
@@ -453,7 +462,7 @@
     var body = S.view === 'units' ? renderUnits() : S.view === 'access' ? renderAccess() + trackersCard() : S.view === 'setup' ? renderSetup() : S.view === 'fam' ? renderFam() : S.view === 'short' ? renderShort() : S.view === 'review' ? renderReview() : S.view === 'actas' ? renderActAs() : S.view === 'hat' ? renderHat() : S.view === 'checks' ? renderChecks() : S.view === 'shirts' ? renderShirts() : S.view === 'sales' ? renderSales() : S.view === 'assign' ? renderAssign() : S.view === 'people' ? renderPeople() : S.view === 'tree' ? renderTree() : renderGrid();
     app.classList.toggle('full', S.view === 'assign' || S.view === 'tree');   // the board uses the whole window on a computer
     var ro = S.who.canEdit === false || S.spot;
-    app.innerHTML = header() + (ro ? '<div class="banner info">' + (S.who.canEdit === false ? 'View only. As ' + esc(S.who.role) + ' you see everything but can\'t change anything.' : 'Spotter mode is on: you can look around without changing anything. Tap SPOTTER ON in the title to edit again.') + '</div>' : '') + banner() + body + footer() + qrBox();
+    app.innerHTML = header() + (ro ? '<div class="banner info">' + (S.who.canEdit === false ? 'View only. As ' + esc(S.who.role) + ' you see everything but can\'t change anything.' : 'Spotter mode is on: you can look around without changing anything. Tap SPOTTER ON in the title to edit again.') + '</div>' : '') + banner() + awayCard() + body + footer() + qrBox();
     if (ro) Array.prototype.forEach.call(app.querySelectorAll('.w, .postsel, .plc, [data-act=mark], [data-act=cancel], [data-act=xcancel], [data-act=place], [data-act=resend], [data-act=phoneqr], [data-act=newday], [data-act=editshift], [data-act=postadd], [data-act=postdel], [data-act=leadnew], [data-act=leadedit], [data-act=leademail], [data-act=leaddel]'), function (el) { el.remove(); });
   }
 
@@ -550,7 +559,7 @@
     call({ action: 'adminWho' }).then(function (r) {
       if (r.error) { S.who = null; if (!S.msg) flash('err', r.error); return render(); }
       try { localStorage.setItem('sosAdminSeen', '1'); localStorage.removeItem('sosAdminOut'); } catch (e) {}
-      putS('sosAutoNo', ''); S.who = r; S.msg = null; startView();
+      putS('sosAutoNo', ''); S.who = r; S.msg = null; startView(); loadAway();
     });
   }
 
@@ -573,7 +582,16 @@
   app.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
     var act = b.getAttribute('data-act'); S.msg = null;
-    if (act === 'bday') { S.board = null; render(); loadBoard(b.getAttribute('data-date')); }
+    if (act === 'awayok' || act === 'awaykeep') {
+      var ap = b.getAttribute('data-pid'), aw = S.away.waiting.filter(function (x) { return x.id === ap; })[0], yes = act === 'awayok';
+      if (!confirm(yes ? 'Take ' + aw.name + ' off the list? ' + (aw.spots.length ? 'This opens up: ' + aw.spots.join('; ') + '.' : '') : 'Keep ' + aw.name + ' on the list and on the spot? The family isn\'t told, so contact them yourself.')) return;
+      Array.prototype.forEach.call(app.querySelectorAll('#awaywait button'), function (x) { x.disabled = true; });
+      call({ action: 'adminAwayDecide', personId: ap, ok: yes }).then(function (r) {
+        flash(r.error ? 'err' : 'ok', r.error || (yes ? r.name + ' is off the list.' + (r.open.length ? ' Needs someone new: ' + r.open.join('; ') + '.' : '') : r.name + ' stays on the list.'));
+        S.away = null; loadAway(); goView(S.view);
+      });
+    }
+    else if (act === 'bday') { S.board = null; render(); loadBoard(b.getAttribute('data-date')); }
     else if (act === 'posted') {
       var pon = b.getAttribute('data-on') === '1'; if (!confirm(pon ? 'Show every family their assigned spots now? Nobody is emailed.' : 'Hide assigned spots from families again?')) return; b.disabled = true;
       call({ action: 'adminPosted', on: pon }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || (r.posted ? 'Families can see their assigned spots now.' : 'Hidden. Families see only what they checked.')); return loadBoard(); });

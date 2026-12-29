@@ -385,9 +385,9 @@
     var away = S.fam.away; if (!away) return '';   // a server from before this
     var ppl = S.fam.people || [], ad = ppl.filter(function (p) { return p.type !== 'Student'; }); if (!ad.length && !away.length) return '';
     var row = function (p, sub, act, txt) { return '<div class="status-line"><div><div class="who">' + esc(p.name) + '</div>' + (sub ? '<div class="whosub">' + sub + '</div>' : '') + '</div><button class="sm ghost" data-act="' + act + '" data-pid="' + esc(p.id) + '" aria-label="' + esc(p.name + ': ' + txt) + '">' + esc(txt) + '</button></div>'; };
-    return '<div class="card" id="awaycard"><h2>Adults in your family</h2><p class="muted">If someone can\'t volunteer this year, take them off the list here so they aren\'t given a spot.</p>' +
+    return '<div class="card" id="awaycard"><h2>Adults in your family</h2><p class="muted">If someone can\'t volunteer this year, let us know here. If they already have a spot, a coordinator has to approve it first.</p>' +
       ad.map(function (p) { return row(p, '', 'canthelp', 'Can\'t help this year'); }).join('') +
-      away.map(function (p) { return row(p, 'Off the list this year', 'canhelp', 'Can help after all'); }).join('') +
+      away.map(function (p) { return row(p, p.waits ? 'Can\'t help this year · waiting for a coordinator to approve' : 'Can\'t help this year', 'canhelp', 'Can help after all'); }).join('') +
       (ppl.length > ad.length ? '<p class="muted" style="margin-bottom:0">Students stay on your family. If a student can\'t help, contact us at the address at the bottom of this page.</p>' : '') + '</div>';
   }
   function addCard() {
@@ -543,12 +543,12 @@
     }
     else if (act === 'canthelp' || act === 'canhelp') {
       var wp = b.getAttribute('data-pid'), out = act === 'canthelp', wn = out ? nameOf(wp) : '';
-      if (out && !confirm('Take ' + wn + ' off the volunteer list for this year? This clears the spots ' + wn + ' checked and gives up any assigned spot. You can undo it here.')) return;
+      if (out && !confirm('Tell the coordinators that ' + wn + ' can\'t help this year? If ' + wn + ' already has a spot, a coordinator has to approve it first. You can undo this here.')) return;
       lock();
       call({ action: out ? 'cantHelp' : 'canHelp', code: S.code, personId: wp }).then(function (r) {
         if (r.error) flash('err', r.error);
         else if (out) { delete S.picks[wp]; delete S.says[wp]; if (S.pickFor === wp) S.pickFor = ''; }
-        return refresh(r.error ? '' : out ? wn + ' is off the volunteer list. Thanks for letting us know.' : r.name + ' is back on the volunteer list.').then(function () { window.scrollTo(0, 0); });
+        return refresh(r.error ? '' : out ? 'Thanks for letting us know. We\'ve told the coordinators that ' + wn + ' can\'t help this year.' : 'Great! ' + r.name + ' can help this year.').then(function () { window.scrollTo(0, 0); });
       });
     }
     else if (act === 'extra') {
