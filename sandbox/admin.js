@@ -449,9 +449,10 @@
   /* Dec 29 (Nick): an adult who's on a spot asked to come off the list. On top of every screen until one of the approvers decides. */
   function awayCard() {
     var l = (S.away && S.away.waiting) || []; if (!l.length) return '';
-    return '<div class="card" id="awaywait"><h2>Can\'t help this year: needs an OK</h2>' + l.map(function (p) {
-      return '<div class="status-line"><div><div class="who">' + esc(p.name) + '</div><div class="whosub">' + esc(p.family) + ' · ' + (p.spots.length ? 'on ' + esc(p.spots.join('; ')) : 'no spot now') + '</div></div>' +
-        (S.away.mine ? '<div class="row w" style="flex:0 0 auto"><button class="sm" data-act="awayok" data-pid="' + esc(p.id) + '">Approve</button><button class="sm ghost" data-act="awaykeep" data-pid="' + esc(p.id) + '">Keep</button></div>' : '<span class="pill tbd">Waiting</span>') + '</div>';
+    return '<div class="card" id="awaywait"><h2>Asked to give up a spot: needs an OK</h2>' + l.map(function (p) {
+      var at = ' data-pid="' + esc(p.id) + '" data-sid="' + esc(p.signupId || '') + '"';
+      return '<div class="status-line"><div><div class="who">' + esc(p.name) + '</div><div class="whosub">' + esc(p.family) + ' · ' + (p.signupId ? 'can\'t make this spot' : 'can\'t help this year') + ' · ' + (p.spots.length ? 'on ' + esc(p.spots.join('; ')) : 'no spot now') + '</div></div>' +
+        (S.away.mine ? '<div class="row w" style="flex:0 0 auto"><button class="sm" data-act="awayok"' + at + '>Approve</button><button class="sm ghost" data-act="awaykeep"' + at + '>Keep</button></div>' : '<span class="pill tbd">Waiting</span>') + '</div>';
     }).join('') + '<p class="muted" style="margin-bottom:0">Approve opens the spot up. Keep leaves the person on it. Neither one emails the family, so call or text if you keep someone.</p></div>';
   }
   function loadAway() { return call({ action: 'adminAway', _bg: 1 }).then(function (r) { var was = JSON.stringify(S.away || {}); S.away = r.error ? null : r; if (S.who && JSON.stringify(S.away || {}) !== was) { var f = document.activeElement; if (!(f && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName) && app.contains(f))) render(); } }); }
@@ -583,11 +584,11 @@
     var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
     var act = b.getAttribute('data-act'); S.msg = null;
     if (act === 'awayok' || act === 'awaykeep') {
-      var ap = b.getAttribute('data-pid'), aw = S.away.waiting.filter(function (x) { return x.id === ap; })[0], yes = act === 'awayok';
-      if (!confirm(yes ? 'Take ' + aw.name + ' off the list? ' + (aw.spots.length ? 'This opens up: ' + aw.spots.join('; ') + '.' : '') : 'Keep ' + aw.name + ' on the list and on the spot? The family isn\'t told, so contact them yourself.')) return;
+      var ap = b.getAttribute('data-pid'), asg = b.getAttribute('data-sid'), aw = S.away.waiting.filter(function (x) { return x.id === ap && (x.signupId || '') === asg; })[0], yes = act === 'awayok';
+      if (!confirm(yes ? 'Take ' + aw.name + (asg ? ' off this spot? ' : ' off the list? ') + (aw.spots.length ? 'This opens up: ' + aw.spots.join('; ') + '.' : '') : 'Keep ' + aw.name + ' on the list and on the spot? The family isn\'t told, so contact them yourself.')) return;
       Array.prototype.forEach.call(app.querySelectorAll('#awaywait button'), function (x) { x.disabled = true; });
-      call({ action: 'adminAwayDecide', personId: ap, ok: yes }).then(function (r) {
-        flash(r.error ? 'err' : 'ok', r.error || (yes ? r.name + ' is off the list.' + (r.open.length ? ' Needs someone new: ' + r.open.join('; ') + '.' : '') : r.name + ' stays on the list.'));
+      call({ action: 'adminAwayDecide', personId: ap, signupId: asg, ok: yes }).then(function (r) {
+        flash(r.error ? 'err' : 'ok', r.error || (yes ? r.name + (asg ? ' is off the spot, and can still be given another.' : ' is off the list.') + (r.open.length ? ' Needs someone new: ' + r.open.join('; ') + '.' : '') : r.name + ' keeps the spot.'));
         S.away = null; loadAway(); goView(S.view);
       });
     }
