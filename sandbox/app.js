@@ -23,7 +23,7 @@
 
   /* A change (sign up, cancel, add someone…) asks the server to send the refreshed page back with its answer, so the
    * page updates in one trip instead of three (Dec 2026, from the Hub's lag fixes). refresh() uses it. */
-  var CHANGES = /^(interestSave|claim|cancel|extra|extraCancel|addMember|setShirt|setStudentEmail|hatAdd|hatWithdraw|cantHelp|canHelp)$/;
+  var CHANGES = /^(interestSave|claim|cancel|extra|extraCancel|addMember|setShirt|setStudentEmail|hatAdd|hatWithdraw|cantHelp|canHelp|askBack)$/;
   function call(d) {
     if (!API) return Promise.resolve({ error: 'This site is not connected yet.' });
     if (d.code && S.me && d.me === undefined) d.me = S.me;   // the family page shows station screens only for who this phone is signed in as
@@ -210,10 +210,10 @@
     if (!m.length && !hat.length) return '';
     var hl = hat.map(function (x) { var dp = dayParts(x.date); return '<li><div><div class="who">' + esc(x.person) + ' · ' + esc(x.station) + ' <span class="pill tbd">' + (x.status === 'Pending' ? 'Name in – pending' : 'Not picked') + '</span></div><div class="whosub">' + esc(dp.dow + ' ' + dp.md + ', ' + x.label) + (x.status === 'Pending' ? ' · doesn\'t count toward your shifts unless you\'re placed' : ' · thanks for offering') + '</div></div>' + (x.status === 'Pending' ? '<button class="sm ghost" data-act="hatout" data-id="' + esc(x.hatId) + '">Take name out</button>' : '') + '</li>'; }).join('');
     return '<div class="card mine"><h2>' + (S.fam.interest && m.length ? 'Your assigned spots' : 'Your shifts') + '</h2><ul>' + m.map(function (x) {
-      var dp = dayParts(x.date), act = x.status === 'Signed up' ? '<button class="sm ghost" data-act="' + (x.extraId ? 'xcancel' : 'cancel') + '" data-id="' + esc(x.extraId || x.signupId) + '">' + (S.fam.interest && !x.extraId ? 'Can\'t make it' : 'Cancel') + '</button>' : '<span class="pill done">' + esc(x.status) + '</span>';
+      var dp = dayParts(x.date), act = x.asked ? '<button class="sm ghost" data-act="askback" data-id="' + esc(x.signupId) + '">Never mind</button>' : x.status === 'Signed up' ? '<button class="sm ghost" data-act="' + (x.extraId ? 'xcancel' : 'cancel') + '" data-id="' + esc(x.extraId || x.signupId) + '">' + (S.fam.interest && !x.extraId ? 'Can\'t make it' : 'Cancel') + '</button>' : '<span class="pill done">' + esc(x.status) + '</span>';
       var lead = '';
       if (x.lead) lead = '<div class="leadline">Point person: <b>' + esc(x.lead.name) + '</b>' + (x.lead.phone ? ' <a class="cbtn" href="tel:' + tel(x.lead.phone) + '">Call</a><a class="cbtn" href="' + smsHref([x.lead.phone], 'Hi ' + x.lead.name + ', this is ' + x.person + ' (' + x.station + ', ' + dp.dow + ' ' + x.label + '). ') + '">Text</a>' : '<div class="whosub">' + esc(x.lead.opens || '') + '</div>') + '</div>';
-      return '<li><div><div class="who">' + esc(x.person) + ' · ' + esc(x.station) + (x.post ? ' <span class="pill tbd">' + esc(x.post) + '</span>' : '') + '</div><div class="whosub">' + esc(dp.dow + ' ' + dp.md + ', ' + x.label) + '</div>' + lead + '</div>' + act + '</li>';
+      return '<li><div><div class="who">' + esc(x.person) + ' · ' + esc(x.station) + (x.post ? ' <span class="pill tbd">' + esc(x.post) + '</span>' : '') + '</div><div class="whosub">' + esc(dp.dow + ' ' + dp.md + ', ' + x.label) + '</div>' + (x.asked ? '<div class="whosub"><b>Can\'t make it: waiting for a coordinator to approve</b></div>' : '') + lead + '</div>' + act + '</li>';
     }).join('') + hl + '</ul></div>';
   }
   /* Dec 10: volunteer box lunches (Jimmy John's), ordered on the pre-order page with ?for=volunteer */
@@ -538,9 +538,11 @@
     else if (act === 'hatout') { if (!confirm('Take this name out?')) return; lock(); call({ action: 'hatWithdraw', code: S.code, hatId: id }).then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : 'Name taken out.'); }); }
     else if (act === 'claim') { lock(); var pid = b.getAttribute('data-pid'); call({ action: 'claim', code: S.code, shiftId: id, personId: pid }).then(function (r) { S.picking = ''; if (r.needEmail) S.seOpen = true; if (r.error) { flash('err', r.error); return refresh(); } return refresh(nameOf(pid) + ' is signed up. Thank you!'); }); }   // needEmail (Dec 14): opens Student sign-in to add it
     else if (act === 'cancel' || act === 'xcancel') {
-      if (!confirm(S.fam.interest && act === 'cancel' ? 'Give up this spot? The coordinators will need to find someone else for it.' : 'Cancel this shift?')) return; lock();
-      call(act === 'cancel' ? { action: 'cancel', code: S.code, signupId: id } : { action: 'extraCancel', code: S.code, extraId: id }).then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : 'Cancelled.'); });
+      var ask = act === 'cancel' && (S.fam.mine || []).some(function (x) { return x.signupId === id && x.ask; });   // Dec 29: an assigned spot needs a coordinator's OK
+      if (!confirm(ask ? 'Ask to give up this spot? It stays yours until a coordinator approves.' : S.fam.interest && act === 'cancel' ? 'Give up this spot? The coordinators will need to find someone else for it.' : 'Cancel this shift?')) return; lock();
+      call(act === 'cancel' ? { action: 'cancel', code: S.code, signupId: id } : { action: 'extraCancel', code: S.code, extraId: id }).then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : r.asked ? 'We\'ve asked the coordinators. The spot is still yours until they approve.' : 'Cancelled.').then(function () { if (r.asked || r.error) window.scrollTo(0, 0); }); });
     }
+    else if (act === 'askback') { lock(); call({ action: 'askBack', code: S.code, signupId: id }).then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : 'Great! The spot is still yours.'); }); }
     else if (act === 'canthelp' || act === 'canhelp') {
       var wp = b.getAttribute('data-pid'), out = act === 'canthelp', wn = out ? nameOf(wp) : '';
       if (out && !confirm('Tell the coordinators that ' + wn + ' can\'t help this year? If ' + wn + ' already has a spot, a coordinator has to approve it first. You can undo this here.')) return;
