@@ -23,7 +23,7 @@
 
   /* A change (sign up, cancel, add someone…) asks the server to send the refreshed page back with its answer, so the
    * page updates in one trip instead of three (Dec 2026, from the Hub's lag fixes). refresh() uses it. */
-  var CHANGES = /^(interestSave|claim|cancel|extra|extraCancel|addMember|setShirt|setStudentEmail|hatAdd|hatWithdraw)$/;
+  var CHANGES = /^(interestSave|claim|cancel|extra|extraCancel|addMember|setShirt|setStudentEmail|hatAdd|hatWithdraw|cantHelp|canHelp)$/;
   function call(d) {
     if (!API) return Promise.resolve({ error: 'This site is not connected yet.' });
     if (d.code && S.me && d.me === undefined) d.me = S.me;   // the family page shows station screens only for who this phone is signed in as
@@ -380,6 +380,16 @@
           (p.email ? '<button class="sm ghost" data-act="sendme" data-pid="' + esc(p.id) + '">Email ' + esc(p.first) + ' the link</button>' : '') + '</div>';
       }).join('') + '</div>';
   }
+  /* Dec 29 (Nick): an adult who can't volunteer comes off the coordinators' list, and can come back. Students stay on for linking. */
+  function awayCard() {
+    var away = S.fam.away; if (!away) return '';   // a server from before this
+    var ppl = S.fam.people || [], ad = ppl.filter(function (p) { return p.type !== 'Student'; }); if (!ad.length && !away.length) return '';
+    var row = function (p, sub, act, txt) { return '<div class="status-line"><div><div class="who">' + esc(p.name) + '</div>' + (sub ? '<div class="whosub">' + sub + '</div>' : '') + '</div><button class="sm ghost" data-act="' + act + '" data-pid="' + esc(p.id) + '" aria-label="' + esc(p.name + ': ' + txt) + '">' + esc(txt) + '</button></div>'; };
+    return '<div class="card" id="awaycard"><h2>Adults in your family</h2><p class="muted">If someone can\'t volunteer this year, take them off the list here so they aren\'t given a spot.</p>' +
+      ad.map(function (p) { return row(p, '', 'canthelp', 'Can\'t help this year'); }).join('') +
+      away.map(function (p) { return row(p, 'Off the list this year', 'canhelp', 'Can help after all'); }).join('') +
+      (ppl.length > ad.length ? '<p class="muted" style="margin-bottom:0">Students stay on your family. If a student can\'t help, contact us at the address at the bottom of this page.</p>' : '') + '</div>';
+  }
   function addCard() {
     var g = (S.fam.groups || []).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
     return '<div class="card"><details><summary>Someone missing from your family?</summary>' +
@@ -398,7 +408,7 @@
     if (!S.fam.open) html += '<div class="banner info">Signups aren\'t open yet. You can look around; we\'ll email when they open.</div>';
     if (S.fam.units && (S.fam.units.board || S.fam.units.track || S.fam.units.tickets)) html += '<div class="card unitlinks"><h2>Contest day</h2><div class="row" style="flex-wrap:wrap">' + (S.fam.units.board ? '<a class="cbtn alt" href="board.html">HQ board</a>' : '') + (S.fam.units.track ? '<a class="cbtn" href="track.html">My station screen</a>' : '') + (S.fam.units.tickets ? '<a class="cbtn" href="tickets/">Ticket screen</a>' : '') + '</div>' + (S.fam.units.board || S.fam.units.track ? '<p class="muted" style="margin-bottom:0">Sign in there with Google, or use your tracker link.</p>' : '') + '</div>';
     var assigned = S.fam.interest && S.fam.interest.posted;   // Dec 26: assigned spots go first, since people didn't pick them themselves
-    html += (assigned ? mineCard() : '') + meCard() + connCard() + shirtCard() + statusCard() + bgCard() + (assigned ? '' : mineCard()) + calCard() + mealCard();
+    html += (assigned ? mineCard() : '') + meCard() + connCard() + shirtCard() + statusCard() + awayCard() + bgCard() + (assigned ? '' : mineCard()) + calCard() + mealCard();
     if (S.day && S.day.days.length && S.fam.interest) html += interestCards();
     else if (S.day && S.day.days.length) {
       html += tabs();
@@ -530,6 +540,16 @@
     else if (act === 'cancel' || act === 'xcancel') {
       if (!confirm(S.fam.interest && act === 'cancel' ? 'Give up this spot? The coordinators will need to find someone else for it.' : 'Cancel this shift?')) return; lock();
       call(act === 'cancel' ? { action: 'cancel', code: S.code, signupId: id } : { action: 'extraCancel', code: S.code, extraId: id }).then(function (r) { if (r.error) flash('err', r.error); return refresh(r.error ? '' : 'Cancelled.'); });
+    }
+    else if (act === 'canthelp' || act === 'canhelp') {
+      var wp = b.getAttribute('data-pid'), out = act === 'canthelp', wn = out ? nameOf(wp) : '';
+      if (out && !confirm('Take ' + wn + ' off the volunteer list for this year? This clears the spots ' + wn + ' checked and gives up any assigned spot. You can undo it here.')) return;
+      lock();
+      call({ action: out ? 'cantHelp' : 'canHelp', code: S.code, personId: wp }).then(function (r) {
+        if (r.error) flash('err', r.error);
+        else if (out) { delete S.picks[wp]; delete S.says[wp]; if (S.pickFor === wp) S.pickFor = ''; }
+        return refresh(r.error ? '' : out ? wn + ' is off the volunteer list. Thanks for letting us know.' : r.name + ' is back on the volunteer list.').then(function () { window.scrollTo(0, 0); });
+      });
     }
     else if (act === 'extra') {
       lock(); var p = document.getElementById('xp').value;
