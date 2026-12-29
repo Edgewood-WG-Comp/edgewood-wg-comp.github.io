@@ -139,11 +139,24 @@
   }
 
   // ---------- families
+  // List all families; tap a heading to sort. Preferences updated (Dec 28): the last time the family changed its checked spots
+  var FSORT = 'name';
+  function familyTable() {
+    var prefs = S.famPrefs, list = S.famAll.slice();   // the server sends them A to Z
+    if (prefs && FSORT === 'saved') list.sort(function (a, b) { return b.saved - a.saved; });
+    var head = function (k, t, dir) { return '<th aria-sort="' + (FSORT === k ? dir : 'none') + '"><button class="link" style="text-align:left" data-act="fsort" data-k="' + k + '">' + t + (FSORT === k ? ' ↓' : '') + '</button></th>'; };
+    return (prefs ? '<p class="muted">' + list.filter(function (x) { return x.saved; }).length + ' of ' + list.length + ' have updated their preferences.</p>' : '') +
+      '<table class="list plist"><thead><tr>' + (prefs ? head('name', 'Family', 'ascending') + head('saved', 'Preferences updated', 'descending') : '<th>Family</th>') + '<th style="color:var(--sub);font-size:13px">Shifts</th></tr></thead><tbody>' + list.map(function (x) {
+        return '<tr><td><button class="link pname" data-act="openfam" data-fid="' + esc(x.id) + '" title="Open this family">' + esc(x.name) + '</button> <span class="muted">' + esc(x.id) + '</span><div class="whosub">' + esc(x.people.join(', ') || 'no one on it') + '</div>' + (x.emails ? '<div class="whosub" style="overflow-wrap:anywhere">' + esc(x.emails) + '</div>' : '') + '</td>' +
+          (prefs ? '<td>' + (x.saved ? esc(x.savedOn) : '<span class="muted">Not yet</span>') + '</td>' : '') +
+          '<td>' + (x.decided ? (x.need > 0 ? '<span class="pill need" style="white-space:nowrap">' + x.need + ' more</span>' : '<span class="pill done">✓</span>') : '') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
   function renderFam() {
     var html = '<div class="card"><h2>Find a family</h2><div class="row"><input id="famq" placeholder="Name or email" value="' + esc(S.famQ) + '"><button class="sm" style="flex:none" data-act="famsearch">Search</button><button class="sm ghost" style="flex:none" data-act="famall">List all families</button></div>' +
       '<div class="whosub" style="margin-top:8px">Someone not on file yet? <button class="link" data-act="newqr">Show the sign-up QR</button> for them to scan and register on their phone.</div>';
     if (S.famHits) html += S.famHits.length ? S.famHits.map(function (p) { return '<div class="person"><div><div class="who">' + esc(p.name) + '</div><div class="whosub">' + esc([p.type, p.group, p.family].filter(String).join(' · ')) + '</div></div><div class="acts"><button class="chk" data-act="openfam" data-fid="' + esc(p.familyId) + '">Open family</button></div></div>'; }).join('') : '<p class="muted">No one found.</p>';
-    if (S.famAll) html += '<h2 style="margin-top:14px">All families · ' + S.famAll.length + '</h2>' + (S.famAll.length ? S.famAll.map(function (x) { return '<div class="person"><div><div class="who">' + esc(x.name) + ' <span class="muted">' + esc(x.id) + '</span></div><div class="whosub">' + esc(x.people.join(', ') || 'no one on it') + '</div>' + (x.emails ? '<div class="whosub">' + esc(x.emails) + '</div>' : '') + '</div><div class="acts">' + (x.decided ? (x.need > 0 ? '<span class="pill need">' + x.need + ' more</span>' : '<span class="pill done">✓</span>') : '') + '<button class="chk" data-act="openfam" data-fid="' + esc(x.id) + '">Open family</button></div></div>'; }).join('') : '<p class="muted">No families yet.</p>');
+    if (S.famAll) html += '<h2 style="margin-top:14px">All families · ' + S.famAll.length + '</h2>' + (S.famAll.length ? familyTable() : '<p class="muted">No families yet.</p>');
     html += '</div>';
     if (S.fam) {
       var f = S.fam.family, base = location.href.replace(/admin\.html.*$/, '');
@@ -586,7 +599,8 @@
       call(act === 'cancel' ? { action: 'adminCancel', signupId: b.getAttribute('data-s') } : { action: 'adminExtraCancel', extraId: b.getAttribute('data-x') }).then(function (r) { flash(r.error ? 'err' : 'ok', r.error || 'Removed.'); refresh(); });
     }
     else if (act === 'famsearch') { S.famQ = document.getElementById('famq').value; S.famAll = null; call({ action: 'adminSearch', q: S.famQ }).then(function (r) { S.famHits = r.people || []; render(); }); }
-    else if (act === 'famall') { S.famHits = null; b.disabled = true; call({ action: 'adminFamilies' }).then(function (r) { if (r.error) flash('err', r.error); S.famAll = r.families || []; render(); }); }
+    else if (act === 'famall') { S.famHits = null; b.disabled = true; call({ action: 'adminFamilies' }).then(function (r) { if (r.error) flash('err', r.error); S.famAll = r.families || []; S.famPrefs = !!r.interest; render(); }); }
+    else if (act === 'fsort') { FSORT = b.getAttribute('data-k'); render(); }
     else if (act === 'openfam') { var fromAll = !!S.famAll; loadFam(b.getAttribute('data-fid')).then(function () { var c = fromAll && document.getElementById('famcard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); }
     else if (act === 'newqr') { S.qr = { title: 'Sign up for ' + ((S.who && S.who.app) || C.NAME), sub: 'New volunteers: scan to register your family on your phone.', url: location.href.replace(/admin\.html.*$/, '') }; render(); }
     else if (act === 'phoneqr') {
